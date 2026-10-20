@@ -611,6 +611,16 @@ class AdminStatsScreen extends ConsumerWidget {
                     accent: const Color(0xFFDB2777),
                   ),
                 ),
+                const SizedBox(width: 10),
+                // "Belirtmek istemiyorum" + cinsiyeti boş eski kayıtlar.
+                Expanded(
+                  child: _TotalCard(
+                    icon: Icons.remove_circle_outline,
+                    label: context.t('admin.stats.unspecified'),
+                    value: data.totals.unspecified,
+                    accent: const Color(0xFF6B7280),
+                  ),
+                ),
               ],
             ),
 

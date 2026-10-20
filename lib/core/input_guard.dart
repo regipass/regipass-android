@@ -249,6 +249,13 @@ List<TextInputFormatter> lengthOnlyInput(int maxLength) => <TextInputFormatter>[
   BoundedLengthTextInputFormatter(maxLength),
 ];
 
+/// Öğrenci numarası yalnız rakamlardan oluşur (web ile aynı kural:
+/// `studentInfo.feedback.invalidStudentNumber`). Alan zaten [digitsInput]
+/// ile rakam dışını kabul etmiyor; bu kontrol rakam dışı karakter taşıyan
+/// ESKİ kayıtların sessizce yeniden yazılmasını engeller.
+bool isDigitsOnlyStudentNumber(String value) =>
+    RegExp(r'^[0-9]+$').hasMatch(value.trim());
+
 /// Yalnızca rakam kabul eden, uzunluğu sınırlı sayı kutuları için.
 List<TextInputFormatter> digitsInput(int maxLength) => <TextInputFormatter>[
   FilteringTextInputFormatter.digitsOnly,

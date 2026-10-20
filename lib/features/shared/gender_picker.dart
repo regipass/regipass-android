@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../domain/gender.dart';
 import '../../l10n/app_strings.dart';
 
 /// info.html içindeki `gender-field` radyo grubunun mobil karşılığı.
 ///
-/// Değerler web ile aynı iki dizedir (`male` / `female`); yönetici
-/// istatistikleri bu iki değeri sayıyor (bkz. lib/domain/admin_stats.dart).
+/// Değerler web ile aynı dizelerdir: `male` / `female` / `unspecified`
+/// ("Belirtmek istemiyorum"; bkz. lib/domain/gender.dart). Yönetici
+/// istatistikleri üçünü ayrı sayar (bkz. lib/domain/admin_stats.dart).
 /// Seçilmemiş hâl boş dizedir — kaydetme doğrulaması burada değil, formun
 /// kendi `_save` akışında yapılır.
 class GenderPicker extends StatelessWidget {
@@ -37,24 +39,37 @@ class GenderPicker extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: _GenderOption(
+                key: const ValueKey<String>('gender-male'),
                 label: context.t('form.genderMale'),
                 icon: Icons.male,
-                active: value == 'male',
+                active: value == Gender.male,
                 enabled: enabled,
-                onTap: () => onChanged('male'),
+                onTap: () => onChanged(Gender.male),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _GenderOption(
+                key: const ValueKey<String>('gender-female'),
                 label: context.t('form.genderFemale'),
                 icon: Icons.female,
-                active: value == 'female',
+                active: value == Gender.female,
                 enabled: enabled,
-                onTap: () => onChanged('female'),
+                onTap: () => onChanged(Gender.female),
               ),
             ),
           ],
+        ),
+        // Üçüncü seçenek uzun bir metin; dar ekranda üçlü satıra sığmadığı
+        // için altta tam genişlikte durur.
+        const SizedBox(height: 10),
+        _GenderOption(
+          key: const ValueKey<String>('gender-unspecified'),
+          label: context.t('form.genderUnspecified'),
+          icon: Icons.remove_circle_outline,
+          active: value == Gender.unspecified,
+          enabled: enabled,
+          onTap: () => onChanged(Gender.unspecified),
         ),
       ],
     );
@@ -64,6 +79,7 @@ class GenderPicker extends StatelessWidget {
 class _GenderOption extends StatelessWidget {
   const _GenderOption({
     required this.label,
+    super.key,
     required this.icon,
     required this.active,
     required this.enabled,
@@ -101,12 +117,16 @@ class _GenderOption extends StatelessWidget {
               children: <Widget>[
                 Icon(icon, size: 18, color: foreground),
                 const SizedBox(width: 7),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: foreground,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: foreground,
+                    ),
                   ),
                 ),
               ],

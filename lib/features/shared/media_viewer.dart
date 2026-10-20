@@ -4,11 +4,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/app_strings.dart';
+import 'share_origin.dart';
 
 /// js/modules/ui/media-viewer.js karşılığı.
 ///
@@ -20,6 +22,7 @@ import '../../l10n/app_strings.dart';
 /// sınırlı olduğu için pratikte bu yola girilmez.
 Future<void> openMedia(
   BuildContext context, {
+
   /// Ağ adresi, `data:` adresi ya da cihazdaki dosya yolu.
   required String source,
   String? title,
@@ -219,6 +222,10 @@ class _ImageViewer extends StatelessWidget {
 /// Ağdaki belge önce belleğe indirilir: `pdfx` yalnızca yerel dosya ya da bayt
 /// dizisi açabiliyor. Sayfalar arasında kaydırılır, iki parmakla
 /// yakınlaştırılır — cihazın PDF uygulamasına çıkmaya gerek kalmaz.
+///
+/// Üst çubuktaki "Paylaş / Kaydet" düğmesi belgeyi sistem paylaşım sayfasıyla
+/// açar (iPhone'da "Dosyalar'a Kaydet", AirDrop, WhatsApp…). Görüntüleyicinin
+/// kendisinde kaydetme yolu yoktu; kullanıcı belgeyi açıp telefona alamıyordu.
 class _PdfViewerPage extends StatefulWidget {
   const _PdfViewerPage({required this.source, this.title});
 
@@ -232,6 +239,12 @@ class _PdfViewerPage extends StatefulWidget {
 class _PdfViewerPageState extends State<_PdfViewerPage> {
   PdfControllerPinch? _controller;
   bool _failed = false;
+  bool _sharing = false;
+
+  /// Paylaşım için: belge cihazdaysa yolu, ağdan/`data:` adresinden geldiyse
+  /// baytları (paylaşırken geçici dosyaya yazılır).
+  String? _localPath;
+  Uint8List? _bytes;
 
   @override
   void initState() {
@@ -263,7 +276,10 @@ class _PdfViewerPageState extends State<_PdfViewerPage> {
     final String source = widget.source;
 
     final Uint8List? inline = _dataUrlBytes(source);
-    if (inline != null) return PdfDocument.openData(inline);
+    if (inline != null) {
+      _bytes = inline;
+      return PdfDocument.openData(inline);
+    }
 
     if (source.startsWith('http://') || source.startsWith('https://')) {
       final http.Response response = await http
@@ -272,10 +288,53 @@ class _PdfViewerPageState extends State<_PdfViewerPage> {
       if (response.statusCode != 200) {
         throw HttpException('${response.statusCode}');
       }
+      _bytes = response.bodyBytes;
       return PdfDocument.openData(response.bodyBytes);
     }
 
+    _localPath = source;
     return PdfDocument.openFile(source);
+  }
+
+  /// Paylaşılacak dosyanın adı: başlıktan, dosya sisteminin kabul etmediği
+  /// karakterler atılarak.
+  String _shareFileName() {
+    final String base = (widget.title ?? '')
+        .replaceAll(RegExp(r'[\\/:*?"<>|\n\r\t]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final String name = base.isEmpty ? 'Regipass-belge' : base;
+    return name.toLowerCase().endsWith('.pdf') ? name : '$name.pdf';
+  }
+
+  Future<void> _share(Rect? origin) async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    try {
+      String? path = _localPath;
+      if (path == null || !File(path).existsSync()) {
+        final Uint8List? bytes = _bytes;
+        if (bytes == null) throw StateError('no-bytes');
+        final Directory dir = await getTemporaryDirectory();
+        final File out = File('${dir.path}/${_shareFileName()}');
+        await out.writeAsBytes(bytes, flush: true);
+        path = out.path;
+      }
+      await shareLocalFile(
+        path,
+        mimeType: 'application/pdf',
+        subject: widget.title,
+        origin: origin,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.t('media.shareError'))));
+      }
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
   }
 
   @override
@@ -292,6 +351,27 @@ class _PdfViewerPageState extends State<_PdfViewerPage> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: <Widget>[
+          if (controller != null)
+            Builder(
+              builder: (BuildContext buttonContext) => IconButton(
+                key: const ValueKey<String>('pdf-viewer-share'),
+                tooltip: context.t('media.shareSave'),
+                onPressed: _sharing
+                    ? null
+                    : () => _share(shareOriginOf(buttonContext)),
+                icon: _sharing
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        Theme.of(context).platform == TargetPlatform.iOS
+                            ? Icons.ios_share
+                            : Icons.share_outlined,
+                      ),
+              ),
+            ),
           if (controller != null)
             // Sayfa göstergesi: çok sayfalı belgelerde nerede olduğunu söyler.
             Padding(

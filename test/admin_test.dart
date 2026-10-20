@@ -75,6 +75,23 @@ void main() {
       expect(totals.female, 2);
       expect(totals.unspecified, 1);
     });
+
+    test('"Belirtmek istemiyorum" ayrı sayılır, "Belirtmemiş"e dahildir', () {
+      final SystemTotals totals = computeSystemTotals(
+        <StudentProfile>[
+          student(uid: 'a', gender: 'male'),
+          student(uid: 'b', gender: 'unspecified'),
+          student(uid: 'c', gender: 'Unspecified '),
+          student(uid: 'd'), // eski kayıt, boş
+        ],
+        const <ClubProfile>[],
+      );
+
+      expect(totals.male, 1);
+      expect(totals.female, 0);
+      expect(totals.preferNotToSay, 2);
+      expect(totals.unspecified, 3);
+    });
   });
 
   group('İstanbul yaka ayrımı', () {

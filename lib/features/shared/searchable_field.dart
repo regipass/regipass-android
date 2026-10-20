@@ -205,6 +205,26 @@ class _SearchablePickerPageState extends State<_SearchablePickerPage> {
   String _query = '';
   late List<String> _results = widget.options;
 
+  /// Tek satırlık liste öğesinin yaklaşık yüksekliği (ilk kaydırma için).
+  static const double _itemExtent = 56;
+
+  /// Açılışta seçili değer görünür olsun (612 bölümde en alta inmek zorunda
+  /// kalınmasın).
+  late final ScrollController _scroll = ScrollController(
+    initialScrollOffset: _initialOffset(),
+  );
+
+  double _initialOffset() {
+    final int index = widget.options.indexOf(widget.selected);
+    return index <= 2 ? 0 : (index - 2) * _itemExtent;
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   void _onQueryChanged(String value) {
     setState(() {
       _query = value;
@@ -212,6 +232,8 @@ class _SearchablePickerPageState extends State<_SearchablePickerPage> {
           ? widget.options
           : rankOptions(value, widget.options, limit: 60);
     });
+    // Yeni sonuçlar en baştan gösterilir.
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   @override
@@ -223,9 +245,15 @@ class _SearchablePickerPageState extends State<_SearchablePickerPage> {
           if (widget.searchable)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              // Klavye kendiliğinden AÇILMAZ: açıldığında küçük ekranlarda
+              // listenin çoğunu örtüyor, kullanıcı seçenekleri değil yalnızca
+              // bir yazı kutusu görüyordu ("seçenek gelmiyor, yazı kutusu
+              // açılıyor" şikâyeti). Liste hemen görünür; aramak isteyen
+              // kutuya dokunur.
               child: TextField(
-                autofocus: true,
+                key: const ValueKey<String>('searchable-picker-search'),
                 onChanged: _onQueryChanged,
+                textInputAction: TextInputAction.search,
                 inputFormatters: guardedInput(InputLimits.search),
                 decoration: const InputDecoration(
                   hintText: 'Ara...',
@@ -246,13 +274,22 @@ class _SearchablePickerPageState extends State<_SearchablePickerPage> {
                     ),
                   )
                 : ListView.builder(
+                    key: const ValueKey<String>('searchable-picker-list'),
+                    controller: _scroll,
+                    // Kaydırmaya başlayınca klavye kapanır, liste açılır.
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: _results.length,
                     itemBuilder: (BuildContext context, int index) {
                       final String option = _results[index];
                       final bool isSelected = option == widget.selected;
 
                       return ListTile(
-                        title: Text(option),
+                        title: Text(
+                          option,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         trailing: isSelected
                             ? const Icon(Icons.check, color: BrandColors.red)
                             : null,

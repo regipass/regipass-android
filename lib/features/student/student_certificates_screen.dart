@@ -126,23 +126,56 @@ class _NewCertificateRowState extends ConsumerState<_NewCertificateRow> {
     return text == key ? context.t('cert.reason.generic') : text;
   }
 
-  Future<void> _download() async {
-    if (_busy) return;
+  String get _title => '${_printed['eventTitle'] ?? ''}';
+
+  /// Belgeyi sunucudan alır (sunucu her seferinde yeniden üretir).
+  Future<CertificateFile?> _fetch() async {
+    if (_busy) return null;
     setState(() => _busy = true);
     try {
-      final CertificateFile file = await ref.read(certificateServiceProvider).download(_eventId);
-      if (!mounted) return;
-      await openMedia(
-        context,
-        source: file.path,
-        title: '${_printed['eventTitle'] ?? ''}',
-        contentType: 'application/pdf',
-      );
+      return await ref.read(certificateServiceProvider).download(_eventId);
     } catch (error) {
       if (mounted) _snack(_reason(error));
+      return null;
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// "İndir": dosya hazırlanıp DOĞRUDAN sistem paylaşım sayfası açılır —
+  /// iPhone'da "Dosyalar'a Kaydet", AirDrop, WhatsApp; Android'de Drive /
+  /// İndirilenler. Önceden uygulama içi görüntüleyici açılıyordu ve orada
+  /// kaydetme yolu yoktu (eski tip belgedeki `_download` ile aynı davranış).
+  ///
+  /// [anchor]: düğmenin bağlamı — iPad'de paylaşım balonu oradan çıkar.
+  Future<void> _download([BuildContext? anchor]) async {
+    // Konum `await`'ten önce ölçülür: indirme sürerken düğme yeniden çizilir.
+    final Rect? origin = shareOriginOf(anchor ?? context);
+    final CertificateFile? file = await _fetch();
+    if (file == null || !mounted) return;
+    try {
+      await shareLocalFile(
+        file.path,
+        mimeType: 'application/pdf',
+        subject: _title,
+        origin: origin,
+      );
+    } catch (_) {
+      if (mounted) _snack(context.t('studentCertificates.feedback.shareError'));
+    }
+  }
+
+  /// Satıra dokununca belge uygulama içinde görüntülenir (görüntüleyicinin
+  /// üst çubuğunda da "Paylaş / Kaydet" var).
+  Future<void> _view() async {
+    final CertificateFile? file = await _fetch();
+    if (file == null || !mounted) return;
+    await openMedia(
+      context,
+      source: file.path,
+      title: _title,
+      contentType: 'application/pdf',
+    );
   }
 
   Future<void> _linkedIn() async {
@@ -188,7 +221,7 @@ class _NewCertificateRowState extends ConsumerState<_NewCertificateRow> {
         children: <Widget>[
           ListTile(
             key: ValueKey<String>('new-cert-$_code'),
-            onTap: revoked ? null : _download,
+            onTap: revoked ? null : _view,
             leading: Icon(Icons.workspace_premium_outlined,
                 color: revoked ? context.inkMuted : BrandColors.red),
             title: Text('${_printed['eventTitle'] ?? context.t('studentCertificates.fallbackTitle')}',
@@ -254,12 +287,14 @@ class _NewCertificateRowState extends ConsumerState<_NewCertificateRow> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: OutlinedButton.icon(
-                      key: ValueKey<String>('cert-download-$_code'),
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
-                      onPressed: _busy ? null : _download,
-                      icon: const Icon(Icons.download_outlined, size: 20),
-                      label: Text(context.t('studentCertificates.menu.download')),
+                    child: Builder(
+                      builder: (BuildContext buttonContext) => OutlinedButton.icon(
+                        key: ValueKey<String>('cert-download-$_code'),
+                        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
+                        onPressed: _busy ? null : () => _download(buttonContext),
+                        icon: const Icon(Icons.download_outlined, size: 20),
+                        label: Text(context.t('studentCertificates.menu.download')),
+                      ),
                     ),
                   ),
                 ],
@@ -329,9 +364,7 @@ class _CertificateRow extends ConsumerWidget {
   /// açılır (kullanıcı "Dosyalar"a kaydedebilir). Önceden burada yanlışlıkla
   /// görüntüleyici açılıyordu; "İndir" bir kayıt/dışa aktarma işlemi olmalı.
   Future<void> _download(BuildContext context, WidgetRef ref) async {
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    final Rect? origin =
-        box != null && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : null;
+    final Rect? origin = shareOriginOf(context);
 
     try {
       final http.Response response =
@@ -346,16 +379,11 @@ class _CertificateRow extends ConsumerWidget {
       final File file = File('${directory.path}/$name');
       await file.writeAsBytes(response.bodyBytes);
 
-      await SharePlus.instance.share(
-        ShareParams(
-          files: <XFile>[
-            XFile(
-              file.path,
-              mimeType: certificate.contentType.isNotEmpty ? certificate.contentType : null,
-            ),
-          ],
-          sharePositionOrigin: safeShareOrigin(origin),
-        ),
+      await shareLocalFile(
+        file.path,
+        mimeType: certificate.contentType.isNotEmpty ? certificate.contentType : null,
+        subject: _displayName,
+        origin: origin,
       );
     } catch (_) {
       if (context.mounted) {
@@ -371,9 +399,7 @@ class _CertificateRow extends ConsumerWidget {
   /// Belgenin bağlantısını hızlıca paylaşır (indirmeden) — sohbete/e-postaya
   /// yapıştırmak gibi hafif kullanımlar için.
   Future<void> _share(BuildContext context) async {
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    final Rect? origin =
-        box != null && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : null;
+    final Rect? origin = shareOriginOf(context);
 
     try {
       await SharePlus.instance.share(

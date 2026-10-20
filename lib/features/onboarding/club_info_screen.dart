@@ -21,6 +21,7 @@ import '../../models/profiles.dart';
 import '../../services/firebase_refs.dart';
 import '../../services/phone_directory_repository.dart';
 import '../../state/providers.dart';
+import '../../domain/profile_location.dart';
 import '../auth/auth_actions.dart';
 import '../shared/common_widgets.dart';
 import '../shared/legal_consent.dart';
@@ -126,8 +127,13 @@ class _ClubInfoScreenState extends ConsumerState<ClubInfoScreen> {
       _clubContents.text = profile.clubContents;
       _phone.setValue(profile.phone);
 
-      _city = profile.city;
-      _university = profile.university;
+      // Kanonik yazıma oturt (bkz. normalizeProfileLocation).
+      final ProfileLocation location = normalizeProfileLocation(
+        city: profile.city,
+        university: profile.university,
+      );
+      _city = location.city;
+      _university = location.university;
       _clubFields = List<String>.of(profile.clubFields);
     }
 

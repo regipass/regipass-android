@@ -24,6 +24,8 @@ import '../../services/phone_directory_repository.dart';
 import '../../state/providers.dart';
 import '../auth/auth_actions.dart';
 import '../shared/common_widgets.dart';
+import '../../domain/gender.dart';
+import '../../domain/profile_location.dart';
 import '../shared/gender_picker.dart';
 import '../shared/legal_consent.dart';
 import '../shared/live_phone_field.dart';
@@ -143,15 +145,19 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
       _studentNumber.text = profile.studentNumber;
       _phone.setValue(profile.phone);
 
-      _city = profile.city;
-      _university = profile.university;
-      _department = profile.department;
+      // Kanonik yazıma oturt (bkz. normalizeProfileLocation).
+      final ProfileLocation location = normalizeProfileLocation(
+        city: profile.city,
+        university: profile.university,
+        department: profile.department,
+      );
+      _city = location.city;
+      _university = location.university;
+      _department = location.department;
       _classYear = profile.classYear;
       // Eski kayıtlarda alan boş olabilir; o hâlde hiçbir seçenek
       // işaretlenmez ve kullanıcı kaydetmeden önce seçmek zorunda kalır.
-      _gender = profile.gender == 'male' || profile.gender == 'female'
-          ? profile.gender
-          : '';
+      _gender = normalizeGender(profile.gender);
     }
 
     if (_usesSharedPhone) {
@@ -356,6 +362,14 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
 
     if (firstName.isEmpty || lastName.isEmpty || studentNumber.isEmpty) {
       _setFeedback(context.t('feedback.fillAllRequired'), FeedbackTone.error);
+      return;
+    }
+    // Eski kayıtta rakam dışı karakter kalmış olabilir: sessizce yazılmaz.
+    if (!isDigitsOnlyStudentNumber(studentNumber)) {
+      _setFeedback(
+        context.t('studentInfo.feedback.invalidStudentNumber'),
+        FeedbackTone.error,
+      );
       return;
     }
 
@@ -750,11 +764,14 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
               TextField(
                 controller: _studentNumber,
                 enabled: !_saving,
+                key: const ValueKey<String>('student-number-field'),
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) =>
                     FocusManager.instance.primaryFocus?.unfocus(),
-                inputFormatters: guardedInput(InputLimits.studentNumber),
+                // Yalnız rakam: yazılan/yapıştırılan metindeki rakam dışı
+                // karakterler atılır (bkz. digitsInput).
+                inputFormatters: digitsInput(InputLimits.studentNumber),
                 decoration: InputDecoration(
                   labelText: context.t('form.studentNumber'),
                 ),

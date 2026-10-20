@@ -127,6 +127,7 @@ const Map<String, String> kTranslationsTr = <String, String>{
   'form.gender': 'Cinsiyet',
   'form.genderMale': 'Erkek',
   'form.genderFemale': 'Kadın',
+  'form.genderUnspecified': 'Belirtmek istemiyorum',
   'form.optionalHint': 'İsteğe bağlı',
   'form.photoUpload': 'Fotoğraf Seç',
   'form.photoRemove': 'Kaldır',
@@ -231,6 +232,8 @@ const Map<String, String> kTranslationsTr = <String, String>{
   'studentInfo.feedback.invalidDepartment': 'Bölümünü listeden seç.',
   'studentInfo.feedback.invalidClassYear': 'Sınıfını listeden seç.',
   'studentInfo.feedback.invalidGender': 'Cinsiyet seçimini yap.',
+  'studentInfo.feedback.invalidStudentNumber':
+      'Öğrenci numarası yalnız rakamlardan oluşmalı.',
   'studentInfo.feedback.photoTooLarge': 'Fotoğraf en fazla 3 MB olabilir. Daha küçük bir dosya seç.',
   'studentInfo.feedback.savedRedirect':
       'Bilgilerin kaydedildi. Etkinliklere yönlendiriliyorsun...',
@@ -822,6 +825,7 @@ const Map<String, String> kTranslationsEn = <String, String>{
   'form.gender': 'Gender',
   'form.genderMale': 'Male',
   'form.genderFemale': 'Female',
+  'form.genderUnspecified': 'Prefer not to say',
   'form.optionalHint': '(optional)',
   'form.photoUpload': 'Choose Photo',
   'form.photoRemove': 'Remove',
@@ -929,6 +933,8 @@ const Map<String, String> kTranslationsEn = <String, String>{
   'studentInfo.feedback.invalidClassYear':
       'Select your year from the list.',
   'studentInfo.feedback.invalidGender': 'Choose your gender.',
+  'studentInfo.feedback.invalidStudentNumber':
+      'Student number must contain digits only.',
   'studentInfo.feedback.photoTooLarge': 'The photo can be at most 3 MB. Choose a smaller file.',
   'studentInfo.feedback.savedRedirect':
       'Your details are saved. Taking you to events...',

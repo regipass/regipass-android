@@ -17,6 +17,8 @@ import '../auth/auth_actions.dart';
 import '../auth/phone_verify_sheet.dart';
 import '../shared/account_settings_sheet.dart';
 import '../shared/common_widgets.dart';
+import '../../domain/gender.dart';
+import '../../domain/profile_location.dart';
 import '../shared/gender_picker.dart';
 import '../shared/legal_consent.dart';
 import 'blocked_organizers_section.dart';
@@ -68,7 +70,7 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
   String _department = '';
   String _classYear = '';
 
-  /// `male` | `female` | boş — bkz. [GenderPicker].
+  /// `male` | `female` | `unspecified` | boş — bkz. [GenderPicker].
   String _gender = '';
 
   bool _uploadingPhoto = false;
@@ -144,14 +146,19 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
     _prefilled = true;
     _firstName.text = profile.firstName;
     _lastName.text = profile.lastName;
-    _city = profile.city;
-    _university = profile.university;
-    _department = profile.department;
+    // Kayıtlı değerler seçim listelerinin kanonik yazımına oturtulur; aksi
+    // hâlde "Istanbul" gibi bir kayıtta üniversite listesi boş gelir.
+    final ProfileLocation location = normalizeProfileLocation(
+      city: profile.city,
+      university: profile.university,
+      department: profile.department,
+    );
+    _city = location.city;
+    _university = location.university;
+    _department = location.department;
     _studentNumber.text = profile.studentNumber;
     _classYear = profile.classYear;
-    _gender = profile.gender == 'male' || profile.gender == 'female'
-        ? profile.gender
-        : '';
+    _gender = normalizeGender(profile.gender);
     // setValue boş değeri yok sayar (kayıtlı numarayı silmesin diye); numarası
     // olmayan profilde alanın da boş kalması için burada elle temizlenir.
     if (profile.phone.isEmpty) {
@@ -200,6 +207,11 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
     }
     if (firstName.isEmpty || lastName.isEmpty || studentNumber.isEmpty) {
       _toast(context.t('feedback.fillAllRequired'));
+      return;
+    }
+    // Eski kayıtta rakam dışı karakter kalmış olabilir: sessizce yazılmaz.
+    if (!isDigitsOnlyStudentNumber(studentNumber)) {
+      _toast(context.t('studentInfo.feedback.invalidStudentNumber'));
       return;
     }
     if (_city.isEmpty) {
@@ -539,10 +551,13 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
             ),
             const SizedBox(height: 12),
             TextField(
+              key: const ValueKey<String>('student-number-field'),
               controller: _studentNumber,
               enabled: !_saving,
-              keyboardType: TextInputType.text,
-              inputFormatters: guardedInput(InputLimits.studentNumber),
+              keyboardType: TextInputType.number,
+              // Yalnız rakam: yazılan/yapıştırılan metindeki rakam dışı
+              // karakterler atılır (bkz. digitsInput).
+              inputFormatters: digitsInput(InputLimits.studentNumber),
               decoration: InputDecoration(
                 labelText: context.t('form.studentNumber'),
               ),

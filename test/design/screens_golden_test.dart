@@ -143,7 +143,7 @@ class _FakeUser implements User {
 int _at(int month, int day, [int hour = 18]) =>
     DateTime(2026, month, day, hour).millisecondsSinceEpoch;
 
-final StudentProfile _student = StudentProfile.fromMap('s1', <String, dynamic>{
+final Map<String, dynamic> _studentData = <String, dynamic>{
   'email': 'zeynep.kaya@std.bogazici.edu.tr',
   'firstName': 'Zeynep',
   'lastName': 'Kaya',
@@ -158,7 +158,9 @@ final StudentProfile _student = StudentProfile.fromMap('s1', <String, dynamic>{
   'phoneVerified': true,
   'hasPassword': true,
   'termsAccepted': true,
-});
+};
+
+final StudentProfile _student = StudentProfile.fromMap('s1', _studentData);
 
 final ClubProfile _club = ClubProfile.fromMap('c1', <String, dynamic>{
   'email': 'bilisim@kulup.bogazici.edu.tr',
@@ -179,7 +181,7 @@ final ClubProfile _club = ClubProfile.fromMap('c1', <String, dynamic>{
   'termsAccepted': true,
 });
 
-Session _studentSession() => Session(
+Session _studentSession([StudentProfile? profile]) => Session(
   isLoading: false,
   user: _FakeUser('s1', _student.email),
   appUser: AppUser.fromMap('s1', <String, dynamic>{
@@ -188,7 +190,7 @@ Session _studentSession() => Session(
     'roles': <String, bool>{UserRole.student: true},
     'displayName': 'Zeynep Kaya',
   }),
-  studentProfile: _student,
+  studentProfile: profile ?? _student,
   clubProfile: null,
   activeRole: UserRole.student,
 );
@@ -551,8 +553,8 @@ void main() {
     await _loadFonts();
   });
 
-  List<Override> student() => <Override>[
-    ..._baseOverrides(_studentSession()),
+  List<Override> student([StudentProfile? profile]) => <Override>[
+    ..._baseOverrides(_studentSession(profile)),
     studentVisibleEventsProvider.overrideWith(
       (Ref ref) => Stream<List<AppEvent>>.value(_events()),
     ),
@@ -882,6 +884,43 @@ void main() {
       home: _studentShell(Routes.studentAccount, const StudentAccountScreen()),
       overrides: student(),
       height: 1500,
+    );
+  });
+
+  // 1.0.14: profil düzenleme — eski kayıttaki "istanbul " yazımı kanoniğe
+  // oturur, üniversite/bölüm dolu gelir; cinsiyette üçüncü seçenek seçili.
+  testWidgets('student account edit (1.0.14)', (WidgetTester tester) async {
+    final StudentProfile legacy = StudentProfile.fromMap('s1', <String, dynamic>{
+      ..._studentData,
+      'city': 'istanbul ',
+      'university': 'bogazici universitesi',
+      'department': 'bilgisayar muhendisligi',
+      'gender': 'unspecified',
+    });
+    await _shoot(
+      tester,
+      name: '30-student-account-edit',
+      home: _studentShell(Routes.studentAccount, const StudentAccountScreen()),
+      overrides: student(legacy),
+      height: 1700,
+      interact: (WidgetTester tester) async {
+        await tester.tap(find.byIcon(Icons.edit_outlined));
+      },
+    );
+  });
+
+  testWidgets('university picker (1.0.14)', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: '31-university-picker',
+      home: _studentShell(Routes.studentAccount, const StudentAccountScreen()),
+      overrides: student(),
+      height: 1700,
+      interact: (WidgetTester tester) async {
+        await tester.tap(find.byIcon(Icons.edit_outlined));
+        await _settle(tester);
+        await tester.tap(find.text('Boğaziçi Üniversitesi'));
+      },
     );
   });
 

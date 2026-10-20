@@ -7,6 +7,7 @@ library;
 
 import '../data/istanbul_university_side.dart';
 import '../models/profiles.dart';
+import 'gender.dart';
 
 /// Pasta grafiğinde artakalanların toplandığı dilim.
 const String kOtherSliceLabel = 'Diğer';
@@ -18,6 +19,7 @@ class SystemTotals {
     required this.clubs,
     required this.male,
     required this.female,
+    this.preferNotToSay = 0,
   });
 
   final int students;
@@ -25,7 +27,12 @@ class SystemTotals {
   final int male;
   final int female;
 
-  /// Cinsiyeti girilmemiş öğrenciler.
+  /// "Belirtmek istemiyorum" seçenlerin sayısı (`gender == 'unspecified'`).
+  final int preferNotToSay;
+
+  /// Cinsiyeti belirtmemiş öğrencilerin tamamı: "Belirtmek istemiyorum"
+  /// seçenler + alanı hiç doldurulmamış eski kayıtlar. Yönetici ekranında
+  /// "Belirtmemiş" kartı bunu gösterir.
   int get unspecified => students - male - female;
 }
 
@@ -122,12 +129,16 @@ SystemTotals computeSystemTotals(
 ) {
   int male = 0;
   int female = 0;
+  int preferNotToSay = 0;
 
   for (final StudentProfile student in students) {
-    if (student.gender == 'male') {
-      male += 1;
-    } else if (student.gender == 'female') {
-      female += 1;
+    switch (normalizeGender(student.gender)) {
+      case Gender.male:
+        male += 1;
+      case Gender.female:
+        female += 1;
+      case Gender.unspecified:
+        preferNotToSay += 1;
     }
   }
 
@@ -136,6 +147,7 @@ SystemTotals computeSystemTotals(
     clubs: clubs.length,
     male: male,
     female: female,
+    preferNotToSay: preferNotToSay,
   );
 }
 

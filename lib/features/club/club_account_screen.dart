@@ -17,6 +17,7 @@ import '../../models/profiles.dart';
 import '../../services/club_profile_change_service.dart';
 import '../../services/phone_directory_repository.dart';
 import '../../state/providers.dart';
+import '../../domain/profile_location.dart';
 import '../auth/auth_actions.dart';
 import '../auth/phone_verify_sheet.dart';
 import '../shared/plan_widgets.dart';
@@ -104,8 +105,14 @@ class _ClubAccountScreenState extends ConsumerState<ClubAccountScreen> {
     _clubPurpose.text = profile.clubPurpose;
     _clubContents.text = profile.clubContents;
 
-    _city = profile.city;
-    _university = profile.university;
+    // Kanonik yazıma oturt (bkz. normalizeProfileLocation): şehir birebir
+    // tutmazsa üniversite listesi boş geliyordu.
+    final ProfileLocation location = normalizeProfileLocation(
+      city: profile.city,
+      university: profile.university,
+    );
+    _city = location.city;
+    _university = location.university;
     _clubFields = List<String>.of(profile.clubFields);
 
     // setValue boş değeri yok sayar (kayıtlı numarayı silmesin diye); numarası
@@ -308,11 +315,19 @@ class _ClubAccountScreenState extends ConsumerState<ClubAccountScreen> {
               firstName: firstName,
               lastName: lastName,
             );
+        // Form açılırken şehir/üniversite kanonik yazıma oturtuldu
+        // ("Istanbul" → "İstanbul"); yalnızca bu yazım farkı yönetici
+        // onayına "değişiklik" diye gitmesin diye karşılaştırma da
+        // normalleştirilmiş kayıtla yapılır.
+        final ProfileLocation stored = normalizeProfileLocation(
+          city: profile.city,
+          university: profile.university,
+        );
         final Map<String, Object> gated = gatedClubChanges(
           current: <String, String>{
             'clubName': profile.clubName,
-            'university': profile.university,
-            'city': profile.city,
+            'university': stored.university,
+            'city': stored.city,
             'clubPurpose': profile.clubPurpose,
             'clubContents': profile.clubContents,
           },
