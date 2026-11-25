@@ -167,20 +167,25 @@ class _OrganizerProfileScreenState
                   ),
                 )
               else
-                SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 3,
-                    crossAxisSpacing: 3,
-                    childAspectRatio: 4 / 5,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (BuildContext context, int i) => _Poster(
-                      event: _events.items[i],
-                      org: o,
-                      onTap: () => _openEvent(_events.items[i]),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 14,
+                          crossAxisSpacing: 12,
+                          // Afiş (4:5) + altında 3 satır yazı.
+                          childAspectRatio: 0.56,
+                        ),
+                    delegate: SliverChildBuilderDelegate(
+                      (BuildContext context, int i) => _Poster(
+                        event: _events.items[i],
+                        org: o,
+                        onTap: () => _openEvent(_events.items[i]),
+                      ),
+                      childCount: _events.items.length,
                     ),
-                    childCount: _events.items.length,
                   ),
                 ),
               if (!_loading && _events.hasMore)
@@ -377,7 +382,8 @@ class _Tabs extends StatelessWidget {
   }
 }
 
-/// Afiş karesi; afiş yoksa organizatör rengi + logo + başlıkla otomatik kapak.
+/// Etkinlik kartı: afiş (4:5; yoksa organizatör rengi + başlıkla otomatik
+/// kapak) ve altında başlık, tarih · saat, yer.
 class _Poster extends StatelessWidget {
   const _Poster({required this.event, required this.org, required this.onTap});
 
@@ -422,78 +428,117 @@ class _Poster extends StatelessWidget {
     final String mon = d == null
         ? ''
         : (context.lang == 'en' ? monEn : monTr)[d.month - 1];
+    final String time = d == null || (d.hour == 0 && d.minute == 0)
+        ? ''
+        : '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final String when = d == null
+        ? ''
+        : '${d.day} ${mon.substring(0, 1)}${mon.substring(1).toLowerCase()}${time.isEmpty ? '' : ' · $time'}';
     final String image = event.displayImageUrl;
+    final TextTheme tt = Theme.of(context).textTheme;
     return Semantics(
       button: true,
       label: event.title,
       child: InkWell(
         onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
+        borderRadius: BorderRadius.circular(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            if (image.isNotEmpty)
-              FittedBox(
-                fit: BoxFit.cover,
-                clipBehavior: Clip.hardEdge,
-                child: SizedBox(
-                  width: 300,
-                  height: 375,
-                  child: EventImage(url: image, height: 375),
-                ),
-              )
-            else
-              Container(
-                color: Color(autoCoverColor(org.clubId)),
-                padding: const EdgeInsets.all(8),
-                alignment: Alignment.bottomLeft,
-                child: Text(
-                  event.title,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                    height: 1.15,
-                  ),
-                ),
-              ),
-            if (d != null)
-              Positioned(
-                top: 6,
-                left: 6,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      Text(
-                        d.day.toString().padLeft(2, '0'),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                          height: 1,
-                          color: Color(0xFF161A1D),
+            AspectRatio(
+              aspectRatio: 4 / 5,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    if (image.isNotEmpty)
+                      FittedBox(
+                        fit: BoxFit.cover,
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(
+                          width: 300,
+                          height: 375,
+                          child: EventImage(url: image, height: 375),
+                        ),
+                      )
+                    else
+                      Container(
+                        color: Color(autoCoverColor(org.clubId)),
+                        padding: const EdgeInsets.all(12),
+                        alignment: Alignment.bottomLeft,
+                        child: Text(
+                          event.title,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            height: 1.15,
+                          ),
                         ),
                       ),
-                      Text(
-                        mon,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 9,
-                          color: Color(0xFFB3262A),
+                    if (d != null)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            children: <Widget>[
+                              Text(
+                                d.day.toString().padLeft(2, '0'),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                  height: 1,
+                                  color: Color(0xFF161A1D),
+                                ),
+                              ),
+                              Text(
+                                mon,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 10,
+                                  color: Color(0xFFB3262A),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              event.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: tt.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                height: 1.25,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              <String>[
+                when,
+                event.locationName,
+              ].where((String x) => x.isNotEmpty).join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodySmall,
+            ),
           ],
         ),
       ),
