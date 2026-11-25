@@ -4,38 +4,79 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
+import '../../domain/discover_search.dart';
 import '../../domain/event_utils.dart';
 import '../../models/event.dart';
 import '../../models/profiles.dart';
 import '../../services/event_repository.dart';
 import '../../state/providers.dart';
 
-/// Öğrencinin görebileceği, süresi dolmamış etkinlikler — keşif önceliğine
-/// göre sıralanmış.
+/// İP-KA (Oturum 4): app_config/features.discoverV2 — okul bazlı Keşfet +
+/// arama çubuğu. Okunamazsa kapalı (bugünkü Keşfet).
+final FutureProvider<bool> discoverV2FlagProvider = FutureProvider<bool>(
+  (Ref ref) => ref.watch(eventRepositoryProvider).fetchDiscoverV2Flag(),
+);
+
+/// Keşfet'te kaç etkinlik isteniyor ("Daha fazla gör" büyütür).
+class DiscoverLimitNotifier extends Notifier<int> {
+  @override
+  int build() => discoverPageSize;
+
+  void more() => state = state + discoverPageSize;
+
+  void reset() => state = discoverPageSize;
+}
+
+final NotifierProvider<DiscoverLimitNotifier, int> discoverLimitProvider =
+    NotifierProvider<DiscoverLimitNotifier, int>(DiscoverLimitNotifier.new);
+
+/// Keşfet'te öğrencinin gösterilebilir mi kuralı (arama sonuçlarında da aynı).
+///
+/// `isPastEvent` yalnızca son başvuru tarihine bakar; kulübün kaydı elle
+/// kapattığı etkinlikler de kartta "Süresi Geçmiştir" göründüğü için
+/// keşifte yer almamalı — bu yüzden kapalılığın tamamı kontrol edilir.
+bool studentCanDiscover(AppEvent event, StudentProfile? profile) =>
+    canStudentSeeEvent(event, profile) && isDiscoverableEvent(event);
+
+/// Öğrencinin görebileceği, süresi dolmamış etkinlikler (sayfa sayfa) —
+/// keşif önceliğine göre sıralanmış. `hasMore`: sunucuda devamı var.
 ///
 /// dashboard.js#loadStudentVisibleEvents ile aynı: bugünden itibaren olan
-/// etkinlikler çekilir, görünürlük filtresi istemcide uygulanır. Kayıtların açılması ve
+/// etkinlikler tarihe göre sayfa + 1 çekilir, görünürlük filtresi istemcide
+/// uygulanır. discoverV2 açıkken sorgu yalnız öğrencinin okulu + herkese
+/// açık + bölüm koşullu etkinlikleri getirir. Kayıtların açılması ve
 /// kapanması keşfete canlı yansır.
-final StreamProvider<List<AppEvent>> studentVisibleEventsProvider =
-    StreamProvider<List<AppEvent>>((Ref ref) {
+final StreamProvider<PageSlice<AppEvent>> studentDiscoverPageProvider =
+    StreamProvider<PageSlice<AppEvent>>((Ref ref) {
       final StudentProfile? profile = ref.watch(studentProfileProvider).value;
-      return ref.watch(eventRepositoryProvider).watchDiscoverableEvents().map((
-        List<AppEvent> all,
-      ) {
-        // `isPastEvent` yalnızca son başvuru tarihine bakar; kulübün kaydı elle
-        // kapattığı etkinlikler de kartta "Süresi Geçmiştir" göründüğü için
-        // keşifte yer almamalı — bu yüzden kapalılığın tamamı kontrol edilir.
-        final List<AppEvent> visible = all
-            .where(
-              (AppEvent event) =>
-                  canStudentSeeEvent(event, profile) &&
-                  isDiscoverableEvent(event),
-            )
-            .toList();
-
-        return sortEventsForStudent(visible, profile);
-      });
+      final bool? v2 = ref.watch(discoverV2FlagProvider).value;
+      if (v2 == null) return const Stream<PageSlice<AppEvent>>.empty();
+      final int limit = ref.watch(discoverLimitProvider);
+      return ref
+          .watch(eventRepositoryProvider)
+          .watchDiscoverPage(
+            v2: v2,
+            university: profile?.university,
+            pageLimit: limit,
+          )
+          .map((PageSlice<AppEvent> page) {
+            final List<AppEvent> visible = page.items
+                .where((AppEvent event) => studentCanDiscover(event, profile))
+                .toList();
+            return PageSlice<AppEvent>(
+              sortEventsForStudent(visible, profile),
+              page.hasMore,
+            );
+          });
     });
+
+/// Geriye uyum: yalnız liste.
+final Provider<AsyncValue<List<AppEvent>>> studentVisibleEventsProvider =
+    Provider<AsyncValue<List<AppEvent>>>(
+      (Ref ref) => ref
+          .watch(studentDiscoverPageProvider)
+          .whenData((PageSlice<AppEvent> page) => page.items),
+    );
 
 /// Öğrencinin kayıtlı olduğu etkinlik kimlikleri (canlı).
 final Provider<Set<String>> registeredEventIdsProvider = Provider<Set<String>>((

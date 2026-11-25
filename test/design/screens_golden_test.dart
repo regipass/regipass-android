@@ -20,6 +20,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:regipass/domain/discover_search.dart';
+import 'package:regipass/services/event_repository.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -545,6 +547,49 @@ Widget _studentShell(String location, Widget child) =>
 Widget _clubShell(String location, Widget child) =>
     ClubShell(location: location, child: child);
 
+/// İP-KA: arama çekimleri için sahte arama (Firestore'a gitmez).
+class _FakeSearchRepo extends EventRepository {
+  const _FakeSearchRepo(this.events);
+
+  final List<AppEvent> Function() events;
+
+  @override
+  Future<PageSlice<AppEvent>> searchEvents(
+    SearchPlan plan,
+    int pageLimit, {
+    DateTime? now,
+  }) async => PageSlice<AppEvent>(
+    events()
+        .where((AppEvent e) => normalizeSearch(e.title).contains(plan.main))
+        .toList(),
+    false,
+  );
+
+  @override
+  Future<PageSlice<ClubSearchResult>> searchClubs(
+    SearchPlan plan,
+    int pageLimit,
+  ) async => const PageSlice<ClubSearchResult>(<ClubSearchResult>[
+    ClubSearchResult(
+      clubId: 'club-1',
+      clubName: 'Bilişim Kulübü',
+      university: 'Örnek Üniversitesi',
+    ),
+    ClubSearchResult(
+      clubId: 'club-2',
+      clubName: 'Bilim ve Teknoloji Topluluğu',
+      university: 'Başka Üniversite',
+    ),
+  ], false);
+
+  @override
+  Future<PageSlice<AppEvent>> clubUpcomingEvents(
+    String clubId,
+    int pageLimit, {
+    DateTime? now,
+  }) async => PageSlice<AppEvent>(events().take(2).toList(), false);
+}
+
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -555,9 +600,14 @@ void main() {
 
   List<Override> student([StudentProfile? profile]) => <Override>[
     ..._baseOverrides(_studentSession(profile)),
-    studentVisibleEventsProvider.overrideWith(
-      (Ref ref) => Stream<List<AppEvent>>.value(_events()),
+    // İP-KA: sayfa sayfa Keşfet + arama çubuğu.
+    discoverV2FlagProvider.overrideWith((Ref ref) async => true),
+    studentDiscoverPageProvider.overrideWith(
+      (Ref ref) => Stream<PageSlice<AppEvent>>.value(
+        PageSlice<AppEvent>(_events(), true),
+      ),
     ),
+    eventRepositoryProvider.overrideWithValue(_FakeSearchRepo(_events)),
     studentRegistrationsProvider.overrideWith(
       (Ref ref) => Stream<List<EventRegistration>>.value(_registrations()),
     ),
@@ -710,6 +760,39 @@ void main() {
       home: _studentShell(Routes.studentHome, const StudentDashboardScreen()),
       overrides: student(),
       height: 1400,
+    );
+  });
+
+  testWidgets('student search events (İP-KA)', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: '10b-student-search-events',
+      home: _studentShell(Routes.studentHome, const StudentDashboardScreen()),
+      overrides: student(),
+      height: 1100,
+      interact: (WidgetTester tester) async {
+        await tester.enterText(find.byKey(const ValueKey<String>('discover-search')), 'bilisim');
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump();
+      },
+    );
+  });
+
+  testWidgets('student search clubs (İP-KA)', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: '10c-student-search-clubs',
+      home: _studentShell(Routes.studentHome, const StudentDashboardScreen()),
+      overrides: student(),
+      height: 900,
+      interact: (WidgetTester tester) async {
+        await tester.enterText(find.byKey(const ValueKey<String>('discover-search')), 'bili');
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump();
+        await tester.tap(find.text('Kulüpler'));
+        await tester.pump();
+        await tester.pump();
+      },
     );
   });
 

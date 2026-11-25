@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:regipass/domain/discover_search.dart';
 import 'package:regipass/features/club/club_providers.dart';
 import 'package:regipass/features/student/student_providers.dart';
 import 'package:regipass/models/event.dart';
@@ -56,6 +57,20 @@ class LiveEvents extends EventRepository {
   @override
   Stream<List<AppEvent>> watchDiscoverableEvents({DateTime? now}) =>
       controller.stream;
+
+  // İP-KA: öğrenci Keşfet'i artık sayfa sayfa.
+  @override
+  Future<bool> fetchDiscoverV2Flag() async => false;
+
+  @override
+  Stream<PageSlice<AppEvent>> watchDiscoverPage({
+    required bool v2,
+    required String? university,
+    required int pageLimit,
+    DateTime? now,
+  }) => controller.stream.map(
+    (List<AppEvent> all) => splitPage<AppEvent>(all, pageLimit),
+  );
 }
 
 void main() {
@@ -201,6 +216,8 @@ void main() {
           clubStates.add(next.value!.map((AppEvent e) => e.id).toList());
         }
       }, fireImmediately: true);
+      // İP-KA: öğrenci Keşfet'i özellik anahtarını okuduktan sonra dinlemeye başlar.
+      await container.read(discoverV2FlagProvider.future);
       await Future<void>.delayed(Duration.zero);
       for (final bool closed in <bool>[false, true, false]) {
         repo.controller.add(<AppEvent>[
@@ -208,6 +225,7 @@ void main() {
         ]);
         await Future<void>.delayed(Duration.zero);
       }
+      await Future<void>.delayed(Duration.zero);
       expect(studentStates, <List<String>>[
         <String>['e1'],
         <String>[],

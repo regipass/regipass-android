@@ -9,6 +9,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import '../core/app_log.dart';
 import '../domain/paid_event_consent.dart';
 import '../domain/event_utils.dart';
+import '../domain/discover_search.dart';
 import '../domain/registration_capacity.dart';
 import '../models/event.dart';
 import '../models/profiles.dart';
@@ -87,6 +88,118 @@ class EventRepository {
               )
               .toList(),
         );
+  }
+
+  // ── İP-KA (Oturum 4): okul bazlı Keşfet + arama ───────────────────────
+
+  static int _startOfToday(DateTime? now) {
+    final DateTime n = now ?? DateTime.now();
+    return DateTime(n.year, n.month, n.day).millisecondsSinceEpoch;
+  }
+
+  static List<AppEvent> _events(Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs) =>
+      docs
+          .map(
+            (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+                AppEvent.fromMap(d.id, d.data()),
+          )
+          .toList();
+
+  /// Keşfet sayfası (canlı). [v2] açıkken yalnız öğrencinin okulu + herkese
+  /// açık + bölüm koşullu etkinlikler (`discoverKeys`, sunucu yazar); kapalıyken
+  /// eski sorgu. Her iki durumda sayfa + 1 istenir: fazladan kayıt yoksa
+  /// "Daha fazla gör" çıkmaz. Eskiden bütün gelecek etkinlikler sınırsız
+  /// dinleniyordu.
+  Stream<PageSlice<AppEvent>> watchDiscoverPage({
+    required bool v2,
+    required String? university,
+    required int pageLimit,
+    DateTime? now,
+  }) {
+    Query<Map<String, dynamic>> q = eventsCol;
+    if (v2) {
+      q = q.where('discoverKeys', arrayContainsAny: studentDiscoverKeys(university));
+    }
+    return q
+        .where('eventDateAtMs', isGreaterThanOrEqualTo: _startOfToday(now))
+        .orderBy('eventDateAtMs')
+        .limit(pageLimit + 1)
+        .snapshots()
+        .map((QSnap snap) => splitPage<AppEvent>(_events(snap.docs), pageLimit));
+  }
+
+  /// Etkinlik araması: en uzun kelimeyle sorgu, diğer kelimeler istemcide.
+  Future<PageSlice<AppEvent>> searchEvents(
+    SearchPlan plan,
+    int pageLimit, {
+    DateTime? now,
+  }) async {
+    final QSnap snap = await eventsCol
+        .where('searchTokens', arrayContains: plan.main)
+        .where('eventDateAtMs', isGreaterThanOrEqualTo: _startOfToday(now))
+        .orderBy('eventDateAtMs')
+        .limit(pageLimit + 1)
+        .get();
+    final PageSlice<QueryDocumentSnapshot<Map<String, dynamic>>> page =
+        splitPage(snap.docs, pageLimit);
+    final Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> hits = page.items.where(
+      (QueryDocumentSnapshot<Map<String, dynamic>> d) => matchesPlan(
+        ((d.data()['searchTokens'] as List<dynamic>?) ?? <dynamic>[])
+            .whereType<String>()
+            .toList(),
+        plan,
+      ),
+    );
+    return PageSlice<AppEvent>(_events(hits), page.hasMore);
+  }
+
+  /// Kulüp araması: club_directory (yalnız onaylı kulüpler).
+  Future<PageSlice<ClubSearchResult>> searchClubs(
+    SearchPlan plan,
+    int pageLimit,
+  ) async {
+    final QSnap snap = await fbDb
+        .collection('club_directory')
+        .where('searchTokens', arrayContains: plan.main)
+        .limit(pageLimit + 1)
+        .get();
+    final PageSlice<QueryDocumentSnapshot<Map<String, dynamic>>> page =
+        splitPage(snap.docs, pageLimit);
+    return PageSlice<ClubSearchResult>(
+      page.items
+          .map(
+            (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+                ClubSearchResult.fromMap(d.id, d.data()),
+          )
+          .where((ClubSearchResult c) => matchesPlan(c.searchTokens, plan))
+          .toList(),
+      page.hasMore,
+    );
+  }
+
+  /// Bir kulübün yaklaşan etkinlikleri (kulüp sonucuna dokununca).
+  Future<PageSlice<AppEvent>> clubUpcomingEvents(
+    String clubId,
+    int pageLimit, {
+    DateTime? now,
+  }) async {
+    final QSnap snap = await eventsCol
+        .where('clubId', isEqualTo: clubId)
+        .where('eventDateAtMs', isGreaterThanOrEqualTo: _startOfToday(now))
+        .orderBy('eventDateAtMs')
+        .limit(pageLimit + 1)
+        .get();
+    return splitPage<AppEvent>(_events(snap.docs), pageLimit);
+  }
+
+  /// app_config/features.discoverV2 (okunamazsa kapalı).
+  Future<bool> fetchDiscoverV2Flag() async {
+    try {
+      final Snap snap = await fbDb.collection('app_config').doc('features').get();
+      return snap.data()?['discoverV2'] == true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// QR, canlı giriş aşaması doğrulandıktan sonra yayınlanır.

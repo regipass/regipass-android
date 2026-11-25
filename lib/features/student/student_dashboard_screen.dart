@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import '../../app/responsive.dart';
 import '../../app/theme.dart';
 import '../../core/constants.dart';
 import '../../domain/checkin_qr.dart';
+import '../../domain/discover_search.dart';
 import '../../domain/event_utils.dart';
 import '../../domain/paid_event_consent.dart';
 import '../../domain/registration_capacity.dart';
@@ -87,12 +90,332 @@ class _StudentDashboardScreenState
     });
   }
 
+  // ── İP-KA (Oturum 4): arama ─────────────────────────────────────────
+  final TextEditingController _searchCtrl = TextEditingController();
+  Timer? _searchDebounce;
+  SearchPlan? _plan;
+  _SearchTab _tab = _SearchTab.events;
+  int _searchSeq = 0;
+  bool _searchLoading = false;
+  bool _searchError = false;
+  List<AppEvent> _eventHits = const <AppEvent>[];
+  bool _eventHitsMore = false;
+  int _eventHitsLimit = discoverPageSize;
+  List<ClubSearchResult> _clubHits = const <ClubSearchResult>[];
+  bool _clubHitsMore = false;
+  int _clubHitsLimit = discoverPageSize;
+  ClubSearchResult? _club;
+  List<AppEvent> _clubEvents = const <AppEvent>[];
+  bool _clubEventsMore = false;
+  int _clubEventsLimit = discoverPageSize;
+
+  bool get _searchActive => _plan != null || _club != null;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String text) {
+    setState(() {}); // temizle düğmesi
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _applySearch(text),
+    );
+  }
+
+  void _applySearch(String text) {
+    if (!mounted) return;
+    final SearchPlan? plan = searchPlan(text);
+    if (plan == null) {
+      setState(() {
+        _searchSeq++;
+        _plan = null;
+        _club = null;
+        _searchLoading = false;
+      });
+      return;
+    }
+    setState(() {
+      _plan = plan;
+      _club = null;
+      _eventHitsLimit = discoverPageSize;
+      _clubHitsLimit = discoverPageSize;
+    });
+    _runSearch();
+  }
+
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchCtrl.clear();
+    _applySearch('');
+  }
+
+  Future<void> _runSearch({bool more = false}) async {
+    final SearchPlan? plan = _plan;
+    if (plan == null) return;
+    final int seq = ++_searchSeq;
+    final _SearchTab tab = _tab;
+    if (!more) {
+      setState(() {
+        _searchLoading = true;
+        _searchError = false;
+      });
+    }
+    try {
+      if (tab == _SearchTab.events) {
+        final PageSlice<AppEvent> res = await ref
+            .read(eventRepositoryProvider)
+            .searchEvents(plan, _eventHitsLimit);
+        if (!mounted || seq != _searchSeq) return;
+        setState(() {
+          _eventHits = res.items;
+          _eventHitsMore = res.hasMore;
+        });
+      } else {
+        final PageSlice<ClubSearchResult> res = await ref
+            .read(eventRepositoryProvider)
+            .searchClubs(plan, _clubHitsLimit);
+        if (!mounted || seq != _searchSeq) return;
+        setState(() {
+          _clubHits = res.items;
+          _clubHitsMore = res.hasMore;
+        });
+      }
+    } catch (_) {
+      if (!mounted || seq != _searchSeq) return;
+      setState(() => _searchError = true);
+    }
+    if (mounted && seq == _searchSeq) setState(() => _searchLoading = false);
+  }
+
+  Future<void> _openClub(ClubSearchResult club, {bool more = false}) async {
+    FocusScope.of(context).unfocus();
+    final int seq = ++_searchSeq;
+    setState(() {
+      _club = club;
+      if (!more) {
+        _clubEventsLimit = discoverPageSize;
+        _searchLoading = true;
+      }
+      _searchError = false;
+    });
+    try {
+      final PageSlice<AppEvent> res = await ref
+          .read(eventRepositoryProvider)
+          .clubUpcomingEvents(club.clubId, _clubEventsLimit);
+      if (!mounted || seq != _searchSeq) return;
+      setState(() {
+        _clubEvents = res.items;
+        _clubEventsMore = res.hasMore;
+      });
+    } catch (_) {
+      if (!mounted || seq != _searchSeq) return;
+      setState(() => _searchError = true);
+    }
+    if (mounted && seq == _searchSeq) setState(() => _searchLoading = false);
+  }
+
+  void _searchMore() {
+    if (_club != null) {
+      _clubEventsLimit += discoverPageSize;
+      _openClub(_club!, more: true);
+    } else if (_tab == _SearchTab.events) {
+      _eventHitsLimit += discoverPageSize;
+      _runSearch(more: true);
+    } else {
+      _clubHitsLimit += discoverPageSize;
+      _runSearch(more: true);
+    }
+  }
+
+  void _selectTab(_SearchTab tab) {
+    if (tab == _tab) return;
+    setState(() => _tab = tab);
+    if (_plan != null) _runSearch();
+  }
+
+  Widget _eventCardFor(
+    BuildContext context,
+    AppEvent event, {
+    required Session session,
+    required Set<String> followedIds,
+    required Set<String> registeredIds,
+    required Map<String, EventRegistration> registrationsByEvent,
+    required Set<String> waitlistedIds,
+  }) => _EventCard(
+    event: event,
+    // -1: takip edilen kulüp (kartta "Takip ettiğin kulüp").
+    priority: followedIds.contains(event.clubId)
+        ? -1
+        : getStudentEventPriority(event, session.studentProfile),
+    view: studentRegistrationView(
+      event: event,
+      registered: registeredIds.contains(event.id),
+      paymentPending:
+          registrationsByEvent[event.id]?.paymentPendingFor(event) ?? false,
+      waitlisted: waitlistedIds.contains(event.id),
+    ),
+    onTap: () => _openEventSheet(context, ref, event),
+  );
+
+  Widget _buildSearchBody(
+    BuildContext context, {
+    required Session session,
+    required Set<String> followedIds,
+    required Set<String> blockedIds,
+    required Set<String> registeredIds,
+    required Map<String, EventRegistration> registrationsByEvent,
+    required Set<String> waitlistedIds,
+  }) {
+    final ClubSearchResult? club = _club;
+    final Widget header = club == null
+        ? _SearchTabs(value: _tab, onChanged: _selectTab)
+        : Row(
+            children: <Widget>[
+              TextButton.icon(
+                key: const ValueKey<String>('club-back'),
+                onPressed: () => setState(() {
+                  _searchSeq++;
+                  _club = null;
+                  _searchLoading = false;
+                }),
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: Text(context.t('discover.club.back')),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  club.clubName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              ClubFollowButton(clubId: club.clubId),
+            ],
+          );
+
+    if (_searchLoading) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: <Widget>[
+          header,
+          const SizedBox(height: 40),
+          const Center(child: CircularProgressIndicator()),
+        ],
+      );
+    }
+    if (_searchError) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: <Widget>[
+          header,
+          const SizedBox(height: 14),
+          FeedbackBanner(
+            message: context.t('discover.search.error'),
+            tone: FeedbackTone.error,
+          ),
+        ],
+      );
+    }
+
+    final bool showClubs = club == null && _tab == _SearchTab.clubs;
+    final bool hasMore = club != null
+        ? _clubEventsMore
+        : showClubs
+        ? _clubHitsMore
+        : _eventHitsMore;
+    final Widget? footer = hasMore
+        ? _MoreFooter(onMore: _searchMore)
+        : null;
+
+    if (showClubs) {
+      final List<ClubSearchResult> clubs = sortClubResults(
+        _clubHits
+            .where((ClubSearchResult c) => !blockedIds.contains(c.clubId))
+            .toList(),
+        session.studentProfile?.university,
+      );
+      if (clubs.isEmpty) {
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: <Widget>[
+            header,
+            const SizedBox(height: 14),
+            EmptyState(
+              message:
+                  '${context.t('discover.search.noClubTitle')}\n${context.t('discover.search.noClubDesc')}',
+              icon: Icons.groups_outlined,
+            ),
+          ],
+        );
+      }
+      return ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        itemCount: clubs.length + 1 + (footer == null ? 0 : 1),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (BuildContext context, int index) {
+          if (index == 0) return header;
+          if (index == clubs.length + 1) return footer!;
+          final ClubSearchResult c = clubs[index - 1];
+          return _ClubResultTile(club: c, onTap: () => _openClub(c));
+        },
+      );
+    }
+
+    final StudentProfile? profile = session.studentProfile;
+    final List<AppEvent> events = hideBlockedOrganizers<AppEvent>(
+      (club != null ? _clubEvents : _eventHits)
+          .where((AppEvent e) => studentCanDiscover(e, profile))
+          .toList(),
+      blockedIds,
+      (AppEvent e) => e.clubId,
+    );
+    if (events.isEmpty) {
+      final String key = club != null ? 'discover.club' : 'discover.search';
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: <Widget>[
+          header,
+          const SizedBox(height: 14),
+          EmptyState(
+            message:
+                '${context.t('$key.emptyTitle')}\n${context.t('$key.emptyDesc')}',
+            icon: Icons.search_off_outlined,
+          ),
+          if (footer != null) ...<Widget>[const SizedBox(height: 10), footer],
+        ],
+      );
+    }
+    return AdaptiveCardList(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      header: header,
+      footer: footer,
+      itemCount: events.length,
+      itemBuilder: (BuildContext context, int index) => _eventCardFor(
+        context,
+        events[index],
+        session: session,
+        followedIds: followedIds,
+        registeredIds: registeredIds,
+        registrationsByEvent: registrationsByEvent,
+        waitlistedIds: waitlistedIds,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final Session session = ref.watch(sessionProvider);
-    final AsyncValue<List<AppEvent>> events = ref.watch(
-      studentVisibleEventsProvider,
+    final AsyncValue<PageSlice<AppEvent>> page = ref.watch(
+      studentDiscoverPageProvider,
     );
+    // İP-KA: arama çubuğu yalnız discoverV2 açıkken.
+    final bool v2 = ref.watch(discoverV2FlagProvider).value ?? false;
     final Set<String> registeredIds = ref.watch(registeredEventIdsProvider);
     final Map<String, EventRegistration> registrationsByEvent = ref.watch(
       registrationByEventProvider,
@@ -113,110 +436,145 @@ class _StudentDashboardScreenState
     final Set<String> blockedIds =
         ref.watch(blockedOrganizerIdsProvider).value ?? const <String>{};
 
+    final Widget discoverBody = RefreshIndicator(
+      color: BrandColors.red,
+      onRefresh: () async {
+        ref.read(discoverLimitProvider.notifier).reset();
+        ref.invalidate(studentDiscoverPageProvider);
+      },
+      // İP-KA: "Daha fazla gör" sınırı büyütünce liste yerinde kalır
+      // (yeniden yüklenirken eski liste görünür, altta yükleniyor).
+      child: page.when(
+        skipLoadingOnReload: true,
+        loading: () => const LoadingView(),
+        error: (Object error, StackTrace _) => ListView(
+          padding: const EdgeInsets.all(20),
+          children: <Widget>[
+            FeedbackBanner(
+              message: context.t('dashboard.errors.register.generic'),
+              tone: FeedbackTone.error,
+            ),
+          ],
+        ),
+        data: (PageSlice<AppEvent> slice) {
+          final List<AppEvent> all = slice.items;
+          // Hedef kitle listesinde görünmese bile kodu gerçekten okutmuş
+          // giriş yapmış kullanıcı etkinliğin detayını görür; kayıt yetkisi
+          // yine RegistrationService + Firestore kurallarıyla doğrulanır.
+          _openRequestedEvent(context, all, directEvent);
+          // İP-TK: "Tümü | Takip ettiklerim".
+          // Takip edilen kulüplerin etkinlikleri +60 puanla yeniden sıralanır
+          // (web ile aynı keşif puanı; bkz. getStudentEventScore).
+          final List<AppEvent> list = sortEventsForStudent(
+            filterByFollow<AppEvent>(
+              hideBlockedOrganizers<AppEvent>(
+                all,
+                blockedIds,
+                (AppEvent e) => e.clubId,
+              ),
+              followFilter,
+              followedIds,
+              (AppEvent e) => e.clubId,
+            ),
+            session.studentProfile,
+            followedClubIds: followedIds,
+          );
+          final Widget filterBar = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              PageHeader(
+                title: context.t('dashboard.hero.title'),
+                subtitle: context.t('dashboard.hero.subtitle'),
+                center: true,
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
+              ),
+              _FollowFilterBar(
+                value: followFilter,
+                onChanged: (FollowFilter f) =>
+                    ref.read(followFilterProvider.notifier).select(f),
+              ),
+            ],
+          );
+          // İP-KA: devamı varsa "Daha fazla gör", yoksa "Hepsi bu kadar".
+          final Widget footer = slice.hasMore
+              ? _MoreFooter(
+                  busy: page.isLoading,
+                  onMore: () => ref.read(discoverLimitProvider.notifier).more(),
+                )
+              : const _EndNote();
+          if (list.isEmpty) {
+            final bool following = followFilter == FollowFilter.following;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: <Widget>[
+                filterBar,
+                const SizedBox(height: 14),
+                EmptyState(
+                  message: following
+                      ? '${context.t('follow.empty.title')}\n${context.t('follow.empty.desc')}'
+                      : '${context.t('dashboard.empty.title')}\n${context.t('dashboard.empty.desc')}',
+                  icon: following
+                      ? Icons.group_add_outlined
+                      : Icons.event_busy_outlined,
+                ),
+                if (slice.hasMore) ...<Widget>[
+                  const SizedBox(height: 10),
+                  footer,
+                ],
+              ],
+            );
+          }
+
+          // İP-T2: tablette 2–3 sütun.
+          return AdaptiveCardList(
+            header: filterBar,
+            footer: footer,
+            itemCount: list.length,
+            itemBuilder: (BuildContext context, int index) => _eventCardFor(
+              context,
+              list[index],
+              session: session,
+              followedIds: followedIds,
+              registeredIds: registeredIds,
+              registrationsByEvent: registrationsByEvent,
+              waitlistedIds: waitlistedIds,
+            ),
+          );
+        },
+      ),
+    );
+
     return Scaffold(
       appBar: StudentAppBar(
         title: context.t('dashboard.welcome', <String, Object?>{'name': name}),
         subtitle: context.t('dashboard.drawer.events'),
       ),
-      body: RefreshIndicator(
-        color: BrandColors.red,
-        onRefresh: () async => ref.invalidate(studentVisibleEventsProvider),
-        child: events.when(
-          loading: () => const LoadingView(),
-          error: (Object error, StackTrace _) => ListView(
-            padding: const EdgeInsets.all(20),
-            children: <Widget>[
-              FeedbackBanner(
-                message: context.t('dashboard.errors.register.generic'),
-                tone: FeedbackTone.error,
-              ),
-            ],
-          ),
-          data: (List<AppEvent> all) {
-            // Hedef kitle listesinde görünmese bile kodu gerçekten okutmuş
-            // giriş yapmış kullanıcı etkinliğin detayını görür; kayıt yetkisi
-            // yine RegistrationService + Firestore kurallarıyla doğrulanır.
-            _openRequestedEvent(context, all, directEvent);
-            // İP-TK: "Tümü | Takip ettiklerim".
-            // Takip edilen kulüplerin etkinlikleri +60 puanla yeniden sıralanır
-            // (web ile aynı keşif puanı; bkz. getStudentEventScore).
-            final List<AppEvent> list = sortEventsForStudent(
-              filterByFollow<AppEvent>(
-                hideBlockedOrganizers<AppEvent>(
-                  all,
-                  blockedIds,
-                  (AppEvent e) => e.clubId,
-                ),
-                followFilter,
-                followedIds,
-                (AppEvent e) => e.clubId,
-              ),
-              session.studentProfile,
-              followedClubIds: followedIds,
-            );
-            final Widget filterBar = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                PageHeader(
-                  title: context.t('dashboard.hero.title'),
-                  subtitle: context.t('dashboard.hero.subtitle'),
-                  center: true,
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
-                ),
-                _FollowFilterBar(
-                  value: followFilter,
-                  onChanged: (FollowFilter f) =>
-                      ref.read(followFilterProvider.notifier).select(f),
-                ),
-              ],
-            );
-            if (list.isEmpty) {
-              final bool following = followFilter == FollowFilter.following;
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                children: <Widget>[
-                  filterBar,
-                  const SizedBox(height: 14),
-                  EmptyState(
-                    message: following
-                        ? '${context.t('follow.empty.title')}\n${context.t('follow.empty.desc')}'
-                        : '${context.t('dashboard.empty.title')}\n${context.t('dashboard.empty.desc')}',
-                    icon: following
-                        ? Icons.group_add_outlined
-                        : Icons.event_busy_outlined,
-                  ),
-                ],
-              );
-            }
-
-            // İP-T2: tablette 2–3 sütun.
-            return AdaptiveCardList(
-              header: filterBar,
-              itemCount: list.length,
-              itemBuilder: (BuildContext context, int index) {
-                final AppEvent event = list[index];
-                return _EventCard(
-                  event: event,
-                  // -1: takip edilen kulüp (kartta "Takip ettiğin kulüp").
-                  priority: followedIds.contains(event.clubId)
-                      ? -1
-                      : getStudentEventPriority(event, session.studentProfile),
-                  view: studentRegistrationView(
-                    event: event,
-                    registered: registeredIds.contains(event.id),
-                    paymentPending:
-                        registrationsByEvent[event.id]?.paymentPendingFor(
-                          event,
-                        ) ??
-                        false,
-                    waitlisted: waitlistedIds.contains(event.id),
-                  ),
-                  onTap: () => _openEventSheet(context, ref, event),
-                );
+      body: Column(
+        children: <Widget>[
+          if (v2)
+            _SearchField(
+              controller: _searchCtrl,
+              onChanged: _onSearchChanged,
+              onSubmitted: (String text) {
+                _searchDebounce?.cancel();
+                _applySearch(text);
               },
-            );
-          },
-        ),
+              onClear: _clearSearch,
+            ),
+          Expanded(
+            child: v2 && _searchActive
+                ? _buildSearchBody(
+                    context,
+                    session: session,
+                    followedIds: followedIds,
+                    blockedIds: blockedIds,
+                    registeredIds: registeredIds,
+                    registrationsByEvent: registrationsByEvent,
+                    waitlistedIds: waitlistedIds,
+                  )
+                : discoverBody,
+          ),
+        ],
       ),
     );
   }
@@ -269,6 +627,172 @@ class _FollowFilterBar extends StatelessWidget {
       ),
     );
   }
+}
+
+enum _SearchTab { events, clubs }
+
+/// İP-KA: Keşfet'in üstündeki arama kutusu (web: #discoverSearch).
+class _SearchField extends StatelessWidget {
+  const _SearchField({
+    required this.controller,
+    required this.onChanged,
+    required this.onSubmitted,
+    required this.onClear,
+  });
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) => ReadableWidth(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: TextField(
+        key: const ValueKey<String>('discover-search'),
+        controller: controller,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        textInputAction: TextInputAction.search,
+        maxLength: 60,
+        decoration: InputDecoration(
+          counterText: '',
+          isDense: true,
+          hintText: context.t('discover.search.placeholder'),
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: context.t('discover.search.clear'),
+                  icon: const Icon(Icons.close),
+                  onPressed: onClear,
+                ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(999)),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SearchTabs extends StatelessWidget {
+  const _SearchTabs({required this.value, required this.onChanged});
+
+  final _SearchTab value;
+  final ValueChanged<_SearchTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: SegmentedButton<_SearchTab>(
+      key: const ValueKey<String>('search-tabs'),
+      showSelectedIcon: false,
+      style: SegmentedButton.styleFrom(
+        selectedBackgroundColor: context.brandTint,
+        selectedForegroundColor: context.brandInk,
+      ),
+      segments: <ButtonSegment<_SearchTab>>[
+        ButtonSegment<_SearchTab>(
+          value: _SearchTab.events,
+          icon: const Icon(Icons.event_outlined, size: 16),
+          label: Text(context.t('discover.search.tabEvents')),
+        ),
+        ButtonSegment<_SearchTab>(
+          value: _SearchTab.clubs,
+          icon: const Icon(Icons.groups_outlined, size: 16),
+          label: Text(context.t('discover.search.tabClubs')),
+        ),
+      ],
+      selected: <_SearchTab>{value},
+      onSelectionChanged: (Set<_SearchTab> s) => onChanged(s.first),
+    ),
+  );
+}
+
+/// Kulüp arama sonucu: logo, ad, üniversite, takip düğmesi.
+class _ClubResultTile extends StatelessWidget {
+  const _ClubResultTile({required this.club, required this.onTap});
+
+  final ClubSearchResult club;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final String initial = club.clubName.trim().isEmpty
+        ? '?'
+        : club.clubName.trim().substring(0, 1).toUpperCase();
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        leading: CircleAvatar(
+          radius: 24,
+          backgroundColor: context.brandTint,
+          foregroundImage: club.logoUrl.isEmpty
+              ? null
+              : NetworkImage(club.logoUrl),
+          child: Text(
+            initial,
+            style: TextStyle(
+              color: context.brandInk,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        title: Text(club.clubName, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: club.university.isEmpty
+            ? null
+            : Text(
+                club.university,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+        trailing: ClubFollowButton(clubId: club.clubId),
+      ),
+    );
+  }
+}
+
+/// "Daha fazla gör" (yalnız devamı varken gösterilir).
+class _MoreFooter extends StatelessWidget {
+  const _MoreFooter({required this.onMore, this.busy = false});
+
+  final VoidCallback onMore;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: OutlinedButton(
+        key: const ValueKey<String>('discover-more'),
+        onPressed: busy ? null : onMore,
+        child: busy
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(context.t('discover.more')),
+      ),
+    ),
+  );
+}
+
+class _EndNote extends StatelessWidget {
+  const _EndNote();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Text(
+      context.t('discover.end'),
+      key: const ValueKey<String>('discover-end'),
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+  );
 }
 
 /// dashboard.js#getPriorityLabel
@@ -438,7 +962,7 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
         return;
       }
       if (isRegistrationClosed(latest)) {
-        ref.invalidate(studentVisibleEventsProvider);
+        ref.invalidate(studentDiscoverPageProvider);
         _toast(context.t('dashboard.alerts.registrationClosed'));
         return;
       }
@@ -475,7 +999,7 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
 
       // Kayıt olmayan sonuçlarda da listeyi tazeliyoruz: kontenjan dolduysa
       // etkinliğin kartı bunu göstermeli.
-      ref.invalidate(studentVisibleEventsProvider);
+      ref.invalidate(studentDiscoverPageProvider);
 
       // Kontenjan doldu: bekleme listesi önerilir.
       if (result.outcome == RegistrationOutcome.quotaFull) {
@@ -570,7 +1094,7 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
           .unregister(eventId: widget.event.id);
 
       if (!mounted) return;
-      ref.invalidate(studentVisibleEventsProvider);
+      ref.invalidate(studentDiscoverPageProvider);
       _toast(context.t('dashboard.alerts.unregisterSuccess'));
     } on RegistrationFailure catch (failure) {
       if (!mounted) return;

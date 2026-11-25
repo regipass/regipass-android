@@ -122,6 +122,7 @@ class AdaptiveCardList extends StatelessWidget {
   const AdaptiveCardList({
     super.key,
     this.header,
+    this.footer,
     required this.itemCount,
     required this.itemBuilder,
     this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -130,6 +131,9 @@ class AdaptiveCardList extends StatelessWidget {
   });
 
   final Widget? header;
+
+  /// İP-KA: listenin altında tam genişlikte ("Daha fazla gör" / "Hepsi bu kadar").
+  final Widget? footer;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final EdgeInsets padding;
@@ -142,14 +146,18 @@ class AdaptiveCardList extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final int cols = cardColumnsFor(constraints.maxWidth);
         final int headerCount = header == null ? 0 : 1;
+        final int footerCount = footer == null ? 0 : 1;
         if (cols == 1) {
           return ListView.separated(
             physics: physics,
             padding: padding,
-            itemCount: itemCount + headerCount,
+            itemCount: itemCount + headerCount + footerCount,
             separatorBuilder: (_, _) => SizedBox(height: spacing),
             itemBuilder: (BuildContext context, int index) {
               if (headerCount == 1 && index == 0) return header!;
+              if (footerCount == 1 && index == itemCount + headerCount) {
+                return footer!;
+              }
               return itemBuilder(context, index - headerCount);
             },
           );
@@ -168,13 +176,16 @@ class AdaptiveCardList extends StatelessWidget {
             side,
             padding.bottom,
           ),
-          itemCount: rows + headerCount,
+          itemCount: rows + headerCount + footerCount,
           itemBuilder: (BuildContext context, int index) {
             if (headerCount == 1 && index == 0) {
               return Padding(
                 padding: EdgeInsets.only(bottom: spacing),
                 child: ReadableWidth(child: header!),
               );
+            }
+            if (footerCount == 1 && index == rows + headerCount) {
+              return ReadableWidth(child: footer!);
             }
             final int row = index - headerCount;
             return Padding(
