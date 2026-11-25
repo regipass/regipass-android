@@ -17,7 +17,7 @@ final FutureProvider<bool> discoverV2FlagProvider = FutureProvider<bool>(
   (Ref ref) => ref.watch(eventRepositoryProvider).fetchDiscoverV2Flag(),
 );
 
-/// Keşfet'te kaç etkinlik isteniyor ("Daha fazla gör" büyütür).
+/// Keşfet'te kaç etkinlik GÖSTERİLİYOR ("Daha fazla gör" 24 artırır).
 class DiscoverLimitNotifier extends Notifier<int> {
   @override
   int build() => discoverPageSize;
@@ -51,23 +51,21 @@ final StreamProvider<PageSlice<AppEvent>> studentDiscoverPageProvider =
       final StudentProfile? profile = ref.watch(studentProfileProvider).value;
       final bool? v2 = ref.watch(discoverV2FlagProvider).value;
       if (v2 == null) return const Stream<PageSlice<AppEvent>>.empty();
-      final int limit = ref.watch(discoverLimitProvider);
+      final int show = ref.watch(discoverLimitProvider);
       return ref
           .watch(eventRepositoryProvider)
           .watchDiscoverPage(
             v2: v2,
             university: profile?.university,
-            pageLimit: limit,
+            show: show,
+            visible: (AppEvent event) => studentCanDiscover(event, profile),
           )
-          .map((PageSlice<AppEvent> page) {
-            final List<AppEvent> visible = page.items
-                .where((AppEvent event) => studentCanDiscover(event, profile))
-                .toList();
-            return PageSlice<AppEvent>(
-              sortEventsForStudent(visible, profile),
+          .map(
+            (PageSlice<AppEvent> page) => PageSlice<AppEvent>(
+              sortEventsForStudent(page.items, profile),
               page.hasMore,
-            );
-          });
+            ),
+          );
     });
 
 /// Geriye uyum: yalnız liste.

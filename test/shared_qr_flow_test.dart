@@ -66,10 +66,14 @@ class LiveEvents extends EventRepository {
   Stream<PageSlice<AppEvent>> watchDiscoverPage({
     required bool v2,
     required String? university,
-    required int pageLimit,
+    required int show,
+    required bool Function(AppEvent) visible,
+    int fetchStep = 48,
+    int fetchCap = 480,
     DateTime? now,
   }) => controller.stream.map(
-    (List<AppEvent> all) => splitPage<AppEvent>(all, pageLimit),
+    (List<AppEvent> all) =>
+        splitPage<AppEvent>(all.where(visible).toList(), show),
   );
 }
 

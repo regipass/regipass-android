@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -105,27 +106,62 @@ class EventRepository {
           )
           .toList();
 
-  /// Keşfet sayfası (canlı). [v2] açıkken yalnız öğrencinin okulu + herkese
-  /// açık + bölüm koşullu etkinlikler (`discoverKeys`, sunucu yazar); kapalıyken
-  /// eski sorgu. Her iki durumda sayfa + 1 istenir: fazladan kayıt yoksa
-  /// "Daha fazla gör" çıkmaz. Eskiden bütün gelecek etkinlikler sınırsız
-  /// dinleniyordu.
+  /// Keşfet (canlı): ekranda gösterilecek [show] kadar GÖSTERİLEBİLİR
+  /// etkinlik + `hasMore`. [visible] bu kişiye gösterilir mi kuralıdır.
+  ///
+  /// "Daha fazla gör" yalnız gösterilmeyi bekleyen en az bir etkinlik VARKEN
+  /// çıkar. Çekilen kayıtların bir kısmı gösterilmez (kaydı kapanmış, başka
+  /// bölüme özel…); gösterilecek etkinlik yetmiyorsa ve veritabanında devamı
+  /// varsa sınır kendiliğinden büyür (en çok [fetchCap]). [v2] açıkken sorgu
+  /// yalnız öğrencinin okulu + herkese açık + bölüm koşullu etkinlikleri
+  /// getirir (`discoverKeys`, sunucu yazar). Eskiden bütün gelecek
+  /// etkinlikler sınırsız dinleniyordu.
   Stream<PageSlice<AppEvent>> watchDiscoverPage({
     required bool v2,
     required String? university,
-    required int pageLimit,
+    required int show,
+    required bool Function(AppEvent) visible,
+    int fetchStep = 48,
+    int fetchCap = 480,
     DateTime? now,
   }) {
-    Query<Map<String, dynamic>> q = eventsCol;
-    if (v2) {
-      q = q.where('discoverKeys', arrayContainsAny: studentDiscoverKeys(university));
+    late final StreamController<PageSlice<AppEvent>> out;
+    StreamSubscription<QSnap>? sub;
+    int fetch = fetchStep;
+
+    void listen() {
+      sub?.cancel();
+      Query<Map<String, dynamic>> q = eventsCol;
+      if (v2) {
+        q = q.where(
+          'discoverKeys',
+          arrayContainsAny: studentDiscoverKeys(university),
+        );
+      }
+      sub = q
+          .where('eventDateAtMs', isGreaterThanOrEqualTo: _startOfToday(now))
+          .orderBy('eventDateAtMs')
+          .limit(fetch)
+          .snapshots(includeMetadataChanges: true)
+          .listen((QSnap snap) {
+            final List<AppEvent> shown = _events(snap.docs).where(visible).toList();
+            final bool dbMore = snap.docs.length >= fetch;
+            if (shown.length > show) {
+              out.add(PageSlice<AppEvent>(shown.sublist(0, show), true));
+            } else if (dbMore && fetch < fetchCap) {
+              fetch = fetch + fetchStep > fetchCap ? fetchCap : fetch + fetchStep;
+              listen();
+            } else if (!snap.metadata.isFromCache) {
+              out.add(PageSlice<AppEvent>(shown, false));
+            }
+          }, onError: out.addError);
     }
-    return q
-        .where('eventDateAtMs', isGreaterThanOrEqualTo: _startOfToday(now))
-        .orderBy('eventDateAtMs')
-        .limit(pageLimit + 1)
-        .snapshots()
-        .map((QSnap snap) => splitPage<AppEvent>(_events(snap.docs), pageLimit));
+
+    out = StreamController<PageSlice<AppEvent>>(
+      onListen: listen,
+      onCancel: () => sub?.cancel(),
+    );
+    return out.stream;
   }
 
   /// Etkinlik araması: en uzun kelimeyle sorgu, diğer kelimeler istemcide.
