@@ -223,6 +223,21 @@ class _ClubInfoScreenState extends ConsumerState<ClubInfoScreen> {
       );
       return;
     }
+    // İP-OP: organizatör profili açıkken yeni (onaylanmamış) organizatörde logo zorunlu.
+    final bool orgProfile = await ref
+        .read(eventRepositoryProvider)
+        .fetchOrgProfileFlag();
+    if (!mounted) return;
+    final bool approved =
+        ref.read(sessionProvider).clubProfile?.clubStatus == 'approved';
+    final bool hasLogo =
+        _pickedLogo != null ||
+        (!_removeLogo &&
+            (ref.read(sessionProvider).clubProfile?.logoUrl ?? '').isNotEmpty);
+    if (orgProfile && !approved && !hasLogo) {
+      _setFeedback(context.t('org.form.logoMissing'), FeedbackTone.error);
+      return;
+    }
 
     if (detectHarmfulInput(_clubName.text) ||
         detectHarmfulInput(_clubPurpose.text) ||

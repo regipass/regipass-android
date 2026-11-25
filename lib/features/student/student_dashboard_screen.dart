@@ -362,7 +362,13 @@ class _StudentDashboardScreenState
           if (index == 0) return header;
           if (index == clubs.length + 1) return footer!;
           final ClubSearchResult c = clubs[index - 1];
-          return _ClubResultTile(club: c, onTap: () => _openClub(c));
+          // İP-OP: anahtar açıksa organizatör profili; kapalıyken yaklaşan etkinlikleri burada.
+          return _ClubResultTile(
+            club: c,
+            onTap: () => ref.read(orgProfileFlagProvider).value == true
+                ? context.push('${Routes.studentOrganizer}?id=${Uri.encodeComponent(c.clubId)}')
+                : _openClub(c),
+          );
         },
       );
     }
@@ -1896,13 +1902,15 @@ class _PrimaryAction extends StatelessWidget {
 /// baloncuklar (alan, üniversite) öğrencinin kulübü bir bakışta
 /// tanımasını sağlıyor. Takip düğmesi dar ekranda adı sıkıştırmasın diye
 /// bilgilerin altında, kendi satırında durur.
-class _ClubHeader extends StatelessWidget {
+class _ClubHeader extends ConsumerWidget {
   const _ClubHeader({required this.event});
 
   final AppEvent event;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // İP-OP: organizatör profiline geçiş.
+    final bool orgProfile = ref.watch(orgProfileFlagProvider).value == true;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1917,9 +1925,22 @@ class _ClubHeader extends StatelessWidget {
           // İP-TK: kulübü takip et / bırak.
           if (event.clubId.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ClubFollowButton(clubId: event.clubId),
+            Row(
+              children: <Widget>[
+                ClubFollowButton(clubId: event.clubId),
+                if (orgProfile) ...<Widget>[
+                  const SizedBox(width: 8),
+                  TextButton(
+                    key: const ValueKey<String>('open-org-profile'),
+                    onPressed: () {
+                      final GoRouter router = GoRouter.of(context);
+                      Navigator.of(context).pop();
+                      router.push('${Routes.studentOrganizer}?id=${Uri.encodeComponent(event.clubId)}');
+                    },
+                    child: Text(context.t('org.openProfile')),
+                  ),
+                ],
+              ],
             ),
           ],
         ],

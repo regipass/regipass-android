@@ -4,11 +4,14 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../domain/club_follow.dart';
+import '../../domain/routing.dart';
 import '../../l10n/app_strings.dart';
 import '../../services/club_follow_service.dart';
+import 'student_providers.dart';
 
 class FollowedClubsSection extends ConsumerStatefulWidget {
   const FollowedClubsSection({super.key});
@@ -122,6 +125,14 @@ class _FollowedClubsSectionState extends ConsumerState<FollowedClubsSection> {
                 club: club,
                 busy: _busy.contains(club.clubId),
                 onUnfollow: () => _unfollow(club),
+                // İP-OP: anahtar açıksa organizatöre dokununca profili açılır.
+                onOpen:
+                    ref.watch(orgProfileFlagProvider).value == true &&
+                        club.available
+                    ? () => context.push(
+                        '${Routes.studentOrganizer}?id=${Uri.encodeComponent(club.clubId)}',
+                      )
+                    : null,
               ),
         ],
       ),
@@ -134,11 +145,13 @@ class _FollowedClubTile extends StatelessWidget {
     required this.club,
     required this.busy,
     required this.onUnfollow,
+    this.onOpen,
   });
 
   final FollowedClub club;
   final bool busy;
   final VoidCallback onUnfollow;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -155,55 +168,59 @@ class _FollowedClubTile extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: club.logoUrl.startsWith('https://')
-                  ? Image.network(
-                      club.logoUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _Initial(initial),
-                    )
-                  : _Initial(initial),
+      child: InkWell(
+        onTap: onOpen,
+        borderRadius: BorderRadius.circular(12),
+        child: Row(
+          children: <Widget>[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: club.logoUrl.startsWith('https://')
+                    ? Image.network(
+                        club.logoUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _Initial(initial),
+                      )
+                    : _Initial(initial),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                if (meta.isNotEmpty)
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
                   Text(
-                    meta,
-                    style: TextStyle(fontSize: 12.5, color: context.inkMuted),
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                if (!club.available)
-                  Text(
-                    context.t('follow.account.unavailable'),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: BrandColors.danger,
+                  if (meta.isNotEmpty)
+                    Text(
+                      meta,
+                      style: TextStyle(fontSize: 12.5, color: context.inkMuted),
                     ),
-                  ),
-              ],
+                  if (!club.available)
+                    Text(
+                      context.t('follow.account.unavailable'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: BrandColors.danger,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          TextButton(
-            onPressed: busy ? null : onUnfollow,
-            child: Text(context.t('follow.unfollow')),
-          ),
-        ],
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: busy ? null : onUnfollow,
+              child: Text(context.t('follow.unfollow')),
+            ),
+          ],
+        ),
       ),
     );
   }

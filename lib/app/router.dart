@@ -38,6 +38,7 @@ import '../features/explore/explore_screen.dart';
 import '../features/landing/login_screen.dart';
 import '../features/onboarding/club_info_screen.dart';
 import '../features/onboarding/student_info_screen.dart';
+import '../features/student/organizer_profile_screen.dart';
 import '../features/student/student_account_screen.dart';
 import '../features/student/student_appointments_screen.dart';
 import '../features/student/student_certificates_screen.dart';
@@ -213,6 +214,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           GoRoute(
             path: Routes.studentNotifications,
             builder: (_, _) => const StudentNotificationsScreen(),
+          ),
+          // İP-OP: organizatör profili (?id=<clubId>).
+          GoRoute(
+            path: Routes.studentOrganizer,
+            builder: (BuildContext context, GoRouterState state) =>
+                OrganizerProfileScreen(
+                  clubId: state.uri.queryParameters['id'] ?? '',
+                ),
           ),
         ],
       ),

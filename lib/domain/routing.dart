@@ -59,6 +59,9 @@ class Routes {
   // İP-GR (1.0.13): görevli olarak kapıda bilet okutma (?eventId=&clubId=).
   static const String studentStaffScan = '/student/staff-scan';
 
+  /// İP-OP: organizatör profili (?id=<clubId>). Web: organizator.html / /o/<kısa ad>.
+  static const String studentOrganizer = '/student/organizer';
+
   /// Üst çubuktaki zil düğmesinin hedefi. İçeriği sonraki aşamada dolacak.
   static const String studentNotifications = '/student/notifications';
 

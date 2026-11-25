@@ -17,6 +17,11 @@ final FutureProvider<bool> discoverV2FlagProvider = FutureProvider<bool>(
   (Ref ref) => ref.watch(eventRepositoryProvider).fetchDiscoverV2Flag(),
 );
 
+/// İP-OP (Oturum 4b): app_config/features.orgProfile — organizatör profili.
+final FutureProvider<bool> orgProfileFlagProvider = FutureProvider<bool>(
+  (Ref ref) => ref.watch(eventRepositoryProvider).fetchOrgProfileFlag(),
+);
+
 /// Keşfet'te kaç etkinlik GÖSTERİLİYOR ("Daha fazla gör" 24 artırır).
 class DiscoverLimitNotifier extends Notifier<int> {
   @override

@@ -11,6 +11,7 @@ import '../core/app_log.dart';
 import '../domain/paid_event_consent.dart';
 import '../domain/event_utils.dart';
 import '../domain/discover_search.dart';
+import '../domain/org_profile.dart';
 import '../domain/registration_capacity.dart';
 import '../models/event.dart';
 import '../models/profiles.dart';
@@ -226,6 +227,67 @@ class EventRepository {
         .limit(pageLimit + 1)
         .get();
     return splitPage<AppEvent>(_events(snap.docs), pageLimit);
+  }
+
+  // ── İP-OP (Oturum 4b): organizatör profili ──────────────────────────
+
+  Future<OrgDirectory?> fetchOrganizer(String clubId) async {
+    final Snap snap = await fbDb.collection('club_directory').doc(clubId).get();
+    final Map<String, dynamic>? d = snap.data();
+    return d == null ? null : OrgDirectory.fromMap(snap.id, d);
+  }
+
+  /// Organizatörün yaklaşan ([past] false) ya da geçmiş etkinlikleri: [show]
+  /// kadar GÖSTERİLEBİLİR etkinlik + `hasMore` (Keşfet'teki kuralla aynı:
+  /// düğme yalnız bekleyen etkinlik varken).
+  Future<PageSlice<AppEvent>> organizerEvents(
+    String clubId, {
+    required bool past,
+    required int show,
+    int fetchStep = 48,
+    int fetchCap = 240,
+    DateTime? now,
+  }) async {
+    final int today = _startOfToday(now);
+    int fetch = fetchStep;
+    while (true) {
+      Query<Map<String, dynamic>> q = eventsCol
+          .where('clubId', isEqualTo: clubId)
+          .where('hiddenGlobally', isEqualTo: false);
+      q = past
+          ? q
+                .where('eventDateAtMs', isLessThan: today)
+                .orderBy('eventDateAtMs', descending: true)
+          : q
+                .where('eventDateAtMs', isGreaterThanOrEqualTo: today)
+                .orderBy('eventDateAtMs');
+      final QSnap snap = await q.limit(fetch).get();
+      final List<AppEvent> visible = snap.docs
+          .where(
+            (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+                profileShowsEvent(d.data()),
+          )
+          .map(
+            (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+                AppEvent.fromMap(d.id, d.data()),
+          )
+          .toList();
+      final bool dbMore = snap.docs.length >= fetch;
+      if (visible.length > show || !dbMore || fetch >= fetchCap) {
+        return splitPage<AppEvent>(visible, show);
+      }
+      fetch = fetch + fetchStep > fetchCap ? fetchCap : fetch + fetchStep;
+    }
+  }
+
+  /// app_config/features.orgProfile (okunamazsa kapalı).
+  Future<bool> fetchOrgProfileFlag() async {
+    try {
+      final Snap snap = await fbDb.collection('app_config').doc('features').get();
+      return snap.data()?['orgProfile'] == true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// app_config/features.discoverV2 (okunamazsa kapalı).

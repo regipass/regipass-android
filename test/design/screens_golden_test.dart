@@ -21,6 +21,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:regipass/domain/discover_search.dart';
+import 'package:regipass/domain/org_profile.dart';
+import 'package:regipass/features/student/organizer_profile_screen.dart';
 import 'package:regipass/services/event_repository.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -583,6 +585,29 @@ class _FakeSearchRepo extends EventRepository {
   ], false);
 
   @override
+  Future<OrgDirectory?> fetchOrganizer(String clubId) async => const OrgDirectory(
+    clubId: 'club-1',
+    clubName: 'Boğaziçi Bilişim Kulübü',
+    university: 'Boğaziçi Üniversitesi',
+    handle: 'bubilisim',
+    bio: 'Kariyer günleri, hackathonlar ve teknik atölyeler düzenliyoruz. Her ay en az bir etkinlik.',
+    instagram: 'bubilisim',
+    followerCount: 412,
+    eventCount: 27,
+    attendanceCount: 3140,
+  );
+
+  @override
+  Future<PageSlice<AppEvent>> organizerEvents(
+    String clubId, {
+    required bool past,
+    required int show,
+    int fetchStep = 48,
+    int fetchCap = 240,
+    DateTime? now,
+  }) async => PageSlice<AppEvent>(<AppEvent>[...events(), ...events()], true);
+
+  @override
   Future<PageSlice<AppEvent>> clubUpcomingEvents(
     String clubId,
     int pageLimit, {
@@ -789,10 +814,23 @@ void main() {
         await tester.enterText(find.byKey(const ValueKey<String>('discover-search')), 'bili');
         await tester.pump(const Duration(milliseconds: 400));
         await tester.pump();
-        await tester.tap(find.text('Kulüpler'));
+        await tester.tap(find.text('Organizatörler'));
         await tester.pump();
         await tester.pump();
       },
+    );
+  });
+
+  testWidgets('organizer profile (İP-OP)', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: '10d-organizer-profile',
+      home: _studentShell(
+        Routes.studentHome,
+        const OrganizerProfileScreen(clubId: 'club-1'),
+      ),
+      overrides: student(),
+      height: 1000,
     );
   });
 
