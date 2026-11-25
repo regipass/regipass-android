@@ -105,3 +105,13 @@ String formatCount(int n, {String lang = 'tr'}) {
   }
   return b.toString();
 }
+
+/// Kart başlığı her zaman TAMAMI görünür (kesilmez); uzadıkça yazı küçülür.
+/// Web: js/modules/clubs/org-profile-core.js#titleScale (aynı eşikler).
+double titleScale(String title) {
+  final int n = title.trim().length;
+  if (n <= 32) return 1;
+  if (n <= 50) return 0.92;
+  if (n <= 75) return 0.85;
+  return 0.78;
+}

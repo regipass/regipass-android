@@ -605,7 +605,15 @@ class _FakeSearchRepo extends EventRepository {
     int fetchStep = 48,
     int fetchCap = 240,
     DateTime? now,
-  }) async => PageSlice<AppEvent>(<AppEvent>[...events(), ...events()], true);
+  }) async => PageSlice<AppEvent>(<AppEvent>[
+    // Afişsiz etkinlik: otomatik kapak.
+    AppEvent.fromMap('auto1', <String, dynamic>{
+      'title': 'Siber Güvenlik CTF Gecesi ve Sektör Buluşması: Kariyer Fırsatları',
+      'eventDateAtMs': DateTime(2026, 12, 12, 20).millisecondsSinceEpoch,
+      'locationName': 'Güney Kampüs',
+    }),
+    ...events(),
+  ], true);
 
   @override
   Future<PageSlice<AppEvent>> clubUpcomingEvents(

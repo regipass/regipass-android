@@ -167,25 +167,35 @@ class _OrganizerProfileScreenState
                   ),
                 )
               else
+                // İki sütun; kart yüksekliği içeriğe göre (sabit oran yazıyı taşırırdı).
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 14,
-                          crossAxisSpacing: 12,
-                          // Afiş (4:5) + altında 3 satır yazı.
-                          childAspectRatio: 0.56,
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate((
+                      BuildContext context,
+                      int row,
+                    ) {
+                      final List<AppEvent> items = _events.items;
+                      final int i = row * 2;
+                      Widget cell(int k) => k < items.length
+                          ? _Poster(
+                              event: items[k],
+                              org: o,
+                              onTap: () => _openEvent(items[k]),
+                            )
+                          : const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(child: cell(i)),
+                            const SizedBox(width: 12),
+                            Expanded(child: cell(i + 1)),
+                          ],
                         ),
-                    delegate: SliverChildBuilderDelegate(
-                      (BuildContext context, int i) => _Poster(
-                        event: _events.items[i],
-                        org: o,
-                        onTap: () => _openEvent(_events.items[i]),
-                      ),
-                      childCount: _events.items.length,
-                    ),
+                      );
+                    }, childCount: (_events.items.length + 1) ~/ 2),
                   ),
                 ),
               if (!_loading && _events.hasMore)
@@ -382,9 +392,10 @@ class _Tabs extends StatelessWidget {
   }
 }
 
-/// Etkinlik kartı: afiş (4:5; yoksa organizatör rengi + başlıkla otomatik
-/// kapak) ve altında başlık, tarih · saat, yer.
-class _Poster extends StatelessWidget {
+/// Etkinlik kartı: üstte YALNIZ görsel (üstüne yazı binmez), altında beyaz
+/// alanda tarih kutusu + başlık + saat · yer. Afiş yoksa organizatör renginde,
+/// ortasında logo / baş harf olan sade kapak. Dokununca kart hafifçe küçülür.
+class _Poster extends StatefulWidget {
   const _Poster({required this.event, required this.org, required this.onTap});
 
   final AppEvent event;
@@ -392,7 +403,16 @@ class _Poster extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_Poster> createState() => _PosterState();
+}
+
+class _PosterState extends State<_Poster> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final AppEvent event = widget.event;
+    final OrgDirectory org = widget.org;
     final int? ms = event.eventDateAtMs;
     final DateTime? d = ms == null
         ? null
@@ -431,65 +451,98 @@ class _Poster extends StatelessWidget {
     final String time = d == null || (d.hour == 0 && d.minute == 0)
         ? ''
         : '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-    final String when = d == null
-        ? ''
-        : '${d.day} ${mon.substring(0, 1)}${mon.substring(1).toLowerCase()}${time.isEmpty ? '' : ' · $time'}';
+    final String meta = <String>[
+      time,
+      event.locationName,
+    ].where((String x) => x.isNotEmpty).join(' · ');
     final String image = event.displayImageUrl;
     final TextTheme tt = Theme.of(context).textTheme;
+    final Color cover = Color(autoCoverColor(org.clubId));
+    final String initial = org.clubName.trim().isEmpty
+        ? '?'
+        : org.clubName.trim().substring(0, 1).toUpperCase();
+
     return Semantics(
       button: true,
       label: event.title,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            AspectRatio(
-              aspectRatio: 4 / 5,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    if (image.isNotEmpty)
-                      FittedBox(
-                        fit: BoxFit.cover,
-                        clipBehavior: Clip.hardEdge,
-                        child: SizedBox(
-                          width: 300,
-                          height: 375,
-                          child: EventImage(url: image, height: 375),
-                        ),
-                      )
-                    else
-                      Container(
-                        color: Color(autoCoverColor(org.clubId)),
-                        padding: const EdgeInsets.all(12),
-                        alignment: Alignment.bottomLeft,
-                        child: Text(
-                          event.title,
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                            height: 1.15,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _pressed ? 0.97 : 1,
+          duration: const Duration(milliseconds: 120),
+          child: Container(
+            decoration: BoxDecoration(
+              color: context.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: context.hairline),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x14161A1D),
+                  blurRadius: 14,
+                  offset: Offset(0, 6),
+                ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AspectRatio(
+                  aspectRatio: 4 / 5,
+                  child: image.isNotEmpty
+                      ? FittedBox(
+                          fit: BoxFit.cover,
+                          clipBehavior: Clip.hardEdge,
+                          child: SizedBox(
+                            width: 300,
+                            height: 375,
+                            child: EventImage(url: image, height: 375),
                           ),
-                        ),
-                      ),
-                    if (d != null)
-                      Positioned(
-                        top: 8,
-                        left: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 4,
-                          ),
+                        )
+                      : DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: <Color>[
+                                cover,
+                                Color.lerp(cover, Colors.black, 0.25)!,
+                              ],
+                            ),
+                          ),
+                          child: Center(
+                            child: CircleAvatar(
+                              radius: 30,
+                              backgroundColor: Colors.white,
+                              foregroundImage: org.logoUrl.isEmpty
+                                  ? null
+                                  : NetworkImage(org.logoUrl),
+                              child: Text(
+                                initial,
+                                style: TextStyle(
+                                  color: cover,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (d != null) ...<Widget>[
+                        Container(
+                          width: 40,
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFDECEC),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Column(
@@ -499,7 +552,7 @@ class _Poster extends StatelessWidget {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 16,
-                                  height: 1,
+                                  height: 1.1,
                                   color: Color(0xFF161A1D),
                                 ),
                               ),
@@ -507,39 +560,47 @@ class _Poster extends StatelessWidget {
                                 mon,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 10,
+                                  fontSize: 9.5,
                                   color: Color(0xFFB3262A),
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        const SizedBox(width: 9),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            // Başlık hiç kesilmez; uzunsa yazı küçülür.
+                            Text(
+                              event.title,
+                              softWrap: true,
+                              style: tt.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                height: 1.2,
+                                fontSize: 13.5 * titleScale(event.title),
+                              ),
+                            ),
+                            if (meta.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 3),
+                              Text(
+                                meta,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tt.bodySmall?.copyWith(fontSize: 11.5),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              event.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: tt.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              <String>[
-                when,
-                event.locationName,
-              ].where((String x) => x.isNotEmpty).join(' · '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tt.bodySmall,
-            ),
-          ],
+          ),
         ),
       ),
     );
