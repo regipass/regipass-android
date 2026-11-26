@@ -40,6 +40,7 @@ class OrganizerProfileScreen extends ConsumerStatefulWidget {
 class _OrganizerProfileScreenState
     extends ConsumerState<OrganizerProfileScreen> {
   bool _past = false;
+  bool _autoPast = true;
   int _show = discoverPageSize;
   int _seq = 0;
   bool _loading = true;
@@ -65,6 +66,14 @@ class _OrganizerProfileScreenState
           .read(eventRepositoryProvider)
           .organizerEvents(widget.clubId, past: _past, show: _show);
       if (!mounted || seq != _seq) return;
+      // İP-OP: yaklaşan etkinlik yoksa ilk açılışta Geçmiş sekmesine geç.
+      if (!_past && res.items.isEmpty && _autoPast) {
+        _autoPast = false;
+        _past = true;
+        _load();
+        return;
+      }
+      _autoPast = false;
       setState(() {
         _events = res;
         _loading = false;

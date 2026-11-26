@@ -2,7 +2,9 @@
 // ve web (js/modules/events/discover-core.js) ile aynı sonuçlar.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:regipass/domain/discover_search.dart';
-import 'package:regipass/domain/org_profile.dart' show titleScale;
+import 'package:regipass/data/university_handles.dart';
+import 'package:regipass/domain/org_profile.dart'
+    show organizerHandleBlock, slugifyHandle, titleScale;
 
 void main() {
   test('normalizeSearch Türkçe karakterden bağımsız (sunucuyla aynı)', () {
@@ -88,5 +90,19 @@ void main() {
     expect(titleScale('a' * 45), 0.92);
     expect(titleScale('a' * 60), 0.85);
     expect(titleScale('a' * 120), 0.78);
+  });
+
+  test('İP-OP: kullanıcı adı yasakları web/sunucu ile aynı', () {
+    String? b(String h) => organizerHandleBlock(h, kUniversityHandleCores);
+    expect(b('istinye'), 'handle-university');
+    expect(b('istinye-uni'), 'handle-university');
+    expect(b('odtu'), 'handle-university');
+    expect(b('ankara-universitesi'), 'handle-university');
+    expect(b('regipass-x'), 'handle-reserved');
+    expect(b('sks'), 'handle-reserved');
+    expect(b('tekno'), isNull);
+    expect(b('istinye-eczacilik'), isNull);
+    expect(b('ab'), 'invalid-handle');
+    expect(slugifyHandle('Eczacılık Kulübü'), 'eczacilik-kulubu');
   });
 }

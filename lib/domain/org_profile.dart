@@ -115,3 +115,91 @@ double titleScale(String title) {
   if (n <= 75) return 0.85;
   return 0.78;
 }
+
+// ── Kullanıcı adı (web: js/modules/staff/managed-rules.js, sunucu: managedStaff.js) ──
+
+final RegExp _orgRe = RegExp(r'^[a-z0-9](?:[a-z0-9-]{1,18})[a-z0-9]$');
+const Set<String> _reserved = <String>{
+  'admin',
+  'yonetim',
+  'yonetici',
+  'regipass',
+  'destek',
+  'support',
+  'root',
+  'sistem',
+  'system',
+  'test',
+  'demo',
+  'gorevli',
+  'kurum',
+  'api',
+  'www',
+  'mail',
+  'info',
+  'help',
+  'yardim',
+};
+const Set<String> _organizerReserved = <String>{
+  'resmi',
+  'official',
+  'sks',
+  'rektorluk',
+  'dekanlik',
+  'ogrenciisleri',
+  'yok',
+  'meb',
+  'tubitak',
+  'universite',
+  'university',
+  'kampus',
+  'regipassresmi',
+  'moderator',
+};
+
+/// Türkçe karakterleri sadeleştirir; küçük harf / rakam / tire bırakır (en çok 20).
+String slugifyHandle(String raw, {int max = 20}) {
+  const Map<String, String> tr = <String, String>{
+    'ç': 'c',
+    'ğ': 'g',
+    'ı': 'i',
+    'ö': 'o',
+    'ş': 's',
+    'ü': 'u',
+    'â': 'a',
+    'î': 'i',
+    'û': 'u',
+  };
+  String s = raw.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
+  s = s.split('').map((String c) => tr[c] ?? c).join();
+  s = s
+      .replaceAll(RegExp(r'[\s_.]+'), '-')
+      .replaceAll(RegExp(r'[^a-z0-9-]'), '')
+      .replaceAll(RegExp(r'-+'), '-')
+      .replaceAll(RegExp(r'^-|-$'), '');
+  if (s.length > max) s = s.substring(0, max);
+  return s.replaceAll(RegExp(r'-$'), '');
+}
+
+bool validOrgHandle(String h) =>
+    _orgRe.hasMatch(h) && !h.contains('--') && !_reserved.contains(h);
+
+/// null = uygun; yoksa "invalid-handle" | "handle-reserved" | "handle-university".
+String? organizerHandleBlock(String h, Set<String> cores) {
+  if (!validOrgHandle(h)) {
+    return _reserved.contains(h) ? 'handle-reserved' : 'invalid-handle';
+  }
+  final String flat = h.replaceAll('-', '');
+  if (_organizerReserved.contains(flat) || flat.startsWith('regipass')) {
+    return 'handle-reserved';
+  }
+  if (RegExp('universite|university|unvrst').hasMatch(flat)) {
+    return 'handle-university';
+  }
+  final String stripped = flat.replaceAll(RegExp(r'(uni|univ|unv)$'), '');
+  if (cores.contains(flat) ||
+      (stripped.length >= 3 && cores.contains(stripped))) {
+    return 'handle-university';
+  }
+  return null;
+}

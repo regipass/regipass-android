@@ -12,6 +12,9 @@ const List<String> kGatedClubKeys = <String>[
   'clubPurpose',
   'clubContents',
   'clubFields',
+  // İP-OP: profil tanıtımı ve Instagram (herkese açık metin).
+  'bio',
+  'instagram',
 ];
 
 String _norm(String value) => value.replaceAll(RegExp(r'\s+'), ' ').trim();

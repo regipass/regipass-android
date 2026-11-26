@@ -1,3 +1,4 @@
+import 'org_profile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -594,6 +595,9 @@ class _ClubAccountScreenState extends ConsumerState<ClubAccountScreen> {
 
           // İP-P1 (1.0.13): Paketim (paket sistemi kapalıyken görünmez).
           const PlanSummaryCard(),
+
+          // İP-OP: kullanıcı adı + profil tanıtımı + Instagram.
+          OrgProfileCard(profile: profile),
 
           FeedbackBanner(message: _feedback, tone: _tone),
           // İP-KP: onay bekleyen / reddedilen profil değişikliği.
