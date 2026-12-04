@@ -370,6 +370,8 @@ class AppointmentCard extends StatelessWidget {
                             ),
                           // İP-D: "Değerlendir" ya da verilen yıldızlar.
                           _FeedbackBadge(item: item),
+                          // İP-M2: okunmamış duyuru.
+                          _AnnouncementBadge(eventId: item.registration.eventId),
                         ],
                       ),
                     ],
@@ -380,6 +382,23 @@ class AppointmentCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// İP-M2: kartta "📣 n yeni" (okunmamış duyuru).
+class _AnnouncementBadge extends ConsumerWidget {
+  const _AnnouncementBadge({required this.eventId});
+  final String eventId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int n = ref.watch(announcementBadgesProvider).value?[eventId] ?? 0;
+    if (n <= 0) return const SizedBox.shrink();
+    return StatusPill(
+      key: Key('annBadge-$eventId'),
+      label: '📣 ${context.t('ann.badge.new', <String, Object?>{'n': '$n'})}',
+      tone: FeedbackTone.error,
     );
   }
 }

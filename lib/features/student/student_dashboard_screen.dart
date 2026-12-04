@@ -30,6 +30,7 @@ import '../shared/event_complaint_section.dart';
 import '../shared/event_link_widgets.dart';
 import '../shared/event_widgets.dart';
 import 'post_registration_sheet.dart';
+import 'profile_prompt_cards.dart';
 import 'student_providers.dart';
 import 'student_shell.dart';
 
@@ -494,6 +495,8 @@ class _StudentDashboardScreenState
                 center: true,
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
               ),
+              // İP-M2: "eğitim bilgilerini tamamla / doğrula" + "doğum yılını ekle".
+              const ProfilePromptCards(),
               _FollowFilterBar(
                 value: followFilter,
                 onChanged: (FollowFilter f) =>

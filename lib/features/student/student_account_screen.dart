@@ -20,6 +20,9 @@ import '../shared/common_widgets.dart';
 import '../../domain/gender.dart';
 import '../../domain/profile_location.dart';
 import '../shared/gender_picker.dart';
+import '../../domain/profile_status.dart';
+import '../../services/profile_features_service.dart';
+import '../onboarding/profile_status_fields.dart';
 import '../shared/legal_consent.dart';
 import 'blocked_organizers_section.dart';
 import 'followed_clubs_section.dart';
@@ -73,6 +76,9 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
   /// `male` | `female` | `unspecified` | boş — bkz. [GenderPicker].
   String _gender = '';
 
+  /// İP-M2: profil durumu + doğum yılı (anahtarlar açıkken).
+  final StatusFormController _sf = StatusFormController();
+
   bool _uploadingPhoto = false;
   bool _editing = false;
   bool _saving = false;
@@ -89,6 +95,7 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
     _lastName.dispose();
     _studentNumber.dispose();
     _phone.dispose();
+    _sf.dispose();
     super.dispose();
   }
 
@@ -159,6 +166,7 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
     _studentNumber.text = profile.studentNumber;
     _classYear = profile.classYear;
     _gender = normalizeGender(profile.gender);
+    _sf.prefill(profile);
     // setValue boş değeri yok sayar (kayıtlı numarayı silmesin diye); numarası
     // olmayan profilde alanın da boş kalması için burada elle temizlenir.
     if (profile.phone.isEmpty) {
@@ -205,33 +213,51 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
       _toast(context.t('feedback.harmfulInputDetected'));
       return;
     }
-    if (firstName.isEmpty || lastName.isEmpty || studentNumber.isEmpty) {
+    // İP-M2: hangi alanların sorulacağı duruma bağlı.
+    final ProfileFeatureFlags flags = ref.read(profileFeatureFlagsProvider).value ?? const ProfileFeatureFlags();
+    if (flags.profileStatus && _sf.status.isEmpty) {
+      _toast(context.t('prf.err.status'));
+      return;
+    }
+    final List<String> asked = _sf.shown(flags);
+    if (firstName.isEmpty || lastName.isEmpty || (asked.contains('studentNumber') && studentNumber.isEmpty)) {
       _toast(context.t('feedback.fillAllRequired'));
       return;
     }
     // Eski kayıtta rakam dışı karakter kalmış olabilir: sessizce yazılmaz.
-    if (!isDigitsOnlyStudentNumber(studentNumber)) {
+    if ((studentNumber.isNotEmpty || asked.contains('studentNumber')) && !isDigitsOnlyStudentNumber(studentNumber)) {
       _toast(context.t('studentInfo.feedback.invalidStudentNumber'));
       return;
     }
-    if (_city.isEmpty) {
+    if (asked.contains('city') && _city.isEmpty) {
       _toast(context.t('studentInfo.feedback.invalidCity'));
       return;
     }
-    if (_university.isEmpty) {
+    if (asked.contains('university') && _university.isEmpty) {
       _toast(context.t('studentInfo.feedback.invalidUniversity'));
       return;
     }
-    if (_department.isEmpty) {
+    if (asked.contains('department') && _department.isEmpty) {
       _toast(context.t('studentInfo.feedback.invalidDepartment'));
       return;
     }
-    if (_classYear.isEmpty) {
+    if (asked.contains('classYear') && _classYear.isEmpty) {
       _toast(context.t('studentInfo.feedback.invalidClassYear'));
       return;
     }
     if (_gender.isEmpty) {
       _toast(context.t('studentInfo.feedback.invalidGender'));
+      return;
+    }
+    final ({String? errorKey, Map<String, Object?> extra}) statusOut = _sf.build(flags, <String, Object?>{
+      'city': _city,
+      'university': _university,
+      'department': _department,
+      'studentNumber': studentNumber,
+      'classYear': _classYear,
+    });
+    if (statusOut.errorKey != null) {
+      _toast(context.t(statusOut.errorKey!));
       return;
     }
     // Numara hatası alanın altında gösterilir; kullanıcı hangi alanı
@@ -274,6 +300,7 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
             studentNumber: studentNumber,
             classYear: _classYear,
             gender: _gender,
+            extra: statusOut.extra,
           );
 
       // Kulüp katılımcı listesini, Excel'i ve belgeye işlenen ismi kayıt
@@ -428,6 +455,12 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
       return ReadableScaffold(body: LoadingView());
     }
     _fill(profile);
+    // İP-M2
+    final ProfileFeatureFlags flags = ref.watch(profileFeatureFlagsProvider).value ?? const ProfileFeatureFlags();
+    final List<String> shown = _sf.shown(flags);
+    bool show(String f) => shown.contains(f);
+    final int nowMs = DateTime.now().millisecondsSinceEpoch;
+    final String viewStatus = resolveProfileStatus(profile.statusMap);
 
     return ReadableScaffold(
       appBar: StudentAppBar(
@@ -499,6 +532,18 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            if (flags.profileStatus) ...<Widget>[
+              ProfileStatusSelector(
+                value: _sf.status,
+                enabled: !_saving,
+                onChanged: (String v) => setState(() {
+                  _sf.status = v;
+                  if (!educationLevelsFor(v).contains(_sf.educationLevel)) _sf.educationLevel = '';
+                }),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (show('city')) ...<Widget>[
             SearchableField(
               label: context.t('form.city'),
               value: _city,
@@ -512,8 +557,10 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
               }),
             ),
             const SizedBox(height: 12),
+            ],
+            if (show('university')) ...<Widget>[
             SearchableField(
-              label: context.t('form.university'),
+              label: context.t(_sf.status == 'graduate' || _sf.status == 'employee' ? 'prf.gradUniversity' : 'form.university'),
               value: _university,
               options: _universitiesForCity,
               enabled: !_saving,
@@ -525,8 +572,10 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
               onSelected: (String value) => setState(() => _university = value),
             ),
             const SizedBox(height: 12),
+            ],
+            if (show('department')) ...<Widget>[
             SearchableField(
-              label: context.t('form.department'),
+              label: context.t(_sf.status == 'graduate' || _sf.status == 'employee' ? 'prf.gradDepartment' : 'form.department'),
               value: _department,
               options: kCommonDepartments,
               enabled: !_saving,
@@ -534,6 +583,9 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
               onSelected: (String value) => setState(() => _department = value),
             ),
             const SizedBox(height: 12),
+            ],
+            StatusExtraFields(c: _sf, shown: flags.profileStatus ? shown : const <String>[], enabled: !_saving, onChanged: () => setState(() {})),
+            if (show('classYear')) ...<Widget>[
             SearchableField(
               label: context.t('form.classYear'),
               value: _classYear,
@@ -544,12 +596,18 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
               onSelected: (String value) => setState(() => _classYear = value),
             ),
             const SizedBox(height: 12),
+            ],
             GenderPicker(
               value: _gender,
               enabled: !_saving,
               onChanged: (String value) => setState(() => _gender = value),
             ),
             const SizedBox(height: 12),
+            if (flags.demographics) ...<Widget>[
+              BirthYearField(value: _sf.birthYear, enabled: !_saving, onChanged: (int? v) => setState(() => _sf.birthYear = v)),
+              const SizedBox(height: 12),
+            ],
+            if (show('studentNumber'))
             TextField(
               key: const ValueKey<String>('student-number-field'),
               controller: _studentNumber,
@@ -610,6 +668,12 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
               label: context.t('form.phone'),
               value: formatE164ForDisplay(profile.phone),
             ),
+            if (flags.profileStatus)
+              _InfoTile(
+                icon: Icons.school_outlined,
+                label: context.t('prf.status.label'),
+                value: profile.status == kSkippedStatus ? context.t('prf.notSet') : context.t('prf.status.$viewStatus'),
+              ),
             _InfoTile(
               icon: Icons.location_city_outlined,
               label: context.t('form.city'),
@@ -635,6 +699,24 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
               label: context.t('form.studentNumber'),
               value: profile.studentNumber,
             ),
+            if (flags.demographics)
+              _InfoTile(
+                icon: Icons.cake_outlined,
+                label: context.t('form.birthYear'),
+                value: profile.birthYear?.toString() ?? '',
+              ),
+            // İP-EDU: okul e-postası (öğrenci / akademisyen; anahtar eduVerify).
+            if (flags.eduVerify && profile.status != kSkippedStatus && kEduStatuses.contains(viewStatus)) ...<Widget>[
+              const SizedBox(height: 8),
+              EduVerifyBox(
+                key: ValueKey<String>('edu-${profile.eduVerifiedUntilMs}'),
+                status: viewStatus,
+                university: profile.university,
+                verifiedUntilMs: profile.eduVerifiedUntilMs,
+                verifiedUniversity: profile.eduUniversity,
+                mismatch: eduUniversityMismatch(profile.statusMap, nowMs),
+              ),
+            ],
             // Sözleşme/KVKK onayının tam anı — gün, saat, dakika, saniye.
             // Kullanıcı ne zaman onay verdiğini kendi kartından görebilmeli
             // (bkz. KVKK Aydınlatma Metni madde 7).

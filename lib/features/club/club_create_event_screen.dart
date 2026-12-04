@@ -1361,6 +1361,9 @@ class _ClubCreateEventScreenState extends ConsumerState<ClubCreateEventScreen> {
       planTier: _isEdit
           ? (ref.watch(_editEventProvider(widget.eventId!)).value?.planTier ?? '')
           : '',
+      planFeatures: _isEdit
+          ? (ref.watch(_editEventProvider(widget.eventId!)).value?.planFeatures ?? const <String, bool>{})
+          : const <String, bool>{},
     );
 
     // Bölüm listesi kulübün alanlarıyla başladığı için profil izlenir.

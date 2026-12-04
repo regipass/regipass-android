@@ -20,6 +20,7 @@ import '../shared/qr_code_view.dart';
 import '../shared/ticket_image.dart';
 import '../shared/wallet_buttons.dart';
 import 'event_extras_section.dart';
+import 'announcements_card.dart';
 import 'workshops_card.dart';
 import 'event_feedback_card.dart';
 import 'online_join_card.dart';
@@ -439,6 +440,15 @@ class _AppointmentDetailSheetState
                     // bilet gizlense de (giriş yapıldı / yalnız yoklama)
                     // etkinlik bitene kadar burada durur.
                     // İP-FS/PS/SL/FT: Fişlerim, pasaport, programım, fotoğraflar.
+                    // İP-M2: organizatör duyuruları + tepkiler (anahtar kapalıysa görünmez).
+                    if (item.event != null && !item.isCancelled)
+                      AnnouncementsCard(
+                        key: Key('announcements-${item.event!.id}'),
+                        eventId: item.event!.id,
+                        uid: item.registration.studentId,
+                        eventEndMs: item.event!.eventEndAtMs ?? item.event!.eventStartAtMs ?? item.event!.eventDateAtMs ?? 0,
+                        onUnreadChanged: (_) => ref.invalidate(announcementBadgesProvider),
+                      ),
                     // İP-M1: atölye seçimi (anahtar kapalıysa / atölye yoksa görünmez).
                     if (item.event != null && !item.isClosed)
                       WorkshopsCard(

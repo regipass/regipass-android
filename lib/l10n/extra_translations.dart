@@ -11,6 +11,15 @@ library;
 const Map<String, Map<String, String>>
 kExtraTranslations = <String, Map<String, String>>{
   'tr': <String, String>{
+    // İP-M2 (Mobil 2): doğum yılı, hedef kitle ret nedenleri
+    'form.birthYear': 'Doğum yılı',
+    'form.birthYearPlaceholder': 'Yıl seç',
+    'studentInfo.feedback.invalidBirthYear': 'Doğum yılını seç.',
+    'registration.errors.status-required': 'Bu etkinlik belirli bir kitleye açık. Kaydolmak için durumunu tamamla.',
+    'registration.errors.students-only': 'Bu etkinlik yalnız öğrencilere açık.',
+    'registration.errors.alumni-only': 'Bu etkinlik yalnız mezunlara açık.',
+    'registration.errors.edu-verify-required': 'Bu etkinliğe katılmak için okul e-postanı doğrula (Profilim › Okul e-postası).',
+    'registration.errors.edu-verified-only': 'Bu etkinlik yalnız okul e-postasını doğrulamış öğrenci ve akademisyenlere açık.',
     // İP-M1 (Mobil 1): QR okuyucu, görevli girişi
     'm1.scan.offline': 'İnternet bağlantısı yok. Bağlanınca tekrar okut.',
     'm1.scan.organizerNotFound': 'Bu organizatör bulunamadı.',
@@ -1762,6 +1771,15 @@ kExtraTranslations = <String, Map<String, String>>{
     'complaint.error.generic': 'İşlem yapılamadı. İnternetini kontrol edip tekrar dene.',
   },
   'en': <String, String>{
+    // İP-M2 (Mobil 2): doğum yılı, hedef kitle ret nedenleri
+    'form.birthYear': 'Birth year',
+    'form.birthYearPlaceholder': 'Select year',
+    'studentInfo.feedback.invalidBirthYear': 'Please select your birth year.',
+    'registration.errors.status-required': 'This event is for a specific audience. Complete your status to register.',
+    'registration.errors.students-only': 'This event is open to students only.',
+    'registration.errors.alumni-only': 'This event is open to graduates only.',
+    'registration.errors.edu-verify-required': 'Verify your school email to join this event (My profile › School email).',
+    'registration.errors.edu-verified-only': 'This event is open only to students and academics who verified their school email.',
     // İP-M1 (Mobil 1): QR okuyucu, görevli girişi
     'm1.scan.offline': 'No internet connection. Scan again once you\'re connected.',
     'm1.scan.organizerNotFound': 'This organizer could not be found.',

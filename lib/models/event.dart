@@ -51,6 +51,8 @@ class AppEvent {
     required this.registrationClosed,
     this.registrationClosedReason = '',
     this.planTier = '',
+    this.planFeatures = const <String, bool>{},
+    this.audience,
     this.eventFormat = 'in_person',
     this.approvalStatus = '',
     this.approvalRejectReason = '',
@@ -165,6 +167,15 @@ class AppEvent {
       registrationClosedReason: asString(data['registrationClosedReason']),
       // İP-P (1.0.13): paket damgası, online biçim, onaylar, fotoğraf, salon.
       planTier: asString(data['planTier']),
+      // İP-M2: katalog / özel tanım damgası (yalnız sunucu yazar); planTier'dan önce gelir.
+      planFeatures: data['planFeatures'] is Map
+          ? <String, bool>{
+              for (final MapEntry<Object?, Object?> e in (data['planFeatures'] as Map).entries)
+                if (e.value is bool) '${e.key}': e.value! as bool,
+            }
+          : const <String, bool>{},
+      // İP-M2 (İP-PRF): yeni hedef kitle seçenekleri (yoksa eski etkinlik).
+      audience: data['audience'] is Map ? Map<String, dynamic>.from(data['audience'] as Map) : null,
       eventFormat: asString(data['eventFormat']) == 'online' ? 'online' : 'in_person',
       approvalStatus: asString(data['approvalStatus']),
       approvalRejectReason: asString(data['approvalRejectReason']),
@@ -351,6 +362,12 @@ class AppEvent {
 
   /// İP-P1: etkinliğin açıldığı paket (sunucu damgası; boş = paket yok / eski).
   final String planTier;
+
+  /// İP-M2: katalog damgası — özellik açık/kapalı (planTier'ın önünde).
+  final Map<String, bool> planFeatures;
+
+  /// İP-M2: hedef kitle (`{alumni, academics, studentsOnly, verifiedOnly}`); null = eski etkinlik.
+  final Map<String, dynamic>? audience;
 
   /// İP-ON: 'online' | 'in_person'.
   final String eventFormat;

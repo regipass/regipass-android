@@ -96,6 +96,12 @@ RegistrationFailure registrationFailureFrom(String code, Object? details) {
 RegistrationOutcome outcomeForReason(String reason) => switch (reason) {
   'event-not-found' => RegistrationOutcome.notFound,
   'not-eligible' ||
+  // İP-M2: hedef kitle (profil durumu / okul e-postası).
+  'status-required' ||
+  'students-only' ||
+  'alumni-only' ||
+  'edu-verify-required' ||
+  'edu-verified-only' ||
   'club-banned' ||
   'banned' => RegistrationOutcome.notEligible,
   'registration-closed' ||

@@ -27,6 +27,9 @@ import '../shared/common_widgets.dart';
 import '../../domain/gender.dart';
 import '../../domain/profile_location.dart';
 import '../shared/gender_picker.dart';
+import '../../domain/profile_status.dart';
+import '../../services/profile_features_service.dart';
+import 'profile_status_fields.dart';
 import '../shared/legal_consent.dart';
 import '../shared/live_phone_field.dart';
 import '../shared/media_viewer.dart';
@@ -79,6 +82,15 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
   /// `male` | `female` | boş. Web'deki radyo grubuyla aynı iki değer.
   String _gender = '';
 
+  // İP-M2: profil durumu (anahtar profileStatus) + doğum yılı (anahtar demographics).
+  String _status = '';
+  String _educationLevel = '';
+  String _sector = '';
+  int? _birthYear;
+  final TextEditingController _graduationYear = TextEditingController();
+  final TextEditingController _employer = TextEditingController();
+  final TextEditingController _unit = TextEditingController();
+
   XFile? _pickedPhoto;
   bool _removePhoto = false;
 
@@ -106,6 +118,9 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
     _firstName.dispose();
     _lastName.dispose();
     _studentNumber.dispose();
+    _graduationYear.dispose();
+    _employer.dispose();
+    _unit.dispose();
     _password.dispose();
     _passwordConfirm.dispose();
     _phone.dispose();
@@ -158,6 +173,16 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
       // Eski kayıtlarda alan boş olabilir; o hâlde hiçbir seçenek
       // işaretlenmez ve kullanıcı kaydetmeden önce seçmek zorunda kalır.
       _gender = normalizeGender(profile.gender);
+      // İP-M2: düzenlemede mevcut durum seçili gelir (eski profil: öğrenci / Mezun sınıfı → mezun).
+      if (profile.onboardingCompleted) {
+        _status = profile.status == kSkippedStatus ? kSkippedStatus : resolveProfileStatus(profile.statusMap);
+      }
+      _educationLevel = profile.educationLevel;
+      _sector = profile.sector;
+      _graduationYear.text = profile.graduationYear?.toString() ?? '';
+      _employer.text = profile.employer;
+      _unit.text = profile.unit;
+      _birthYear = parseBirthYear(profile.birthYear);
     }
 
     if (_usesSharedPhone) {
@@ -275,6 +300,15 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
     final StudentProfile? profile = session.studentProfile;
 
     // ── Doğrulamalar (info.js#saveStudentProfile sırası) ──────────────
+    // İP-M2: hangi alanların sorulacağı duruma bağlı (anahtar kapalıyken öğrenci alanları).
+    final ProfileFeatureFlags flags = ref.read(profileFeatureFlagsProvider).value ?? const ProfileFeatureFlags();
+    if (flags.profileStatus && _status.isEmpty) {
+      _setFeedback(context.t('prf.err.status'), FeedbackTone.error);
+      return;
+    }
+    final List<String> asked = flags.profileStatus
+        ? visibleFieldsFor(_status, _educationLevel)
+        : const <String>['city', 'university', 'department', 'studentNumber', 'classYear'];
     if (!_phone.isValid) {
       _setFeedback(
         context.t('studentInfo.feedback.invalidPhone'),
@@ -282,28 +316,28 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
       );
       return;
     }
-    if (_city.isEmpty) {
+    if (asked.contains('city') && _city.isEmpty) {
       _setFeedback(
         context.t('studentInfo.feedback.invalidCity'),
         FeedbackTone.error,
       );
       return;
     }
-    if (_university.isEmpty) {
+    if (asked.contains('university') && _university.isEmpty) {
       _setFeedback(
         context.t('studentInfo.feedback.invalidUniversity'),
         FeedbackTone.error,
       );
       return;
     }
-    if (_department.isEmpty) {
+    if (asked.contains('department') && _department.isEmpty) {
       _setFeedback(
         context.t('studentInfo.feedback.invalidDepartment'),
         FeedbackTone.error,
       );
       return;
     }
-    if (_classYear.isEmpty) {
+    if (asked.contains('classYear') && _classYear.isEmpty) {
       _setFeedback(
         context.t('studentInfo.feedback.invalidClassYear'),
         FeedbackTone.error,
@@ -315,6 +349,11 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
         context.t('studentInfo.feedback.invalidGender'),
         FeedbackTone.error,
       );
+      return;
+    }
+    // İP-SP1: doğum yılı (yalnız yıl) — anahtar açıkken zorunlu.
+    if (flags.demographics && parseBirthYear(_birthYear) == null) {
+      _setFeedback(context.t('studentInfo.feedback.invalidBirthYear'), FeedbackTone.error);
       return;
     }
 
@@ -360,17 +399,39 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
       maxLength: 30,
     );
 
-    if (firstName.isEmpty || lastName.isEmpty || studentNumber.isEmpty) {
+    if (firstName.isEmpty || lastName.isEmpty || (asked.contains('studentNumber') && studentNumber.isEmpty)) {
       _setFeedback(context.t('feedback.fillAllRequired'), FeedbackTone.error);
       return;
     }
     // Eski kayıtta rakam dışı karakter kalmış olabilir: sessizce yazılmaz.
-    if (!isDigitsOnlyStudentNumber(studentNumber)) {
+    if ((studentNumber.isNotEmpty || asked.contains('studentNumber')) && !isDigitsOnlyStudentNumber(studentNumber)) {
       _setFeedback(
         context.t('studentInfo.feedback.invalidStudentNumber'),
         FeedbackTone.error,
       );
       return;
+    }
+
+    // İP-M2: durum + duruma ait alanlar; duruma ait olmayanlar boşaltılır.
+    Map<String, Object?> extra = <String, Object?>{if (flags.demographics && _birthYear != null) 'birthYear': _birthYear};
+    if (flags.profileStatus) {
+      final StatusPayload built = buildStatusPayload(_status, <String, Object?>{
+        'city': _city,
+        'university': _university,
+        'department': _department,
+        'studentNumber': studentNumber,
+        'classYear': _classYear,
+        'educationLevel': _educationLevel,
+        'graduationYear': _graduationYear.text,
+        'employer': sanitizeText(_employer.text, maxLength: kProfileTextMax),
+        'sector': _sector,
+        'unit': sanitizeText(_unit.text, maxLength: kProfileTextMax),
+      });
+      if (!built.ok) {
+        _setFeedback(context.t(built.errorKey), FeedbackTone.error);
+        return;
+      }
+      extra = <String, Object?>{...extra, ...built.values};
     }
 
     final bool needsPassword = _needsPassword(user, profile);
@@ -476,20 +537,14 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
             termsAcceptedAtMs: termsAcceptedAtMs,
             marketingConsent: marketingConsent,
             termsVersion: kLegalDocsVersion,
+            extra: extra,
           );
       profileSaved = true;
+      // İP-M2 (İP-KRR3): 18+ beyanını sunucu yazar; olmazsa bir sonraki açılışta yeniden denenir.
       if (pendingConsent != null && pendingConsent.ageConfirmed) {
-        try {
-          await ref
-              .read(profileRepositoryProvider)
-              .recordAgeConfirmation(
-                uid: user.uid,
-                confirmedAtMs: pendingConsent.acceptedAtMs,
-                termsVersion: kLegalDocsVersion,
-              );
-        } catch (_) {
-          // En iyi çaba: kayıt yine tamamlanır.
-        }
+        await ProfileFeaturesService().declareAgeOver18(user.uid, 'info');
+      } else {
+        await ProfileFeaturesService().retryPendingAgeDeclaration(user.uid);
       }
       if (pendingConsent != null) {
         ref.read(pendingConsentProvider.notifier).clear();
@@ -588,6 +643,15 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
       session.studentProfile,
     );
     final String existingPhotoUrl = session.studentProfile?.photoUrl ?? '';
+    // İP-M2: anahtarlar (okunamazsa kapalı → form bugünkü gibi).
+    final ProfileFeatureFlags flags = ref.watch(profileFeatureFlagsProvider).value ?? const ProfileFeatureFlags();
+    final List<String> shown = flags.profileStatus
+        ? visibleFieldsFor(_status, _educationLevel)
+        : const <String>['city', 'university', 'department', 'studentNumber', 'classYear'];
+    bool show(String f) => shown.contains(f);
+    final bool graduateLabels = _status == 'graduate' || _status == 'employee';
+    final StudentProfile? me = session.studentProfile;
+    final int nowMs = DateTime.now().millisecondsSinceEpoch;
 
     final Widget content = ReadableScaffold(
       appBar: AppBar(
@@ -709,6 +773,20 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
               ],
               const SizedBox(height: 12),
 
+              if (flags.profileStatus) ...<Widget>[
+                const SizedBox(height: 4),
+                ProfileStatusSelector(
+                  value: _status,
+                  enabled: !_saving,
+                  onChanged: (String v) => setState(() {
+                    _status = v;
+                    if (!educationLevelsFor(v).contains(_educationLevel)) _educationLevel = '';
+                  }),
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              if (show('city')) ...<Widget>[
               SearchableField(
                 label: context.t('form.city'),
                 value: _city,
@@ -722,9 +800,24 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
                 }),
               ),
               const SizedBox(height: 12),
+              ],
 
+              if (show('educationLevel')) ...<Widget>[
+                PickField<String>(
+                  key: const Key('educationLevelField'),
+                  label: context.t('prf.edu.label'),
+                  hint: context.t('prf.edu.select'),
+                  value: _educationLevel.isEmpty ? null : _educationLevel,
+                  enabled: !_saving,
+                  items: <(String, String)>[for (final String l in educationLevelsFor(_status)) (l, context.t('prf.edu.$l'))],
+                  onChanged: (String? v) => setState(() => _educationLevel = v ?? ''),
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              if (show('university')) ...<Widget>[
               SearchableField(
-                label: context.t('form.university'),
+                label: graduateLabels ? context.t('prf.gradUniversity') : context.t('form.university'),
                 value: _university,
                 options: _universitiesForCity,
                 enabled: !_saving,
@@ -737,9 +830,11 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
                     setState(() => _university = value),
               ),
               const SizedBox(height: 12),
+              ],
 
+              if (show('department')) ...<Widget>[
               SearchableField(
-                label: context.t('form.department'),
+                label: graduateLabels ? context.t('prf.gradDepartment') : context.t('form.department'),
                 value: _department,
                 options: kCommonDepartments,
                 enabled: !_saving,
@@ -748,7 +843,59 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
                     setState(() => _department = value),
               ),
               const SizedBox(height: 12),
+              ],
 
+              if (show('graduationYear')) ...<Widget>[
+                TextField(
+                  key: const Key('graduationYearField'),
+                  controller: _graduationYear,
+                  enabled: !_saving,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: digitsInput(4),
+                  decoration: InputDecoration(
+                    labelText: '${context.t('prf.graduationYear')} ${context.t('prf.optional')}',
+                    hintText: context.t('prf.graduationYearPh'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (show('employer')) ...<Widget>[
+                TextField(
+                  key: const Key('employerField'),
+                  controller: _employer,
+                  enabled: !_saving,
+                  inputFormatters: guardedInput(kProfileTextMax),
+                  decoration: InputDecoration(
+                    labelText: '${context.t('prf.employer')} ${context.t('prf.optional')}',
+                    hintText: context.t('prf.employerPh'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (show('sector')) ...<Widget>[
+                PickField<String>(
+                  key: const Key('sectorField'),
+                  label: '${context.t('prf.sector')} ${context.t('prf.optional')}',
+                  hint: context.t('prf.sector.select'),
+                  value: _sector.isEmpty ? null : _sector,
+                  enabled: !_saving,
+                  items: <(String, String)>[for (final String s in kSectors) (s, context.t('prf.sector.$s'))],
+                  onChanged: (String? v) => setState(() => _sector = v ?? ''),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (show('unit')) ...<Widget>[
+                TextField(
+                  key: const Key('unitField'),
+                  controller: _unit,
+                  enabled: !_saving,
+                  inputFormatters: guardedInput(kProfileTextMax),
+                  decoration: InputDecoration(labelText: context.t('prf.unit'), hintText: context.t('prf.unitPh')),
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              if (show('classYear')) ...<Widget>[
               SearchableField(
                 label: context.t('form.classYear'),
                 value: _classYear,
@@ -760,7 +907,9 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
                     setState(() => _classYear = value),
               ),
               const SizedBox(height: 12),
+              ],
 
+              if (show('studentNumber')) ...<Widget>[
               TextField(
                 controller: _studentNumber,
                 enabled: !_saving,
@@ -777,6 +926,20 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              ],
+
+              // İP-EDU: okul e-postası (öğrenci / akademisyen; anahtar eduVerify).
+              if (flags.eduVerify && kEduStatuses.contains(_status)) ...<Widget>[
+                EduVerifyBox(
+                  key: ValueKey<String>('edu-$_status'),
+                  status: _status,
+                  university: _university,
+                  verifiedUntilMs: me?.eduVerifiedUntilMs,
+                  verifiedUniversity: me?.eduUniversity ?? '',
+                  mismatch: me != null && eduUniversityMismatch(me.statusMap, nowMs),
+                ),
+                const SizedBox(height: 16),
+              ],
 
               // Cinsiyet zorunlu: yönetici istatistiklerindeki dağılım bu
               // alandan hesaplanıyor, boş bırakılan kayıt orada "belirtilmemiş"
@@ -786,6 +949,16 @@ class _StudentInfoScreenState extends ConsumerState<StudentInfoScreen> {
                 enabled: !_saving,
                 onChanged: (String value) => setState(() => _gender = value),
               ),
+
+              // İP-SP1: doğum yılı (anahtar demographics açıkken zorunlu).
+              if (flags.demographics) ...<Widget>[
+                const SizedBox(height: 16),
+                BirthYearField(
+                  value: _birthYear,
+                  enabled: !_saving,
+                  onChanged: (int? v) => setState(() => _birthYear = v),
+                ),
+              ],
 
               if (needsPassword) ...<Widget>[
                 const SizedBox(height: 24),

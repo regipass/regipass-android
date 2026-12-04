@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../services/profile_features_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -388,18 +389,11 @@ class _ClubInfoScreenState extends ConsumerState<ClubInfoScreen> {
             marketingConsent: marketingConsent,
             termsVersion: kLegalDocsVersion,
           );
+      // İP-M2 (İP-KRR3): 18+ beyanını sunucu yazar; olmazsa sonra yeniden denenir.
       if (pendingConsent != null && pendingConsent.ageConfirmed) {
-        try {
-          await ref
-              .read(profileRepositoryProvider)
-              .recordAgeConfirmation(
-                uid: user.uid,
-                confirmedAtMs: pendingConsent.acceptedAtMs,
-                termsVersion: kLegalDocsVersion,
-              );
-        } catch (_) {
-          // En iyi çaba: kayıt yine tamamlanır.
-        }
+        await ProfileFeaturesService().declareAgeOver18(user.uid, 'club-info');
+      } else {
+        await ProfileFeaturesService().retryPendingAgeDeclaration(user.uid);
       }
       if (pendingConsent != null) {
         ref.read(pendingConsentProvider.notifier).clear();

@@ -5,6 +5,244 @@
 
 /// Paket hattı (İP-P1 … İP-FT) çevirileri — Türkçe.
 const Map<String, String> kFeatureTranslationsTr = <String, String>{
+  'ann.action.delete':
+      'Sil',
+  'ann.action.draft':
+      'Taslak kaydet',
+  'ann.action.edit':
+      'Düzenle',
+  'ann.action.pin':
+      'Sabitle',
+  'ann.action.publish':
+      'Yayınla',
+  'ann.action.saveEdit':
+      'Değişiklikleri kaydet',
+  'ann.action.schedule':
+      'Zamanla',
+  'ann.action.unpin':
+      'Sabitlemeyi kaldır',
+  'ann.attach.file':
+      'PDF seç',
+  'ann.attach.fileHelp':
+      'Yalnız PDF, en fazla {{max}} MB.',
+  'ann.attach.image':
+      'Görsel seç',
+  'ann.attach.imageHelp':
+      'Görsel yüklemeden önce küçültülür (en fazla 1600 px).',
+  'ann.badge.new':
+      '{{n}} yeni',
+  'ann.byStaff':
+      'yazan: {{name}}',
+  'ann.cancelled':
+      'Etkinlik iptal edildi; yeni duyuru yazılamaz.',
+  'ann.change.date':
+      'Tarih',
+  'ann.change.new':
+      'Yeni',
+  'ann.change.old':
+      'Eski',
+  'ann.change.place':
+      'Yer',
+  'ann.change.placeHint':
+      'Ör. A Salonu',
+  'ann.change.time':
+      'Saat',
+  'ann.change.title':
+      'Program değişti',
+  'ann.confirm.delete':
+      'Bu duyuru silinsin mi?',
+  'ann.confirm.deletePublished':
+      'Yayındaki duyuru silinsin mi? Katılımcılar artık göremez; kullanılan duyuru hakkı geri gelmez.',
+  'ann.edited':
+      'düzenlendi',
+  'ann.editing.draft':
+      'Taslağı düzenliyorsun',
+  'ann.editing.published':
+      'Yayındaki duyuruyu düzenliyorsun (yeniden bildirim gitmez, "düzenlendi" yazar)',
+  'ann.email.label':
+      'E-posta da gönder (kayıtlı herkese)',
+  'ann.empty.organizer':
+      'Henüz duyuru yok. İlk duyurunu yukarıdan yaz.',
+  'ann.empty.participant':
+      'Henüz duyuru yok. Organizatör duyuru yazınca burada görünür ve bildirim alırsın.',
+  'ann.err.address-required':
+      'Adresi yaz.',
+  'ann.err.already-published':
+      'Yayındaki duyuru taslağa çevrilemez.',
+  'ann.err.announcement-limit':
+      'Duyuru hakkın doldu.',
+  'ann.err.announcement-not-found':
+      'Duyuru bulunamadı.',
+  'ann.err.announcements-off':
+      'Duyuru kanalı şu an kapalı.',
+  'ann.err.club-banned':
+      'Organizatör hesabı engelli.',
+  'ann.err.club-not-approved':
+      'Organizatör hesabı henüz onaylanmadı.',
+  'ann.err.event-cancelled':
+      'Etkinlik iptal edildi.',
+  'ann.err.file-invalid':
+      'Yalnız PDF yükleyebilirsin.',
+  'ann.err.file-required':
+      'Bir PDF seç.',
+  'ann.err.file-too-large':
+      'Dosya çok büyük (en fazla {{max}}).',
+  'ann.err.generic':
+      'Bir sorun oldu. Biraz sonra tekrar dene.',
+  'ann.err.hourly-limit':
+      'Bir saatte en fazla 10 duyuru yayınlanabilir. {{m}} dk sonra tekrar dene.',
+  'ann.err.image-invalid':
+      'Görsel kullanılamadı, başka bir görsel seç.',
+  'ann.err.image-required':
+      'Bir görsel seç.',
+  'ann.err.not-allowed':
+      'Bu etkinliğe duyuru yazma yetkin yok.',
+  'ann.err.not-published':
+      'Yalnız yayındaki duyuru sabitlenir.',
+  'ann.err.not-registered':
+      'Bu etkinliğe kayıtlı değilsin.',
+  'ann.err.plan-feature':
+      'Duyuru kanalı paketinde yok.',
+  'ann.err.read-only':
+      'Kanal salt okunur (etkinlikten 90 gün geçti).',
+  'ann.err.schedule-required':
+      'Yeni tarih, saat ya da yeri yaz.',
+  'ann.err.schedule-too-late':
+      'Yayın zamanı çok ileri (kanal kapanmadan önce olmalı).',
+  'ann.err.schedule-too-soon':
+      'Yayın zamanı en az 5 dakika sonrası olmalı.',
+  'ann.err.schedule-unchanged':
+      'Yeni bilgi eskisiyle aynı.',
+  'ann.err.text-required':
+      'Duyuru metnini yaz.',
+  'ann.err.text-too-long':
+      'Metin en fazla 2.000 karakter olabilir.',
+  'ann.err.too-fast':
+      'Biraz yavaş.',
+  'ann.err.too-soon':
+      'İki duyuru arasında biraz bekle ({{s}} sn).',
+  'ann.err.upload-missing':
+      'Dosya yüklenemedi, yeniden seç.',
+  'ann.file.open':
+      'Aç',
+  'ann.group.drafts':
+      'Taslaklar ({{n}})',
+  'ann.group.published':
+      'Yayında ({{n}})',
+  'ann.group.scheduled':
+      'Zamanlanmış ({{n}})',
+  'ann.guestMail':
+      'Linkten hesapsız kaydolanlara her duyuru e-postayla gider.',
+  'ann.help':
+      'Kayıtlı katılımcılara tek yönlü duyuru. Her duyuruda anlık bildirim gider; katılımcılar okur ve emoji ile tepki verir.',
+  'ann.help.staff':
+      'Organizatör sana bu etkinlikte duyuru yazma yetkisi verdi. Duyuru kulübün adıyla görünür.',
+  'ann.kind.aria':
+      'Duyuru türü',
+  'ann.kind.file':
+      'Dosya (PDF)',
+  'ann.kind.image':
+      'Görsel',
+  'ann.kind.location':
+      'Konum',
+  'ann.kind.schedule':
+      'Program değişikliği',
+  'ann.kind.text':
+      'Metin',
+  'ann.location.address':
+      'Adres / yer',
+  'ann.location.addressHint':
+      'Ör. Kültür Merkezi, B Salonu, Konak',
+  'ann.location.link':
+      'Harita linki (isteğe bağlı)',
+  'ann.location.open':
+      'Haritada aç',
+  'ann.organizer':
+      'Organizatör',
+  'ann.page.back':
+      'Görevli olduğum etkinlikler',
+  'ann.page.title':
+      'Duyurular | Regipass',
+  'ann.pinned':
+      'Sabit',
+  'ann.quota.of':
+      '{{used}} / {{limit}} duyuru',
+  'ann.quota.unlimited':
+      '{{used}} duyuru · sınırsız',
+  'ann.reach':
+      'Kayıtlı {{n}} kişiye anlık bildirim gider.',
+  'ann.react.aria':
+      'Tepki ver',
+  'ann.react.clap':
+      'Alkış',
+  'ann.react.heart':
+      'Sevdim',
+  'ann.react.laugh':
+      'Güldüm',
+  'ann.react.like':
+      'Beğendim',
+  'ann.react.party':
+      'Harika',
+  'ann.react.pray':
+      'Teşekkürler',
+  'ann.react.question':
+      'Sorum var',
+  'ann.react.wow':
+      'Şaşırdım',
+  'ann.reactions.offLabel':
+      'Bu duyuruda tepkileri kapat',
+  'ann.readOnly':
+      'Etkinliğin üzerinden 90 gün geçti; duyuru kanalı artık salt okunur.',
+  'ann.report':
+      'Şikâyet et',
+  'ann.report.help':
+      'Bu duyuru kurallara aykırıysa bize bildir. Regipass ekibi inceler; kimliğin organizatöre gösterilmez.',
+  'ann.report.title':
+      'Duyuruyu şikâyet et',
+  'ann.responsibility':
+      'Duyurunun içeriğinden organizatör sorumludur; Regipass yalnızca iletir. Telefon ve e-posta adresleri katılımcılara gösterilmez.',
+  'ann.staffLink':
+      '📣 Duyuru yaz',
+  'ann.stats.noReactions':
+      'Henüz tepki yok',
+  'ann.stats.reactionsOff':
+      'Tepkiler kapalı',
+  'ann.stats.reads':
+      '{{n}} / {{total}} kişi okudu',
+  'ann.status.draft':
+      'Taslak',
+  'ann.status.published':
+      'Yayında',
+  'ann.status.scheduled':
+      'Zamanlandı',
+  'ann.text.label':
+      'Duyuru metni',
+  'ann.text.optional':
+      'Kısa açıklama (isteğe bağlı)',
+  'ann.text.placeholder':
+      'Katılımcılara ne duyurmak istiyorsun?',
+  'ann.title':
+      'Duyurular',
+  'ann.toast.deleted':
+      'Duyuru silindi.',
+  'ann.toast.draft':
+      'Taslak kaydedildi.',
+  'ann.toast.edited':
+      'Duyuru güncellendi.',
+  'ann.toast.published':
+      'Duyuru yayınlandı, bildirim gönderildi.',
+  'ann.toast.scheduled':
+      'Duyuru zamanlandı.',
+  'ann.unread':
+      'Yeni',
+  'ann.when.aria':
+      'Ne zaman yayınlansın',
+  'ann.when.at':
+      'Yayın tarihi ve saati',
+  'ann.when.later':
+      'Zamanla',
+  'ann.when.now':
+      'Hemen yayınla',
   'approval.badFile':
       'Dosya PDF, JPG ya da PNG olmalı ve 10 MB\'ı geçmemeli.',
   'approval.error':
@@ -37,6 +275,104 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Gönderiliyor…',
   'approval.waiting':
       'İzin yazın gönderildi, inceleniyor. Onaylanınca kayıtlar kendiliğinden açılır.',
+  'edu.account.mismatch':
+      'Profilindeki üniversite doğruladığın adresle uyuşmuyor; rozet görünmüyor. Üniversiteni düzelt ya da yeni adresini doğrula.',
+  'edu.account.notVerified':
+      'Henüz doğrulanmadı.',
+  'edu.account.renew':
+      'Yeniden doğrula',
+  'edu.account.title':
+      'Okul e-postası',
+  'edu.alert.verifiedOnly':
+      'Bu etkinlik yalnız okul e-postasını doğrulamış öğrenci ve akademisyenlere açık.',
+  'edu.alert.verifyRequired':
+      'Bu etkinliğe katılmak için okul e-postanı doğrula (Profilim › Okul e-postası).',
+  'edu.aud.hint':
+      'Okul e-postasını doğrulamış öğrenci ve akademisyenler katılır.',
+  'edu.aud.scopedHint':
+      'Seçmezsen yalnız öğrenciler katılır (okul e-postasını doğrulamış olanlar).',
+  'edu.aud.verifiedOnly':
+      'Yalnız doğrulanmış öğrenciler / akademisyenler',
+  'edu.badge.academic':
+      'Doğrulanmış akademisyen',
+  'edu.badge.expired':
+      'Doğrulaman {{date}} tarihinde bitti',
+  'edu.badge.student':
+      'Doğrulanmış öğrenci',
+  'edu.change':
+      'Başka adres',
+  'edu.code':
+      '6 haneli kod',
+  'edu.done':
+      'Doğrulandı',
+  'edu.doneUntil':
+      '{{university}} · {{date}} tarihine kadar geçerli',
+  'edu.email':
+      'Okul e-postan',
+  'edu.emailPh':
+      'ad.soyad@ogr.okulun.edu.tr',
+  'edu.err.expired':
+      'Kodun süresi doldu. Yeni kod iste.',
+  'edu.err.format':
+      'Kod 6 haneli olmalı.',
+  'edu.err.generic':
+      'Bir sorun oldu. Biraz sonra tekrar dene.',
+  'edu.err.invalid':
+      'Geçerli bir e-posta adresi yaz.',
+  'edu.err.mismatch':
+      'Bu adres seçtiğin üniversiteye ait değil.',
+  'edu.err.mismatchExpected':
+      'Bu adres seçtiğin üniversiteye ait değil. Beklenen: {{domains}}',
+  'edu.err.noCode':
+      'Önce kod iste.',
+  'edu.err.notSchool':
+      'Bu bir okul adresi gibi görünmüyor. Okulunun verdiği .edu.tr uzantılı adresi yaz.',
+  'edu.err.off':
+      'Okul e-postası doğrulaması şu an kapalı.',
+  'edu.err.rate':
+      'Çok fazla deneme. Biraz bekle.',
+  'edu.err.taken':
+      'Bu okul adresi başka bir hesapta doğrulanmış.',
+  'edu.err.tooManyAttempts':
+      'Çok fazla yanlış deneme. Yeni kod iste.',
+  'edu.err.tooManySends':
+      'Bir saatte en fazla 3 kod gönderebilirsin. Biraz sonra tekrar dene.',
+  'edu.err.wrong':
+      'Kod yanlış. {{left}} deneme hakkın kaldı.',
+  'edu.lead':
+      'Okul e-postanı doğrularsan profilinde "Doğrulanmış öğrenci" rozeti çıkar ve yalnız doğrulanmışlara açık etkinliklere katılabilirsin. Kod e-postana gelir.',
+  'edu.leadAcademic':
+      'Kurum e-postanı doğrularsan profilinde "Doğrulanmış akademisyen" rozeti çıkar ve yalnız doğrulanmışlara açık etkinliklere katılabilirsin.',
+  'edu.lock.card':
+      'Kaydolmak için okul e-postanı doğrula',
+  'edu.lock.cardStatus':
+      'Kaydolmak için durumunu tamamla',
+  'edu.lock.statusBtn':
+      'Durumunu tamamla',
+  'edu.lock.verifyBtn':
+      'Doğrula',
+  'edu.privacy':
+      'Okul e-postan yalnız doğrulama için kullanılır; organizatörler görmez, yalnız rozetini görür. Her yıl 1 Eylül\'de yenilemen gerekir.',
+  'edu.resend':
+      'Kodu yeniden gönder',
+  'edu.scope.verifiedOnly':
+      'Yalnız Doğrulanmışlar',
+  'edu.send':
+      'Kod gönder',
+  'edu.sending':
+      'Gönderiliyor…',
+  'edu.sent':
+      'Kodu {{masked}} adresine gönderdik. 10 dakika geçerli; gelmezse gereksiz klasörüne bak.',
+  'edu.sentUni':
+      'Üniversite: {{university}}',
+  'edu.skip':
+      'Şimdilik atla',
+  'edu.title':
+      'Okul e-postanı doğrula',
+  'edu.verify':
+      'Doğrula',
+  'edu.verifying':
+      'Doğrulanıyor…',
   'hall.addHall':
       'Salon ekle',
   'hall.addSlot':
@@ -1189,6 +1525,162 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Hakkının %80\'inden fazlasını kullandın.',
   'plan.usage.workshops':
       'Atölye',
+  'prf.account.backToEvent':
+      'Kaydedildi. Etkinliğe dönülüyor…',
+  'prf.account.completeHint':
+      'Durumunu seç ve kaydet.',
+  'prf.admin.edu':
+      'Eğitim seviyesi',
+  'prf.admin.pieEdu':
+      'Katılımcılar — Eğitim seviyesi',
+  'prf.admin.pieStatus':
+      'Katılımcılar — Durum',
+  'prf.admin.status':
+      'Profil durumu',
+  'prf.alert.alumniOnly':
+      'Bu etkinlik yalnız mezunlara açık.',
+  'prf.alert.statusRequired':
+      'Bu etkinlik belirli bir kitleye açık. Kaydolmak için durumunu tamamla.',
+  'prf.alert.statusRequiredConfirm':
+      'Bu etkinlik için durumunu tamamla. Profiline gidip şimdi tamamlamak ister misin? Kaydedince bu etkinliğe dönersin.',
+  'prf.alert.statusRequiredCta':
+      'Durumunu tamamla',
+  'prf.alert.studentsOnly':
+      'Bu etkinlik yalnız öğrencilere açık.',
+  'prf.aud.academics':
+      'Akademisyenler / personel de katılabilir',
+  'prf.aud.alumniAlso':
+      'Mezunlar da katılabilir',
+  'prf.aud.alumniOnly':
+      'Yalnız mezunlar',
+  'prf.aud.legacy':
+      'Bu etkinlik eski kurallarla açıldı: bölümü tutan mezunlar da katılabilir. Yeni seçenekler yeni etkinliklerde kullanılabilir.',
+  'prf.aud.scopedHint':
+      'Seçmezsen yalnız öğrenciler katılır.',
+  'prf.aud.studentsOnly':
+      'Yalnız öğrenciler',
+  'prf.aud.title':
+      'Kimler katılabilir?',
+  'prf.edu.associate':
+      'Ön lisans',
+  'prf.edu.bachelor':
+      'Lisans',
+  'prf.edu.doctorate':
+      'Doktora',
+  'prf.edu.high_school':
+      'Lise',
+  'prf.edu.label':
+      'Eğitim seviyesi',
+  'prf.edu.master':
+      'Yüksek lisans',
+  'prf.edu.select':
+      'Eğitim seviyeni seç',
+  'prf.eduPrompt.body':
+      'Okuluna, bölümüne ya da yalnız öğrencilere açık etkinliklere kaydolabilmen için durumunu ve okul bilgilerini ekle.',
+  'prf.eduPrompt.cta':
+      'Bilgilerimi tamamla',
+  'prf.eduPrompt.dismiss':
+      'Şimdi değil',
+  'prf.eduPrompt.title':
+      'Daha fazla etkinlik için eğitim bilgilerini tamamla ve doğrula',
+  'prf.employer':
+      'Çalıştığın kurum',
+  'prf.employerPh':
+      'Örnek: Acme A.Ş.',
+  'prf.err.educationLevel':
+      'Eğitim seviyeni seç.',
+  'prf.err.graduationYear':
+      'Mezuniyet yılını 1950 ile bu yıl arasında yaz.',
+  'prf.err.required':
+      'Zorunlu alanları doldur.',
+  'prf.err.sector':
+      'Listeden bir sektör seç.',
+  'prf.err.status':
+      'Önce durumunu seç.',
+  'prf.err.unit':
+      'Birimini yaz.',
+  'prf.gradDepartment':
+      'Mezun olduğun bölüm',
+  'prf.graduationYear':
+      'Mezuniyet yılı',
+  'prf.graduationYearPh':
+      'Örnek: 2022',
+  'prf.gradUniversity':
+      'Mezun olduğun üniversite',
+  'prf.notSet':
+      'Belirtilmemiş',
+  'prf.optional':
+      '(isteğe bağlı)',
+  'prf.prompt.body':
+      'Artık mezunlar, çalışanlar ve akademisyenler de Regipass\'ta. Durumunu seç, sana uygun etkinlikleri gösterelim.',
+  'prf.prompt.cta':
+      'Tamamla',
+  'prf.prompt.dismiss':
+      'Şimdi değil',
+  'prf.prompt.migrated':
+      'Sınıfını "Mezun" seçmiştin; durumunu Mezun yaptık. Eğitim seviyeni de ekleyebilirsin.',
+  'prf.prompt.title':
+      'Profilini tamamla',
+  'prf.scope.alumniOnly':
+      'Yalnız Mezunlar',
+  'prf.scope.studentsOnly':
+      'Yalnız Öğrenciler',
+  'prf.sector':
+      'Sektör',
+  'prf.sector.education':
+      'Eğitim',
+  'prf.sector.finance':
+      'Finans / bankacılık',
+  'prf.sector.health':
+      'Sağlık',
+  'prf.sector.industry':
+      'Sanayi / üretim',
+  'prf.sector.law':
+      'Hukuk',
+  'prf.sector.media':
+      'Medya / iletişim',
+  'prf.sector.ngo':
+      'Sivil toplum',
+  'prf.sector.other':
+      'Diğer',
+  'prf.sector.public':
+      'Kamu',
+  'prf.sector.select':
+      'Sektör seç',
+  'prf.sector.technology':
+      'Teknoloji / yazılım',
+  'prf.sector.trade':
+      'Ticaret / hizmet',
+  'prf.skip.action':
+      'Şimdilik atla',
+  'prf.skip.hint':
+      'Durumunu sonra profilinden seçebilirsin. O zamana kadar yalnız herkese açık etkinliklere kaydolursun.',
+  'prf.status.academic':
+      'Akademisyen / personel',
+  'prf.status.employee':
+      'Çalışan',
+  'prf.status.graduate':
+      'Mezun',
+  'prf.status.label':
+      'Durumun',
+  'prf.status.other':
+      'Diğer',
+  'prf.status.student':
+      'Öğrenci',
+  'prf.unit':
+      'Birim',
+  'prf.unitPh':
+      'Örnek: Bilgisayar Mühendisliği Bölümü',
+  'sp1.prompt.body':
+      'Profilinde doğum yılın eksik. Yalnız yıl istenir; adın hiçbir raporda görünmez.',
+  'sp1.prompt.error':
+      'Kaydedilemedi. Biraz sonra yeniden dene.',
+  'sp1.prompt.later':
+      'Şimdi değil',
+  'sp1.prompt.save':
+      'Kaydet',
+  'sp1.prompt.title':
+      'Doğum yılını ekle',
   'staff.drawer':
       'Görevli olduğum etkinlikler',
   'staff.err.email':
@@ -1859,6 +2351,244 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
 
 /// Paket hattı çevirileri — İngilizce.
 const Map<String, String> kFeatureTranslationsEn = <String, String>{
+  'ann.action.delete':
+      'Delete',
+  'ann.action.draft':
+      'Save draft',
+  'ann.action.edit':
+      'Edit',
+  'ann.action.pin':
+      'Pin',
+  'ann.action.publish':
+      'Publish',
+  'ann.action.saveEdit':
+      'Save changes',
+  'ann.action.schedule':
+      'Schedule',
+  'ann.action.unpin':
+      'Unpin',
+  'ann.attach.file':
+      'Choose PDF',
+  'ann.attach.fileHelp':
+      'PDF only, up to {{max}} MB.',
+  'ann.attach.image':
+      'Choose image',
+  'ann.attach.imageHelp':
+      'The image is resized before upload (max 1600 px).',
+  'ann.badge.new':
+      '{{n}} new',
+  'ann.byStaff':
+      'by {{name}}',
+  'ann.cancelled':
+      'The event was cancelled; no new announcements.',
+  'ann.change.date':
+      'Date',
+  'ann.change.new':
+      'New',
+  'ann.change.old':
+      'Before',
+  'ann.change.place':
+      'Place',
+  'ann.change.placeHint':
+      'e.g. Hall A',
+  'ann.change.time':
+      'Time',
+  'ann.change.title':
+      'Schedule changed',
+  'ann.confirm.delete':
+      'Delete this announcement?',
+  'ann.confirm.deletePublished':
+      'Delete this published announcement? Attendees won\'t see it anymore; the used quota is not refunded.',
+  'ann.edited':
+      'edited',
+  'ann.editing.draft':
+      'Editing a draft',
+  'ann.editing.published':
+      'Editing a published announcement (no new notification; marked "edited")',
+  'ann.email.label':
+      'Also send by email (all registered)',
+  'ann.empty.organizer':
+      'No announcements yet. Write your first one above.',
+  'ann.empty.participant':
+      'No announcements yet. You\'ll see them here and get a notification.',
+  'ann.err.address-required':
+      'Enter the address.',
+  'ann.err.already-published':
+      'A published announcement can\'t become a draft.',
+  'ann.err.announcement-limit':
+      'Announcement limit reached.',
+  'ann.err.announcement-not-found':
+      'Announcement not found.',
+  'ann.err.announcements-off':
+      'Announcements are turned off right now.',
+  'ann.err.club-banned':
+      'The organizer account is blocked.',
+  'ann.err.club-not-approved':
+      'The organizer account isn\'t approved yet.',
+  'ann.err.event-cancelled':
+      'The event was cancelled.',
+  'ann.err.file-invalid':
+      'Only PDF files are allowed.',
+  'ann.err.file-required':
+      'Choose a PDF.',
+  'ann.err.file-too-large':
+      'File is too large (max {{max}}).',
+  'ann.err.generic':
+      'Something went wrong. Try again shortly.',
+  'ann.err.hourly-limit':
+      'At most 10 announcements per hour. Try again in {{m}} min.',
+  'ann.err.image-invalid':
+      'This image can\'t be used.',
+  'ann.err.image-required':
+      'Choose an image.',
+  'ann.err.not-allowed':
+      'You can\'t post announcements for this event.',
+  'ann.err.not-published':
+      'Only published announcements can be pinned.',
+  'ann.err.not-registered':
+      'You\'re not registered for this event.',
+  'ann.err.plan-feature':
+      'Announcements aren\'t in your plan.',
+  'ann.err.read-only':
+      'The channel is read-only (90 days after the event).',
+  'ann.err.schedule-required':
+      'Enter the new date, time or place.',
+  'ann.err.schedule-too-late':
+      'Publish time is too far ahead.',
+  'ann.err.schedule-too-soon':
+      'Publish time must be at least 5 minutes from now.',
+  'ann.err.schedule-unchanged':
+      'The new details match the old ones.',
+  'ann.err.text-required':
+      'Write the announcement.',
+  'ann.err.text-too-long':
+      'Text can be at most 2,000 characters.',
+  'ann.err.too-fast':
+      'Slow down a bit.',
+  'ann.err.too-soon':
+      'Wait a bit between announcements ({{s}} s).',
+  'ann.err.upload-missing':
+      'Upload failed, choose the file again.',
+  'ann.file.open':
+      'Open',
+  'ann.group.drafts':
+      'Drafts ({{n}})',
+  'ann.group.published':
+      'Published ({{n}})',
+  'ann.group.scheduled':
+      'Scheduled ({{n}})',
+  'ann.guestMail':
+      'People registered via link without an account get every announcement by email.',
+  'ann.help':
+      'One-way announcements to registered attendees. Each one sends a push notification; attendees read and react with an emoji.',
+  'ann.help.staff':
+      'The organizer allowed you to post announcements for this event. They appear under the club\'s name.',
+  'ann.kind.aria':
+      'Announcement type',
+  'ann.kind.file':
+      'File (PDF)',
+  'ann.kind.image':
+      'Image',
+  'ann.kind.location':
+      'Location',
+  'ann.kind.schedule':
+      'Schedule change',
+  'ann.kind.text':
+      'Text',
+  'ann.location.address':
+      'Address / place',
+  'ann.location.addressHint':
+      'e.g. Culture Center, Hall B',
+  'ann.location.link':
+      'Map link (optional)',
+  'ann.location.open':
+      'Open in maps',
+  'ann.organizer':
+      'Organizer',
+  'ann.page.back':
+      'My staff events',
+  'ann.page.title':
+      'Announcements | Regipass',
+  'ann.pinned':
+      'Pinned',
+  'ann.quota.of':
+      '{{used}} / {{limit}} announcements',
+  'ann.quota.unlimited':
+      '{{used}} announcements · unlimited',
+  'ann.reach':
+      '{{n}} registered people get a push notification.',
+  'ann.react.aria':
+      'React',
+  'ann.react.clap':
+      'Applause',
+  'ann.react.heart':
+      'Love',
+  'ann.react.laugh':
+      'Funny',
+  'ann.react.like':
+      'Like',
+  'ann.react.party':
+      'Great',
+  'ann.react.pray':
+      'Thanks',
+  'ann.react.question':
+      'I have a question',
+  'ann.react.wow':
+      'Wow',
+  'ann.reactions.offLabel':
+      'Turn off reactions for this announcement',
+  'ann.readOnly':
+      '90 days have passed since the event; the channel is read-only.',
+  'ann.report':
+      'Report',
+  'ann.report.help':
+      'Tell us if this announcement breaks the rules. The Regipass team reviews it; the organizer won\'t see who reported.',
+  'ann.report.title':
+      'Report announcement',
+  'ann.responsibility':
+      'The organizer is responsible for the content; Regipass only delivers it. Phone numbers and emails are never shown to attendees.',
+  'ann.staffLink':
+      '📣 Post announcement',
+  'ann.stats.noReactions':
+      'No reactions yet',
+  'ann.stats.reactionsOff':
+      'Reactions off',
+  'ann.stats.reads':
+      '{{n}} / {{total}} read',
+  'ann.status.draft':
+      'Draft',
+  'ann.status.published':
+      'Published',
+  'ann.status.scheduled':
+      'Scheduled',
+  'ann.text.label':
+      'Announcement text',
+  'ann.text.optional':
+      'Short note (optional)',
+  'ann.text.placeholder':
+      'What do you want to tell attendees?',
+  'ann.title':
+      'Announcements',
+  'ann.toast.deleted':
+      'Announcement deleted.',
+  'ann.toast.draft':
+      'Draft saved.',
+  'ann.toast.edited':
+      'Announcement updated.',
+  'ann.toast.published':
+      'Announcement published and notified.',
+  'ann.toast.scheduled':
+      'Announcement scheduled.',
+  'ann.unread':
+      'New',
+  'ann.when.aria':
+      'When to publish',
+  'ann.when.at':
+      'Publish date and time',
+  'ann.when.later':
+      'Schedule',
+  'ann.when.now':
+      'Publish now',
   'approval.badFile':
       'The file must be PDF, JPG or PNG and at most 10 MB.',
   'approval.error':
@@ -1891,6 +2621,104 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Sending…',
   'approval.waiting':
       'Your permit letter was sent and is being reviewed. Registrations open automatically once approved.',
+  'edu.account.mismatch':
+      'The university on your profile doesn\'t match the address you verified, so the badge is hidden. Fix your university or verify your new address.',
+  'edu.account.notVerified':
+      'Not verified yet.',
+  'edu.account.renew':
+      'Verify again',
+  'edu.account.title':
+      'School email',
+  'edu.alert.verifiedOnly':
+      'This event is open only to students and academics who verified their school email.',
+  'edu.alert.verifyRequired':
+      'Verify your school email to join this event (My profile › School email).',
+  'edu.aud.hint':
+      'Students and academics who verified their school email can join.',
+  'edu.aud.scopedHint':
+      'If you leave these unticked, only students can join (those who verified their school email).',
+  'edu.aud.verifiedOnly':
+      'Verified students / academics only',
+  'edu.badge.academic':
+      'Verified academic',
+  'edu.badge.expired':
+      'Your verification ended on {{date}}',
+  'edu.badge.student':
+      'Verified student',
+  'edu.change':
+      'Different address',
+  'edu.code':
+      '6-digit code',
+  'edu.done':
+      'Verified',
+  'edu.doneUntil':
+      '{{university}} · valid until {{date}}',
+  'edu.email':
+      'Your school email',
+  'edu.emailPh':
+      'name.surname@std.yourschool.edu.tr',
+  'edu.err.expired':
+      'The code has expired. Request a new one.',
+  'edu.err.format':
+      'The code must be 6 digits.',
+  'edu.err.generic':
+      'Something went wrong. Try again a bit later.',
+  'edu.err.invalid':
+      'Enter a valid email address.',
+  'edu.err.mismatch':
+      'This address doesn\'t belong to the university you chose.',
+  'edu.err.mismatchExpected':
+      'This address doesn\'t belong to the university you chose. Expected: {{domains}}',
+  'edu.err.noCode':
+      'Request a code first.',
+  'edu.err.notSchool':
+      'This doesn\'t look like a school address. Use the .edu.tr address your school gave you.',
+  'edu.err.off':
+      'School email verification is turned off right now.',
+  'edu.err.rate':
+      'Too many attempts. Please wait a little.',
+  'edu.err.taken':
+      'This school address is already verified on another account.',
+  'edu.err.tooManyAttempts':
+      'Too many wrong attempts. Request a new code.',
+  'edu.err.tooManySends':
+      'You can request at most 3 codes per hour. Try again a bit later.',
+  'edu.err.wrong':
+      'Wrong code. {{left}} attempts left.',
+  'edu.lead':
+      'Verify your school email to get a "Verified student" badge and join events open only to verified people. We\'ll email you a code.',
+  'edu.leadAcademic':
+      'Verify your institution email to get a "Verified academic" badge and join events open only to verified people.',
+  'edu.lock.card':
+      'Verify your school email to register',
+  'edu.lock.cardStatus':
+      'Complete your status to register',
+  'edu.lock.statusBtn':
+      'Complete your status',
+  'edu.lock.verifyBtn':
+      'Verify',
+  'edu.privacy':
+      'Your school email is used only for verification; organizers can\'t see it, only your badge. You need to renew it every year on 1 September.',
+  'edu.resend':
+      'Resend code',
+  'edu.scope.verifiedOnly':
+      'Verified Only',
+  'edu.send':
+      'Send code',
+  'edu.sending':
+      'Sending…',
+  'edu.sent':
+      'We sent the code to {{masked}}. It\'s valid for 10 minutes; check your spam folder if you don\'t see it.',
+  'edu.sentUni':
+      'University: {{university}}',
+  'edu.skip':
+      'Skip for now',
+  'edu.title':
+      'Verify your school email',
+  'edu.verify':
+      'Verify',
+  'edu.verifying':
+      'Verifying…',
   'hall.addHall':
       'Add hall',
   'hall.addSlot':
@@ -3043,6 +3871,162 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'You\'ve used more than 80% of this limit.',
   'plan.usage.workshops':
       'Workshops',
+  'prf.account.backToEvent':
+      'Saved. Taking you back to the event…',
+  'prf.account.completeHint':
+      'Choose what describes you and save.',
+  'prf.admin.edu':
+      'Education level',
+  'prf.admin.pieEdu':
+      'Participants — Education level',
+  'prf.admin.pieStatus':
+      'Participants — Status',
+  'prf.admin.status':
+      'Profile status',
+  'prf.alert.alumniOnly':
+      'This event is open to graduates only.',
+  'prf.alert.statusRequired':
+      'This event is for a specific audience. Complete your status to register.',
+  'prf.alert.statusRequiredConfirm':
+      'Complete your status for this event. Go to your profile and do it now? You\'ll come back to this event after saving.',
+  'prf.alert.statusRequiredCta':
+      'Complete your status',
+  'prf.alert.studentsOnly':
+      'This event is open to students only.',
+  'prf.aud.academics':
+      'Academics / staff can join too',
+  'prf.aud.alumniAlso':
+      'Graduates can join too',
+  'prf.aud.alumniOnly':
+      'Graduates only',
+  'prf.aud.legacy':
+      'This event was created under the old rules: graduates of the department can join too. New options are available for new events.',
+  'prf.aud.scopedHint':
+      'If you leave these unticked, only students can join.',
+  'prf.aud.studentsOnly':
+      'Students only',
+  'prf.aud.title':
+      'Who can join?',
+  'prf.edu.associate':
+      'Associate degree',
+  'prf.edu.bachelor':
+      'Bachelor\'s',
+  'prf.edu.doctorate':
+      'Doctorate',
+  'prf.edu.high_school':
+      'High school',
+  'prf.edu.label':
+      'Education level',
+  'prf.edu.master':
+      'Master\'s',
+  'prf.edu.select':
+      'Select your education level',
+  'prf.eduPrompt.body':
+      'Add your status and school details to join events for your school, department or students only.',
+  'prf.eduPrompt.cta':
+      'Complete my details',
+  'prf.eduPrompt.dismiss':
+      'Not now',
+  'prf.eduPrompt.title':
+      'Complete and verify your education details to see more events',
+  'prf.employer':
+      'Where you work',
+  'prf.employerPh':
+      'e.g. Acme Inc.',
+  'prf.err.educationLevel':
+      'Select your education level.',
+  'prf.err.graduationYear':
+      'Enter a graduation year between 1950 and this year.',
+  'prf.err.required':
+      'Fill in the required fields.',
+  'prf.err.sector':
+      'Pick a sector from the list.',
+  'prf.err.status':
+      'Choose what describes you first.',
+  'prf.err.unit':
+      'Enter your unit.',
+  'prf.gradDepartment':
+      'Department you graduated from',
+  'prf.graduationYear':
+      'Graduation year',
+  'prf.graduationYearPh':
+      'e.g. 2022',
+  'prf.gradUniversity':
+      'University you graduated from',
+  'prf.notSet':
+      'Not set',
+  'prf.optional':
+      '(optional)',
+  'prf.prompt.body':
+      'Graduates, professionals and academics are now on Regipass too. Tell us which describes you so we can show the right events.',
+  'prf.prompt.cta':
+      'Complete',
+  'prf.prompt.dismiss':
+      'Not now',
+  'prf.prompt.migrated':
+      'You had chosen "Graduate" as your year, so we set you as a graduate. You can add your education level too.',
+  'prf.prompt.title':
+      'Complete your profile',
+  'prf.scope.alumniOnly':
+      'Graduates Only',
+  'prf.scope.studentsOnly':
+      'Students Only',
+  'prf.sector':
+      'Sector',
+  'prf.sector.education':
+      'Education',
+  'prf.sector.finance':
+      'Finance / banking',
+  'prf.sector.health':
+      'Health',
+  'prf.sector.industry':
+      'Industry / manufacturing',
+  'prf.sector.law':
+      'Law',
+  'prf.sector.media':
+      'Media / communications',
+  'prf.sector.ngo':
+      'Non-profit',
+  'prf.sector.other':
+      'Other',
+  'prf.sector.public':
+      'Public sector',
+  'prf.sector.select':
+      'Select sector',
+  'prf.sector.technology':
+      'Technology / software',
+  'prf.sector.trade':
+      'Trade / services',
+  'prf.skip.action':
+      'Skip for now',
+  'prf.skip.hint':
+      'You can pick your status later in your profile. Until then you can join events open to everyone.',
+  'prf.status.academic':
+      'Academic / staff',
+  'prf.status.employee':
+      'Professional',
+  'prf.status.graduate':
+      'Graduate',
+  'prf.status.label':
+      'Your status',
+  'prf.status.other':
+      'Other',
+  'prf.status.student':
+      'Student',
+  'prf.unit':
+      'Unit',
+  'prf.unitPh':
+      'e.g. Department of Computer Engineering',
+  'sp1.prompt.body':
+      'Your profile is missing your birth year. Only the year is asked; your name never appears in any report.',
+  'sp1.prompt.error':
+      'Couldn\'t save. Please try again shortly.',
+  'sp1.prompt.later':
+      'Not now',
+  'sp1.prompt.save':
+      'Save',
+  'sp1.prompt.title':
+      'Add your birth year',
   'staff.drawer':
       'My staff events',
   'staff.err.email':

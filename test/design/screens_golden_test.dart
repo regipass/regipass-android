@@ -69,6 +69,9 @@ import 'package:regipass/features/staff/managed_screens.dart';
 import 'package:regipass/features/student/workshops_card.dart';
 import 'package:regipass/services/staff_service.dart';
 import 'package:regipass/services/workshop_service.dart';
+import 'package:regipass/domain/announcements.dart';
+import 'package:regipass/features/student/announcements_card.dart';
+import 'package:regipass/services/profile_features_service.dart';
 
 final String _outDir =
     Platform.environment['SHOTS_DIR'] ?? '/tmp/claude-0/shots/mobile-after';
@@ -108,6 +111,7 @@ Future<void> _loadFonts() async {
     ])
       '$material/Roboto-$w.ttf',
   ]);
+  await family('NotoColorEmoji', <String>['/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf']);
   await family('MaterialIcons', <String>[
     '$material/MaterialIcons-Regular.otf',
   ]);
@@ -1303,6 +1307,109 @@ void main() {
         debugTargets: <({String id, String name})>[(id: 'w1', name: 'CV Atölyesi'), (id: 'w2', name: 'Mülakat Provası')],
       ),
       overrides: _baseOverrides(managed),
+    );
+  });
+
+  // ── İP-M2 (Mobil 2) ──────────────────────────────────────────────────
+  testWidgets('m2 announcements', (WidgetTester tester) async {
+    final int t = DateTime(2026, 12, 14, 18, 30).millisecondsSinceEpoch;
+    await _shoot(
+      tester,
+      name: 'm2-01-announcements',
+      height: 1500,
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Kariyer Günleri 2026')),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: AnnouncementsCard(
+            eventId: 'e1',
+            uid: 's1',
+            debugLastRead: t - 1,
+            debugMine: const <String, String>{'a2': 'heart'},
+            debugItems: <EventAnnouncement>[
+              EventAnnouncement(id: 'a1', kind: 'schedule', clubName: 'Bilişim Topluluğu', publishedAtMs: t, text: 'Açılış konuşması salon değişikliği nedeniyle B Salonu\'nda.',
+                  before: const AnnouncementSlot(date: '2026-12-15', time: '10:00', place: 'A Salonu'),
+                  after: const AnnouncementSlot(date: '2026-12-15', time: '10:30', place: 'B Salonu'),
+                  reactionCounts: const <String, int>{'like': 12, 'question': 2}),
+              EventAnnouncement(id: 'a2', clubName: 'Bilişim Topluluğu', publishedAtMs: t - 86400000, pinned: true,
+                  text: 'Yaka kartlarını girişte alabilirsiniz. Program: https://regipass.com/e/kariyer-2026',
+                  reactionCounts: const <String, int>{'heart': 24, 'party': 7, 'clap': 3}),
+              EventAnnouncement(id: 'a3', kind: 'location', clubName: 'Bilişim Topluluğu', publishedAtMs: t - 2 * 86400000, text: 'Otopark girişi değişti.',
+                  address: 'Kongre Merkezi, Kuzey Kapısı', mapUrl: 'https://maps.google.com/?q=x', reactionCounts: const <String, int>{'like': 4}),
+              EventAnnouncement(id: 'a4', kind: 'file', clubName: 'Bilişim Topluluğu', publishedAtMs: t - 3 * 86400000, text: 'Konuşmacı listesi ektedir.',
+                  fileUrl: 'https://x/y.pdf', fileName: 'konusmacilar.pdf', fileSize: 820000),
+            ],
+          ),
+        ),
+      ),
+      overrides: student(),
+    );
+  });
+
+  testWidgets('m2 onboarding status', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: 'm2-02-onboarding-status',
+      home: const StudentInfoScreen(),
+      overrides: <Override>[
+        ..._baseOverrides(_guestSession),
+        profileFeatureFlagsProvider.overrideWith((Ref ref) async => const ProfileFeatureFlags(profileStatus: true, eduVerify: true, demographics: true)),
+      ],
+      height: 2400,
+      interact: (WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('status-student')));
+      },
+    );
+  });
+
+  testWidgets('m2 onboarding graduate', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: 'm2-03-onboarding-graduate',
+      home: const StudentInfoScreen(),
+      overrides: <Override>[
+        ..._baseOverrides(_guestSession),
+        profileFeatureFlagsProvider.overrideWith((Ref ref) async => const ProfileFeatureFlags(profileStatus: true, eduVerify: true, demographics: true)),
+      ],
+      height: 1900,
+      interact: (WidgetTester tester) async {
+        await tester.tap(find.byKey(const Key('status-graduate')));
+      },
+    );
+  });
+
+  testWidgets('m2 discover prompts', (WidgetTester tester) async {
+    final StudentProfile p = StudentProfile.fromMap('s1', <String, dynamic>{..._studentData, 'status': 'student'});
+    await _shoot(
+      tester,
+      name: 'm2-04-discover-prompts',
+      home: _studentShell(Routes.studentHome, const StudentDashboardScreen()),
+      overrides: <Override>[
+        ...student(p),
+        profileFeatureFlagsProvider.overrideWith((Ref ref) async => const ProfileFeatureFlags(profileStatus: true, eduVerify: true, demographics: true)),
+      ],
+      height: 1300,
+    );
+  });
+
+  testWidgets('m2 account edu', (WidgetTester tester) async {
+    final StudentProfile p = StudentProfile.fromMap('s1', <String, dynamic>{
+      ..._studentData,
+      'status': 'student',
+      'birthYear': 2004,
+      'eduVerifiedUntilMs': DateTime(2027, 9, 1).millisecondsSinceEpoch,
+      'eduDomain': 'boun.edu.tr',
+      'eduUniversity': _studentData['university'],
+    });
+    await _shoot(
+      tester,
+      name: 'm2-05-account-edu',
+      home: _studentShell(Routes.studentAccount, const StudentAccountScreen()),
+      overrides: <Override>[
+        ...student(p),
+        profileFeatureFlagsProvider.overrideWith((Ref ref) async => const ProfileFeatureFlags(profileStatus: true, eduVerify: true, demographics: true)),
+      ],
+      height: 2200,
     );
   });
 }

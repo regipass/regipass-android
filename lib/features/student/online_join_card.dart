@@ -123,7 +123,7 @@ class _OnlineJoinCardState extends ConsumerState<OnlineJoinCard> {
             : over
                 ? context.t('online.join.closed')
                 : context.t('online.join.readyMobile');
-    final bool codeOpen = onlineCheckpointOpen(e, now) > 0 && planFeatureAllowed(e.planTier, 'gateQr');
+    final bool codeOpen = onlineCheckpointOpen(e, now) > 0 && planFeatureAllowed(e.planTier, 'gateQr', e.planFeatures);
     return Container(
       key: const Key('onlineJoinCard'),
       padding: const EdgeInsets.all(14),

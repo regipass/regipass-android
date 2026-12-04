@@ -1003,7 +1003,7 @@ class _ClubEventDetailScreenState extends ConsumerState<ClubEventDetailScreen> {
   /// açar (club-events.js#downloadStudentsBtn).
   Future<void> _downloadStudentsExcel(AppEvent event) async {
     // İP-P1: Excel / rapor dosyası Ücretsiz pakette yok.
-    if (!planFeatureAllowed(event.planTier, 'reportFile')) {
+    if (!planFeatureAllowed(event.planTier, 'reportFile', event.planFeatures)) {
       _setFeedback(
         context.t('plan.lock.text', <String, Object?>{'feature': context.t('plan.feature.reportFile')}),
         FeedbackTone.error,
@@ -1499,14 +1499,14 @@ class _Body extends ConsumerWidget {
           title: context.t('eventNotify.title'),
           icon: Icons.notifications_active_outlined,
           // İP-P1: özel bildirim Ücretsiz pakette yok (otomatik hatırlatmalar sürer).
-          child: planFeatureAllowed(event.planTier, 'messages')
+          child: planFeatureAllowed(event.planTier, 'messages', event.planFeatures)
               ? EventNotifyCard(event: event, compact: true)
               : PlanLockNote(feature: 'messages'),
         ),
 
         // İP-R: etkinlik raporu (PDF + Excel). İP-P1: Ücretsiz pakette yok.
         const SizedBox(height: 16),
-        if (planFeatureAllowed(event.planTier, 'reportFile'))
+        if (planFeatureAllowed(event.planTier, 'reportFile', event.planFeatures))
           EventReportCard(event: event)
         else
           SectionCard(
@@ -1532,7 +1532,7 @@ class _Body extends ConsumerWidget {
           title: context.t('cert.panel.title'),
           icon: Icons.workspace_premium_outlined,
           // İP-P1: Ücretsiz pakette isme özel belge yok; hazır belge webden paylaşılır.
-          child: planFeatureAllowed(event.planTier, 'certificates')
+          child: planFeatureAllowed(event.planTier, 'certificates', event.planFeatures)
               ? CertificatePanelCard(event: event, registrations: list)
               : Text(
                   context.t('plan.cert.freeHelp'),

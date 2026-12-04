@@ -162,6 +162,8 @@ class ProfileRepository {
     int? termsAcceptedAtMs,
     bool? marketingConsent,
     String? termsVersion,
+    // İP-M2: profil durumu alanları + doğum yılı (anahtar açıkken; web info.js ile aynı).
+    Map<String, Object?> extra = const <String, Object?>{},
   }) async {
     final Doc profileRef = studentProfileDoc(uid);
     final Doc userRef = userDoc(uid);
@@ -209,6 +211,7 @@ class ProfileRepository {
         'gender': gender,
         'photoUrl': photoUrl,
         'photoPath': photoPath,
+        ...extra,
         'onboardingCompleted': true,
         'phoneVerified': phoneVerified,
         // Auth SDK'nın providerData'sı bazen önbellekten eski gelebildiği için
@@ -468,6 +471,8 @@ class ProfileRepository {
     required String studentNumber,
     required String classYear,
     required String gender,
+    // İP-M2: profil durumu alanları + doğum yılı.
+    Map<String, Object?> extra = const <String, Object?>{},
   }) async {
     await _refreshIdTokenBestEffort();
     await studentProfileDoc(uid).update(<String, dynamic>{
@@ -479,6 +484,7 @@ class ProfileRepository {
       'studentNumber': studentNumber,
       'classYear': classYear,
       'gender': gender,
+      ...extra,
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

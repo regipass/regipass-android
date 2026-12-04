@@ -229,6 +229,18 @@ class StudentProfile {
     required this.termsAccepted,
     required this.termsAcceptedAtMs,
     required this.marketingConsent,
+    this.status = '',
+    this.statusSource = '',
+    this.statusPromptDismissed = false,
+    this.educationLevel = '',
+    this.graduationYear,
+    this.employer = '',
+    this.sector = '',
+    this.unit = '',
+    this.birthYear,
+    this.eduVerifiedUntilMs,
+    this.eduDomain = '',
+    this.eduUniversity = '',
   });
 
   factory StudentProfile.fromMap(String uid, Map<String, dynamic> data) {
@@ -254,11 +266,57 @@ class StudentProfile {
       termsAccepted: data['termsAccepted'] == true,
       termsAcceptedAtMs: asEpochMilliseconds(data['termsAcceptedAt']),
       marketingConsent: data['marketingConsent'] == true,
+      // İP-M2: profil durumu, doğum yılı, okul e-postası (web İP-PRF / İP-SP1 / İP-EDU).
+      status: asString(data['status']),
+      statusSource: asString(data['statusSource']),
+      statusPromptDismissed: data['statusPromptDismissed'] == true,
+      educationLevel: asString(data['educationLevel']),
+      graduationYear: asInt(data['graduationYear']),
+      employer: asString(data['employer']),
+      sector: asString(data['sector']),
+      unit: asString(data['unit']),
+      birthYear: asInt(data['birthYear']),
+      eduVerifiedUntilMs: asInt(data['eduVerifiedUntilMs']),
+      eduDomain: asString(data['eduDomain']),
+      eduUniversity: asString(data['eduUniversity']),
     );
   }
 
   static StudentProfile? fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) =>
       doc.exists ? StudentProfile.fromMap(doc.id, doc.data()!) : null;
+
+  // ── İP-M2 ──
+  final String status;
+  final String statusSource;
+  final bool statusPromptDismissed;
+  final String educationLevel;
+  final int? graduationYear;
+  final String employer;
+  final String sector;
+  final String unit;
+  final int? birthYear;
+  final int? eduVerifiedUntilMs;
+  final String eduDomain;
+  final String eduUniversity;
+
+  /// lib/domain/profile_status.dart kurallarına verilen biçim (web'deki profil nesnesi).
+  Map<String, dynamic> get statusMap => <String, dynamic>{
+        'status': status,
+        'statusSource': statusSource,
+        'statusPromptDismissed': statusPromptDismissed,
+        'classYear': classYear,
+        'university': university,
+        'department': department,
+        'educationLevel': educationLevel,
+        'graduationYear': graduationYear,
+        'employer': employer,
+        'sector': sector,
+        'unit': unit,
+        'birthYear': birthYear,
+        'eduVerifiedUntilMs': eduVerifiedUntilMs,
+        'eduDomain': eduDomain,
+        'eduUniversity': eduUniversity,
+      };
 
   final String uid;
   final String email;

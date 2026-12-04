@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../services/profile_features_service.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/system_ui.dart';
@@ -146,15 +147,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             acceptedAtMs: consent.acceptedAtMs,
             termsVersion: kLegalDocsVersion,
           );
-      if (consent.ageConfirmed) {
-        await ref
-            .read(profileRepositoryProvider)
-            .recordAgeConfirmation(
-              uid: uid,
-              confirmedAtMs: consent.acceptedAtMs,
-              termsVersion: kLegalDocsVersion,
-            );
-      }
+      // İP-M2 (İP-KRR3): 18+ beyanını sunucu yazar (istemci alanı yazamaz).
+      if (consent.ageConfirmed) await ProfileFeaturesService().declareAgeOver18(uid, 'register');
     } catch (_) {
       // Yoksay — bkz. yukarıdaki not.
     }

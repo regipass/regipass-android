@@ -36,7 +36,12 @@ final Map<String, Map<String, bool>> kPlanTierFeatures = <String, Map<String, bo
 
 /// Etkinliğin damgasına (planTier) göre özellik açık mı. Damga yoksa
 /// (eski etkinlik ya da paket sistemi kapalı) her şey açık.
-bool planFeatureAllowed(String planTier, String feature) {
+///
+/// İP-M2: katalog / özel tanım damgası ([planFeatures], yalnız sunucu yazar)
+/// varsa önce o geçerlidir (web plan-rules.js#planFeatureAllowed ile aynı).
+bool planFeatureAllowed(String planTier, String feature, [Map<String, bool> planFeatures = const <String, bool>{}]) {
+  final bool? stamped = planFeatures[feature];
+  if (stamped != null) return stamped;
   final Map<String, bool>? features = kPlanTierFeatures[planTier];
   if (features == null) return true;
   return features[feature] != false;
@@ -130,11 +135,11 @@ class PlanFormLimits {
 
 /// Paket özeti → yeni etkinlik formu. Düzenlemede [planTier] (etkinliğin
 /// damgası) kullanılır; kapasiteyi sunucu denetler.
-PlanFormLimits planFormLimits(PlanSummary? s, {String planTier = ''}) {
-  if (planTier.isNotEmpty) {
+PlanFormLimits planFormLimits(PlanSummary? s, {String planTier = '', Map<String, bool> planFeatures = const <String, bool>{}}) {
+  if (planTier.isNotEmpty || planFeatures.isNotEmpty) {
     return PlanFormLimits(
-      allowSessions: planFeatureAllowed(planTier, 'sessions'),
-      allowPaid: planFeatureAllowed(planTier, 'paidEvents'),
+      allowSessions: planFeatureAllowed(planTier, 'sessions', planFeatures),
+      allowPaid: planFeatureAllowed(planTier, 'paidEvents', planFeatures),
     );
   }
   if (s == null || !s.enabled) return const PlanFormLimits();
@@ -167,5 +172,6 @@ String planErrorKey(String reason) => switch (reason) {
   'plan-credit-required' => 'plan.error.creditRequired',
   'plan-credit-used' || 'plan-credit-invalid' => 'plan.error.creditUsed',
   'plan-credit-expired' => 'plan.error.creditExpired',
+  'plan-limit' => 'plan.error.expired',
   _ => '',
 };

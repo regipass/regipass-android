@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../services/event_announcement_service.dart';
 
 import '../../core/constants.dart';
 import '../../domain/discover_search.dart';
@@ -377,3 +378,11 @@ final StreamProvider<List<StudentCertificate>> studentCertificatesProvider =
 
       return ref.watch(eventRepositoryProvider).watchStudentCertificates(uid);
     });
+
+
+/// İP-M2: Randevularım'daki "📣 n yeni" rozetleri (eventId → okunmamış).
+/// Anahtar kapalıysa / okunamazsa boş.
+final FutureProvider<Map<String, int>> announcementBadgesProvider = FutureProvider.autoDispose<Map<String, int>>((Ref ref) async {
+  if (ref.watch(currentUidProvider) == null) return const <String, int>{};
+  return EventAnnouncementService().myBadges();
+});
