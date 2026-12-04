@@ -49,6 +49,8 @@ import '../features/student/student_qr_generate_screen.dart';
 import '../features/student/student_shell.dart';
 import '../features/legal/legal_update_screen.dart';
 import '../features/legal/pending_deletion_screen.dart';
+import '../domain/managed_staff.dart';
+import '../features/staff/managed_screens.dart';
 import '../services/event_link_service.dart';
 import '../state/providers.dart';
 import 'demo_mode.dart';
@@ -98,6 +100,26 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             externalQrUri: state.uri,
           ),
         ),
+      ),
+      // İP-M1: görevli girişi + görevli ekranları (yönetilen hesap).
+      GoRoute(
+        path: Routes.managedLogin,
+        builder: (_, GoRouterState state) => ManagedLoginScreen(initialToken: state.uri.queryParameters['t']),
+      ),
+      GoRoute(
+        path: Routes.managedHome,
+        builder: (_, _) => const ManagedHomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.managedDoorScan,
+        builder: (_, GoRouterState state) => ClubQrCheckinScreen(
+          eventId: state.uri.queryParameters['eventId'],
+          staffClubId: state.uri.queryParameters['clubId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.managedTicketScan,
+        builder: (_, GoRouterState state) => _ticketScan(state),
       ),
       GoRoute(
         path: Routes.eventLink,
@@ -210,6 +232,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                   eventId: state.uri.queryParameters['eventId'],
                   staffClubId: state.uri.queryParameters['clubId'] ?? '',
                 ),
+          ),
+          GoRoute(
+            path: Routes.studentTicketScan,
+            builder: (_, GoRouterState state) => _ticketScan(state),
           ),
           GoRoute(
             path: Routes.studentNotifications,
@@ -383,6 +409,7 @@ String? _resolveRedirect(Session session, Uri uri) {
       Routes.register,
       Routes.explore,
       Routes.qrEntry,
+      Routes.managedLogin, // İP-M1: görevli girişi
     };
     if (location.startsWith(Routes.eventLinkPrefix)) return null;
     return publicRoutes.contains(location) ? null : Routes.landing;
@@ -401,6 +428,14 @@ String? _resolveRedirect(Session session, Uri uri) {
     return isAdminRoute(location) ? null : Routes.adminHome;
   }
   if (isAdminRoute(location)) return Routes.landing;
+
+  // ── İP-M1: görevli (yönetilen hesap) ────────────────────────────
+  // Katılımcı / organizatör profili yoktur; yalnız görevli ekranlarını görür.
+  if (session.staff.managed) {
+    return isManagedRoute(location) ? null : Routes.managedHome;
+  }
+  if (isManagedRoute(location)) return Routes.landing;
+  if (location == Routes.managedLogin) return null; // açık oturumla da girilebilir (önce çıkış yapılır)
 
   // ── Henüz kaydedilmemiş rol ─────────────────────────────────────
   // Yeni hesapta (veya mevcut hesaba ikinci rol eklerken) rol seçimi yalnız
@@ -516,6 +551,13 @@ String? _resolveRedirect(Session session, Uri uri) {
   }
   if (location == Routes.clubOnboarding) return null;
   return location.startsWith(Routes.clubHome) ? null : Routes.clubHome;
+}
+
+/// İP-M1: ?eventId=&mode=passport|hall|workshop&role=
+Widget _ticketScan(GoRouterState state) {
+  final Map<String, String> q = state.uri.queryParameters;
+  final StaffScanMode mode = StaffScanMode.values.firstWhere((StaffScanMode m) => m.name == q['mode'], orElse: () => StaffScanMode.passport);
+  return StaffTicketScanScreen(eventId: q['eventId'] ?? '', mode: mode, role: q['role'] ?? 'gate');
 }
 
 String _homeFor(String role, Session session) {

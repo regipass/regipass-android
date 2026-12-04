@@ -265,6 +265,266 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Bahar dönemi',
   'inst.term.year':
       'Akademik yıl',
+  'mg.act.delete':
+      'Sil',
+  'mg.act.disable':
+      'Devre dışı bırak',
+  'mg.act.enable':
+      'Yeniden aç',
+  'mg.act.extend':
+      'Uzat',
+  'mg.act.qr':
+      'Giriş QR\'ı',
+  'mg.act.reset':
+      'Şifre sıfırla',
+  'mg.act.revoke':
+      'Oturumları kapat',
+  'mg.admin.byAdmin':
+      'son değiştiren: yönetim',
+  'mg.admin.byOrganizer':
+      'organizatör seçti',
+  'mg.admin.confirm':
+      'Ana ad "{{from}}" → "{{to}}" olsun mu? Tüm görevli kullanıcı adları değişir; organizatöre bildirim gider.',
+  'mg.admin.current':
+      'Ana ad: {{h}} · {{n}} görevli hesabı',
+  'mg.admin.history':
+      'önceki: {{list}}',
+  'mg.admin.none':
+      'Henüz ana ad seçilmedi.',
+  'mg.admin.save':
+      'Kaydet',
+  'mg.admin.saved':
+      'Kaydedildi: {{h}} ({{n}} kullanıcı adı güncellendi).',
+  'mg.admin.title':
+      'Ana ad (görevli hesapları)',
+  'mg.confirm.delete':
+      '{{u}} kalıcı olarak silinsin mi? Bu geri alınamaz.',
+  'mg.confirm.disable':
+      '{{u}} devre dışı bırakılsın mı? Okutma yetkisi hemen kalkar; sonra yeniden açabilirsin.',
+  'mg.confirm.handle':
+      'Ana adın "{{h}}" olsun mu? Sonradan yalnız Regipass yönetimi değiştirebilir.',
+  'mg.confirm.reset':
+      '{{u}} için yeni şifre üretilsin mi? Eski şifre hemen geçersiz olur, açık oturumlar kapanır.',
+  'mg.confirm.revoke':
+      '{{u}} hesabının açık olduğu tüm cihazlarda oturum kapatılsın mı?',
+  'mg.done.delete':
+      '{{u}} silindi.',
+  'mg.done.disable':
+      '{{u}} devre dışı bırakıldı.',
+  'mg.done.enable':
+      '{{u}} yeniden açıldı.',
+  'mg.done.extend':
+      '{{u}} uzatıldı.',
+  'mg.done.handle':
+      'Ana adın kaydedildi: {{h}}',
+  'mg.done.reset':
+      '{{u}} için yeni şifre üretildi.',
+  'mg.done.revoke':
+      '{{u}} hesabının oturumları kapatıldı.',
+  'mg.err.account-disabled':
+      'Bu görevli hesabı kapatıldı. Organizatörüne sor.',
+  'mg.err.account-expired':
+      'Bu görevli hesabının süresi doldu (etkinlik bitti). Gerekirse organizatörün uzatır.',
+  'mg.err.club-not-approved':
+      'Organizatör hesabın henüz onaylanmadı.',
+  'mg.err.club-unavailable':
+      'Organizatör hesabı şu an kullanılamıyor.',
+  'mg.err.expired-extend':
+      'Süresi dolmuş hesabı açmak için önce uzat.',
+  'mg.err.generic':
+      'Bir sorun oldu. Tekrar dene.',
+  'mg.err.handle-locked':
+      'Ana adını değiştirmek için Regipass\'e yaz.',
+  'mg.err.handle-required':
+      'Önce ana adını seç.',
+  'mg.err.handle-reserved':
+      'Bu ad ayrılmış, başka bir ad seç.',
+  'mg.err.handle-taken':
+      'Bu ana ad başka bir organizatörde.',
+  'mg.err.invalid-credentials':
+      'Kullanıcı adı ya da şifre hatalı.',
+  'mg.err.invalid-event':
+      'Seçilen etkinlik bulunamadı.',
+  'mg.err.invalid-expiry':
+      'Geçerli bir bitiş tarihi seç (en fazla 400 gün sonrası).',
+  'mg.err.invalid-handle':
+      'Ana ad 3–20 karakter olmalı: küçük harf, rakam ve tire.',
+  'mg.err.invalid-role':
+      'Geçersiz rol.',
+  'mg.err.invalid-stop':
+      'Seçilen stant bulunamadı.',
+  'mg.err.invalid-sub':
+      'Alt ad 1–20 karakter olmalı: küçük harf, rakam ve tire (nokta olmaz).',
+  'mg.err.invalid-workshop':
+      'Seçilen atölye bulunamadı.',
+  'mg.err.login-locked':
+      'Çok fazla hatalı deneme: bu hesap {{m}} dk kilitli. Organizatörün QR ile hemen giriş yaptırabilir.',
+  'mg.err.managed-staff-off':
+      'Görevli hesapları henüz açık değil.',
+  'mg.err.not-allowed':
+      'Bu işlem için yetkin yok.',
+  'mg.err.not-club':
+      'Bu işlem organizatör hesabıyla yapılır.',
+  'mg.err.pick-stop':
+      'En az bir stant seç.',
+  'mg.err.pick-workshop':
+      'En az bir atölye seç.',
+  'mg.err.rate-limited':
+      'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',
+  'mg.err.staff-not-found':
+      'Hesap bulunamadı.',
+  'mg.err.sub-taken':
+      'Bu alt ad zaten kullanılıyor.',
+  'mg.err.token-expired':
+      'Giriş QR\'ının süresi doldu (2 dk). Organizatörden yenisini iste.',
+  'mg.err.token-invalid':
+      'Giriş QR\'ı geçersiz.',
+  'mg.err.token-used':
+      'Bu giriş QR\'ı zaten kullanıldı. Organizatörden yenisini iste.',
+  'mg.err.username-format':
+      'Kullanıcı adını ana ad@alt ad biçiminde yaz (ör. bilisim@kapi1).',
+  'mg.extend.help':
+      'Hesap seçtiğin zamana kadar açık kalır; süresi dolmuşsa yeniden açılır.',
+  'mg.extend.title':
+      'Hesabı uzat',
+  'mg.login.backNormal':
+      'Normal giriş',
+  'mg.login.badge':
+      'Görevli',
+  'mg.login.foot':
+      'Şifreni unuttuysan organizatörün yeni şifre verir. Katılımcı ya da organizatör hesabınla girmek için normal girişi kullan.',
+  'mg.login.help':
+      'Organizatörün sana verdiği kullanıcı adı (ör. bilisim@kapi1) ve şifreyle gir. Ya da organizatörün ekranındaki giriş QR\'ını bu cihazın kamerasıyla okut.',
+  'mg.login.link':
+      'Görevli girişi (kullanıcı adıyla)',
+  'mg.login.pageTitle':
+      'Görevli girişi | Regipass',
+  'mg.login.password':
+      'Şifre',
+  'mg.login.qrSigningIn':
+      'QR ile giriş yapılıyor…',
+  'mg.login.submit':
+      'Giriş yap',
+  'mg.login.title':
+      'Görevli girişi',
+  'mg.login.username':
+      'Kullanıcı adı',
+  'mg.org.closes':
+      'Kapanış',
+  'mg.org.create':
+      'Hesabı oluştur',
+  'mg.org.createTitle':
+      '+ Görevli hesabı oluştur',
+  'mg.org.empty':
+      'Henüz görevli hesabı açmadın.',
+  'mg.org.expiry':
+      'Geçerlilik',
+  'mg.org.expiryAuto':
+      'Etkinliğe göre açılan hesap, seçtiğin son etkinlik bittikten 6 saat sonra kendiliğinden kapanır. Gerekirse listeden uzatabilirsin.',
+  'mg.org.expiryDate':
+      'Şu tarihe kadar:',
+  'mg.org.expiryNone':
+      'Süresiz (ben kapatana kadar)',
+  'mg.org.handleHelp':
+      'Görevli kullanıcı adları ana adınla başlar: ana ad@alt ad (ör. bilisim@kapi1). 3–20 karakter; küçük harf, rakam ve tire. Seçtikten sonra yalnız Regipass yönetimi değiştirebilir.',
+  'mg.org.handleLabel':
+      'Ana ad',
+  'mg.org.handlePreview':
+      'Ana ad: {{h}} · örnek kullanıcı adı: {{u}}',
+  'mg.org.handleSave':
+      'Ana adı kaydet',
+  'mg.org.handleTitle':
+      'Önce ana adını seç',
+  'mg.org.help':
+      'E-postası olmayan görevliler için kullanıcı adı ve şifreyle giren hesaplar aç: kapı, stant, atölye, fiş ya da ödül masası. Hesabı kullanan kişiden sen sorumlusun; görevli yalnız izin verdiğin ekranları görür, etkinliğe göre açılan hesap etkinlik bitince kendiliğinden kapanır.',
+  'mg.org.lastLogin':
+      'Son giriş',
+  'mg.org.never':
+      'henüz girmedi',
+  'mg.org.noExpiry':
+      'süresiz',
+  'mg.org.noStops':
+      'Yaklaşan etkinliklerinde pasaport stantı yok. Önce etkinliğe stant ekle.',
+  'mg.org.note':
+      'Kullanan kişinin adı (isteğe bağlı)',
+  'mg.org.noWorkshops':
+      'Yaklaşan etkinliklerinde atölye yok.',
+  'mg.org.quota':
+      'Görevli: {{used}} / {{max}} (e-postayla eklenenler + görevli hesapları)',
+  'mg.org.revokeNote':
+      'Açık cihazlarda oturumun kapanması 1 saate kadar sürebilir.',
+  'mg.org.sub':
+      'Alt ad',
+  'mg.org.title':
+      'Görevli hesapları',
+  'mg.org.usernamePreview':
+      'Kullanıcı adı: {{u}}',
+  'mg.pass.copied':
+      'Kopyalandı',
+  'mg.pass.copy':
+      'Kopyala',
+  'mg.pass.done':
+      'Tamam, kaydettim',
+  'mg.pass.once':
+      'Bu şifre yalnız şimdi gösterilir. Kopyala ya da yazdır; kaybolursa "Şifre sıfırla" ile yenisini üretirsin.',
+  'mg.pass.print':
+      'Yazdır',
+  'mg.pass.title':
+      'Görevli hesabı hazır',
+  'mg.pass.titleReset':
+      'Yeni şifre',
+  'mg.pass.where':
+      'Giriş: {{url}} · “Görevli girişi”',
+  'mg.qr.expired':
+      'QR\'ın süresi doldu. "Yeni QR"ye bas.',
+  'mg.qr.howto':
+      'Görevlinin cihazında kamerayı aç ve bu QR\'ı okut; bağlantı açılınca oturum kendiliğinden başlar. QR tek kullanımlık.',
+  'mg.qr.renew':
+      'Yeni QR',
+  'mg.qr.show':
+      'QR göster',
+  'mg.qr.staffHelp':
+      'Kulübün görevli hesabını bir tablet / telefonda açmak için hesabı seç, QR\'ı o cihazın kamerasıyla okut. QR 2 dakika geçerli ve tek kullanımlık.',
+  'mg.qr.staffTitle':
+      'Görevli hesabına giriş QR\'ı',
+  'mg.qr.timer':
+      '{{t}} geçerli',
+  'mg.qr.title':
+      'Giriş QR\'ı',
+  'mg.roleHelp.assistant':
+      'Kapı görevlisinin yaptıkları + elle yoklama, kapı / oturum QR\'ı ve görevli hesaplarına giriş QR\'ı.',
+  'mg.roleHelp.gate':
+      'Kapıda bilet okutur (internetsiz kapı dahil); fiş, pasaport ve salon okutmalarını da yapabilir.',
+  'mg.roleHelp.prize':
+      'Yalnız pasaport ödül masasında ödül verir.',
+  'mg.roleHelp.stand':
+      'Yalnız seçtiğin stant(lar)da pasaport mührü verir ve o stantın ziyaret sayısını görür.',
+  'mg.roleHelp.trainer':
+      'Yalnız seçtiğin atölye(ler)in yoklamasını alır.',
+  'mg.roleHelp.voucher':
+      'Yalnız fiş (yemek, içecek…) okutur.',
+  'mg.staff.closesAt':
+      'Bu hesap {{at}} tarihinde kendiliğinden kapanır ({{left}} kaldı).',
+  'mg.staff.disabledBody':
+      '{{club}} organizatörü bu görevli hesabını kapattı.',
+  'mg.staff.disabledTitle':
+      'Hesabın kapatıldı',
+  'mg.staff.expiredBody':
+      'Etkinlik bittiği için bu görevli hesabı kapandı. Devam etmen gerekiyorsa {{club}} organizatörüne sor.',
+  'mg.staff.expiredTitle':
+      'Hesabının süresi doldu',
+  'mg.staff.rewardDesk':
+      '🎁 Ödül masası',
+  'mg.staff.signOut':
+      'Çıkış yap',
+  'mg.staff.standScreen':
+      '📺 Stant QR ekranı',
+  'mg.status.active':
+      'Etkin',
+  'mg.status.disabled':
+      'Devre dışı',
+  'mg.status.expired':
+      'Süresi doldu',
   'offline.conflicts':
       '{{n}} çift kullanım işaretlendi',
   'offline.noPack':
@@ -379,6 +639,10 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Stant ekle',
   'passport.card.hint':
       'Stantlardaki QR\'ı telefonunun kamerasıyla okut ya da görevliye biletini göster.',
+  'passport.card.hint.participant':
+      'Stantlardaki QR\'ı telefonunun kamerasıyla okut; mührün kendiliğinden düşer.',
+  'passport.card.hint.staff':
+      'Mühür için biletini stant görevlisine göster.',
   'passport.card.rewardGiven':
       '{{reward}} teslim alındı. Teşekkürler!',
   'passport.card.rewardLeft':
@@ -397,6 +661,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Etkinlik iptal edildi.',
   'passport.err.invalid-goal':
       'Hedef 1 ile stant sayısı arasında olmalı.',
+  'passport.err.invalid-stamp-mode':
+      'Mühür yöntemini seç.',
   'passport.err.invalid-stock':
       'Ödül adedi 1 veya daha büyük olmalı.',
   'passport.err.no-passport':
@@ -407,6 +673,22 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Pasaportu yalnız organizatör düzenler.',
   'passport.err.online-event':
       'Online etkinlikte pasaport kullanılmaz.',
+  'passport.err.passport-modes-off':
+      'Bu ayar şu an kullanılamıyor.',
+  'passport.err.stamp-mode-participant':
+      'Bu etkinlikte mühür için stanttaki QR\'ı okut.',
+  'passport.err.stamp-mode-staff':
+      'Bu etkinlikte mührü stant görevlisi verir.',
+  'passport.err.static-qr-disabled':
+      'Bu etkinlikte basılı QR ile mühür kapalı.',
+  'passport.err.static-qr-invalid':
+      'Bu QR geçerli değil. Stanttaki görevliye sor.',
+  'passport.err.static-qr-needs-checkin':
+      'Önce kapıdan giriş yapman gerekiyor. Biletini kapıda okut, sonra bu QR\'ı yeniden okut.',
+  'passport.err.static-qr-outside-hours':
+      'Basılı QR yalnız etkinlik saatlerinde mühür verir.',
+  'passport.err.static-qr-rotated':
+      'Bu QR yenilendi, artık mühür vermiyor. Stanttaki yeni QR\'ı okut.',
   'passport.err.stop-code-expired':
       'QR\'ın süresi geçti. Stant ekranındaki güncel QR\'ı yeniden okut.',
   'passport.err.stop-name-required':
@@ -431,6 +713,26 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Katılımcılar stantları gezdikçe mühür toplar, hedefe ulaşan ödül masasında hediyesini alır. Stant başına ziyaret sayısını görürsün (sponsorlara gösterebilirsin).',
   'passport.lastReward':
       'Teslim: {{time}} · {{by}}',
+  'passport.mode.both':
+      'İkisi de',
+  'passport.mode.bothDesc':
+      'Katılımcı QR\'ı okutabilir ya da görevli bileti okutabilir (önerilen).',
+  'passport.mode.participant':
+      'Katılımcı okutur',
+  'passport.mode.participantDesc':
+      'Katılımcı stanttaki QR\'ı (ekran ya da basılı kart) telefonuyla okutur. Görevli mühür vermez.',
+  'passport.mode.staff':
+      'Görevli okutur',
+  'passport.mode.staffDesc':
+      'Stant görevlisi katılımcının biletini okutur. Stantta QR gösterilmez.',
+  'passport.mode.summary.both':
+      'Mühür: katılımcı QR\'ı okutur ya da görevli bileti okutur',
+  'passport.mode.summary.participant':
+      'Mühür: katılımcı stant QR\'ını okutur',
+  'passport.mode.summary.staff':
+      'Mühür: görevli bileti okutur',
+  'passport.mode.title':
+      'Mühür yöntemi',
   'passport.noPassport':
       'Bu etkinlikte stant pasaportu yok.',
   'passport.noReward':
@@ -445,12 +747,16 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'İnternet yok. Mührün telefonunda saklandı; bağlantı gelince (30 dk içinde) gönderilecek. Bu sayfayı kapatma.',
   'passport.page.signIn':
       'Mührünü almak için giriş yap. Yönlendiriliyorsun...',
+  'passport.page.staticOffline':
+      'Basılı QR için internet gerekli. Bağlanınca QR\'ı yeniden okut.',
   'passport.page.title':
       'Pasaportum | Regipass',
   'passport.progress':
       '{{n}} / {{goal}} mühür',
   'passport.ready':
       'Stantını seç, katılımcının bilet QR\'ını kameraya tut.',
+  'passport.readyReward':
+      'Ödül için katılımcının bilet QR\'ını kameraya tut.',
   'passport.removeStop':
       'Stantı kaldır',
   'passport.result.already':
@@ -491,14 +797,92 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'ödül verildi',
   'passport.scan':
       'Pasaport okut',
+  'passport.scan.participantMode':
+      'Bu etkinlikte mührü katılımcılar stanttaki QR\'ı okutarak alır. Bu ekranda yalnız ödül masası var.',
   'passport.scanPage.title':
       'Pasaport okut | Regipass',
+  'passport.screen.goal':
+      'Ödül için {{n}} mühür · {{reward}}',
+  'passport.screen.goalOnly':
+      'Ödül için {{n}} mühür',
+  'passport.screen.staffStep1':
+      'Biletini aç (Etkinliklerim)',
+  'passport.screen.staffStep2':
+      'Stant görevlisine göster',
+  'passport.screen.staffStep3':
+      'Mührün pasaportuna düşer',
+  'passport.screen.staffText':
+      'Bu etkinlikte stantta QR okutulmaz.',
+  'passport.screen.staffTitle':
+      'Mührü görevli veriyor',
   'passport.screen.step':
       'Telefonunun kamerasıyla QR\'ı okut, mührünü al',
   'passport.screen.title':
       'Stant ekranı | Regipass',
   'passport.setup':
       'Pasaportu kur',
+  'passport.static.badge':
+      'Sabit QR',
+  'passport.static.disabled':
+      'Bu etkinlikte sabit QR kapalı. Etkinlik penceresinde Stant pasaportu > Düzenle\'den aç.',
+  'passport.static.enable':
+      'Ekran koyamadığım stantlar için basılı, değişmeyen QR kullan',
+  'passport.static.help':
+      'Basılı QR\'ın fotoğrafı paylaşılırsa başkası mühür alabilir; aşağıdaki önlemleri açık tut. Bir QR sızarsa o stant için yeni QR üret, eskisi geçersiz olur.',
+  'passport.static.hoursOnly':
+      'Yalnız etkinlik saatlerinde geçerli (başlangıçtan 30 dk önce – bitişten 30 dk sonra)',
+  'passport.static.hoursSub':
+      'Geçerli: {{from}} – {{to}}',
+  'passport.static.kind':
+      'Stant pasaportu',
+  'passport.static.on':
+      'Sabit QR açık',
+  'passport.static.open':
+      'Sabit QR',
+  'passport.static.ownerOnly':
+      'Sabit QR\'ı organizatör ve pasaport görevlileri indirir.',
+  'passport.static.page.title':
+      'Sabit QR | Regipass',
+  'passport.static.pdf':
+      'PDF indir',
+  'passport.static.png':
+      'PNG indir',
+  'passport.static.preparing':
+      'Hazırlanıyor…',
+  'passport.static.print':
+      'Yazdır',
+  'passport.static.printHint':
+      'Yazdırırken "Gerçek boyut" (%100) seç. PDF olarak kaydetmek için yazıcı olarak "PDF olarak kaydet"i seçebilirsin.',
+  'passport.static.requireCheckIn':
+      'Yalnız kapıdan giriş yapmış katılımcı',
+  'passport.static.rotate':
+      'Yeni sabit QR üret',
+  'passport.static.rotateConfirm':
+      'Bu stantın basılı QR\'ı geçersiz olacak; yeni kartı yazdırıp eskisinin yerine koyman gerekecek. Devam edilsin mi?',
+  'passport.static.rotated':
+      'Yeni QR üretildi (sürüm {{v}}). Eski basılı kart artık mühür vermez.',
+  'passport.static.rule.checkin':
+      'Önce kapıdan giriş yapmış olmalısın',
+  'passport.static.rule.hours':
+      'Yalnız etkinlik saatlerinde geçerli',
+  'passport.static.size':
+      'Boyut',
+  'passport.static.staffLink':
+      'Sabit QR kartları',
+  'passport.static.staffOff':
+      '"Görevli okutur" seçiliyken sabit QR kullanılmaz.',
+  'passport.static.step1':
+      'Telefonunun kamerasını aç',
+  'passport.static.step2':
+      'Bu QR koda tut',
+  'passport.static.step3':
+      'Mührün pasaportuna düşer',
+  'passport.static.title':
+      'Sabit QR (basılı kart)',
+  'passport.static.version':
+      'Sürüm {{v}} · {{date}}',
+  'passport.static.visits':
+      '{{n}} sabit QR',
   'passport.summary':
       '{{total}} stant · ödül için {{goal}} mühür · Ödül: {{reward}}',
   'passport.title':
@@ -525,6 +909,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Fotoğrafları yükle; kayıtlı katılımcılar görür ve indirir. Fotoğraflar yüklerken küçültülür. Bir katılımcı "beni kaldırın" derse burada işaretli görünür.',
   'photos.limit':
       'Bir etkinliğe en fazla 1.000 fotoğraf yüklenebilir.',
+  'photos.loadMore':
+      'Daha fazla göster',
   'photos.noneYet':
       'Bu etkinliğin fotoğrafları henüz yüklenmedi.',
   'photos.notRegistered':
@@ -553,10 +939,58 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Toplu indirme şu an yapılamadı. Fotoğrafları tek tek indirebilirsin.',
   'photos.zipping':
       'Hazırlanıyor: {{done}} / {{total}}',
+  'plan.addon.advancedReports':
+      'Gelişmiş raporlama',
+  'plan.addon.bulkNotify':
+      'Toplu bildirim',
+  'plan.addon.chat':
+      'Sohbet grubu',
+  'plan.addon.corporateCertificate':
+      'Kurumsal sertifika',
+  'plan.addon.customLook':
+      'Özel görünüm',
+  'plan.addon.employees':
+      'Çalışan paketi',
+  'plan.addon.extraCapacity':
+      'Ek kontenjan',
+  'plan.addon.extraPhotos':
+      'Ek fotoğraf',
+  'plan.addon.extraStaff':
+      'Ekip yönetimi',
+  'plan.addon.faceRecognition':
+      'Yüz tanıma',
+  'plan.addon.halls':
+      'Kongre (çok salon)',
+  'plan.addon.passport':
+      'Stant takip',
+  'plan.addon.photos':
+      'Fotoğraf galerisi',
+  'plan.addon.sms':
+      'SMS',
+  'plan.addon.vouchers':
+      'Fiş sistemi',
+  'plan.addon.workshops':
+      'Ek atölye',
+  'plan.addons.ended':
+      'bitti',
+  'plan.addons.event':
+      'tek etkinlik',
+  'plan.addons.from':
+      '{{date}} tarihinde başlar',
+  'plan.addons.open':
+      'süresiz',
+  'plan.addons.title':
+      'Ek paketler',
+  'plan.addons.until':
+      '{{date}} tarihine kadar',
   'plan.card.base':
       'Kayıt, QR bilet, bekleme listesi, kapıda bilet okutma (internetsiz de)',
   'plan.card.capacity':
       'Etkinlik başına en fazla {{n}} kişi',
+  'plan.card.custom':
+      'özel',
+  'plan.card.customHelp':
+      'Sana özel tanımlanan değerler “özel” olarak işaretli.',
   'plan.card.ends':
       'Bitiş: {{date}}',
   'plan.card.eventsUnlimited':
@@ -578,13 +1012,13 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
   'plan.card.noEnd':
       'Süresiz',
   'plan.card.notIncluded':
-      'Kulüp Pro ile açılır',
+      'Üst pakette açılır',
   'plan.card.title':
       'Paketim',
   'plan.card.upgrade':
-      'Kulüp Pro\'ya geçmek ya da paketini uzatmak için bize yaz:',
+      'Paketini yükseltmek ya da uzatmak için bize yaz:',
   'plan.cert.freeHelp':
-      'Hazırladığın belgeyi (PDF ya da resim) yükle; kapıdan giriş yapan herkese aynı dosya paylaşılır. İsme özel ve doğrulama QR\'lı belge için Kulüp Pro.',
+      'Hazırladığın belgeyi (PDF ya da resim) yükle; kapıdan giriş yapan herkese aynı dosya paylaşılır. İsme özel ve doğrulama QR\'lı belge üst pakette açılır.',
   'plan.company.badge':
       'Firma / Kurum',
   'plan.company.hasCredits':
@@ -628,19 +1062,31 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
   'plan.error.expired':
       'Paketin bitti. Yeni etkinlik açmak için paketini uzat.',
   'plan.error.feature':
-      'Bu özellik paketinde yok: {{feature}}. Kulüp Pro\'ya geçerek açabilirsin.',
+      'Bu özellik paketinde yok: {{feature}}. Üst pakete geçerek açabilirsin.',
   'plan.error.yearLimit':
       'Bu akademik yılın 3 ücretsiz etkinlik hakkını kullandın. Daha fazla etkinlik için Kulüp Pro\'ya geç.',
+  'plan.feature.announcementChannel':
+      'Duyuru kanalı',
   'plan.feature.autoReminders':
       'Otomatik hatırlatmalar',
   'plan.feature.certificates':
       'Sertifika editörü (isme özel, doğrulama QR\'lı)',
   'plan.feature.certificateUpload':
       'Hazır belgeni yükleyip katılanlarla paylaşma',
+  'plan.feature.chat':
+      'Sohbet grubu',
+  'plan.feature.customForm':
+      'Özel kayıt formu',
+  'plan.feature.customLook':
+      'Kayıt sayfası görünümü',
   'plan.feature.discover':
       'Keşfet\'te görünme',
   'plan.feature.discoverBoost':
       'Keşfet\'te üst sıralar',
+  'plan.feature.employeeList':
+      'Çalışan listesi',
+  'plan.feature.faceRecognition':
+      'Yüz tanıma (fotoğraflarımı bul)',
   'plan.feature.feedbackDetails':
       'Değerlendirme dağılımı ve yorumlar',
   'plan.feature.gateQr':
@@ -663,12 +1109,14 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Ekip / kapı görevlisi',
   'plan.feature.vouchers':
       'Fiş sistemi (yemek, kahve, hediye)',
+  'plan.feature.workshops':
+      'Atölye seçimi',
   'plan.feedback.limited':
-      'Puan dağılımı ve yorumlar Kulüp Pro paketinde.',
+      'Puan dağılımı ve yorumlar üst pakette açılır.',
   'plan.lock.badge':
-      'Kulüp Pro',
+      'Üst paket',
   'plan.lock.text':
-      '{{feature}} Kulüp Pro paketinde. Geçmek için: product@regipass.com',
+      '{{feature}} mevcut paketinde yok. Yükseltmek için: product@regipass.com',
   'plan.name.campus':
       'Kampüs',
   'plan.name.event_kongre':
@@ -685,8 +1133,62 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Kulüp Pro',
   'plan.name.starter':
       'Ücretsiz',
+  'plan.quotaFull.announcements':
+      'Duyuru hakkın doldu (en fazla {{max}}). Taslak kaydedebilirsin; daha fazlası için yöneticiyle iletişime geç.',
+  'plan.quotaFull.halls':
+      'Salon hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
+  'plan.quotaFull.passportStops':
+      'Stant hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
+  'plan.quotaFull.photos':
+      'Fotoğraf hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
+  'plan.quotaFull.staff':
+      'Görevli hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
+  'plan.quotaFull.voucherTypes':
+      'Fiş türü hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
+  'plan.quotaFull.workshops':
+      'Atölye hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
   'plan.report.summary':
       'Kayıt {{registered}} · Giriş {{present}} · Katılım %{{rate}}',
+  'plan.usage.announcements':
+      'Duyuru',
+  'plan.usage.capacity':
+      'Kişi sayısı',
+  'plan.usage.employees':
+      'Çalışan',
+  'plan.usage.eventHead':
+      '{{title}}',
+  'plan.usage.events':
+      'Bu yıl açtığın etkinlik',
+  'plan.usage.facePhotos':
+      'Yüz tanıma fotoğrafı',
+  'plan.usage.fileFields':
+      'Dosya yükleme alanı',
+  'plan.usage.formQuestions':
+      'Form sorusu',
+  'plan.usage.full':
+      'Hakkın doldu — yöneticiyle iletişime geç.',
+  'plan.usage.halls':
+      'Salon',
+  'plan.usage.of':
+      '{{used}} / {{limit}}',
+  'plan.usage.passportStops':
+      'Pasaport durağı',
+  'plan.usage.photos':
+      'Fotoğraf',
+  'plan.usage.sms':
+      'SMS',
+  'plan.usage.staff':
+      'Görevli',
+  'plan.usage.title':
+      'Kullanım',
+  'plan.usage.unlimited':
+      'sınırsız',
+  'plan.usage.voucherTypes':
+      'Fiş türü',
+  'plan.usage.warn':
+      'Hakkının %80\'inden fazlasını kullandın.',
+  'plan.usage.workshops':
+      'Atölye',
   'staff.drawer':
       'Görevli olduğum etkinlikler',
   'staff.err.email':
@@ -700,7 +1202,7 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
   'staff.err.pickEvent':
       'En az bir etkinlik seç.',
   'staff.err.plan':
-      'Ekip / kapı görevlisi Kulüp Pro paketinde.',
+      'Ekip / kapı görevlisi mevcut paketinde yok; üst pakette açılır.',
   'staff.err.self':
       'Kendini görevli ekleyemezsin.',
   'staff.notStaff':
@@ -715,20 +1217,46 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Organizatörün seni görevli eklediği etkinlikler. Kapıda biletleri okutmak için etkinliği seç; internet olmasa da okutma çalışır.',
   'staff.page.title':
       'Görevli olduğum etkinlikler | Regipass',
+  'staff.qr.entry':
+      'Kapı girişi',
+  'staff.qr.idle':
+      'Şu an açık kapı ya da oturum yok',
+  'staff.qr.open':
+      'Kapı / oturum QR\'ı',
+  'staff.qr.session':
+      '{{n}}. oturum yoklaması',
+  'staff.qr.step':
+      'Telefonunun kamerasıyla QR\'ı okut',
+  'staff.qr.title':
+      'Kapı / oturum QR | Regipass',
   'staff.role.assistant':
       'Yardımcı',
   'staff.role.gate':
       'Kapı görevlisi',
+  'staff.role.prize':
+      'Ödül masası',
+  'staff.role.stand':
+      'Stant görevlisi',
+  'staff.role.trainer':
+      'Eğitmen',
+  'staff.role.voucher':
+      'Fiş görevlisi',
   'staff.scan':
       'Kapıda okut',
   'staff.team.add':
       'Görevli ekle',
   'staff.team.added':
       '{{name}} görevli olarak eklendi; bildirim gönderildi.',
+  'staff.team.announceTag':
+      '📣 duyuru',
+  'staff.team.canAnnounce':
+      'Duyuru yazabilir (etkinlik duyuru kanalı)',
   'staff.team.email':
       'Görevlinin Regipass e-postası',
   'staff.team.empty':
       'Henüz görevli eklemedin.',
+  'staff.team.help':
+      'Şifreni paylaşmadan, Regipass hesabı olan kişileri görevli ekle. Kapı görevlisi bilet okutur; yardımcı ayrıca elle yoklama alabilir ve kapı / oturum QR\'ını gösterebilir. Görevliler etkinliği düzenleyemez, Excel indiremez, mesaj ya da belge gönderemez.',
   'staff.team.noEvents':
       'Yaklaşan etkinliğin yok.',
   'staff.team.remove':
@@ -915,6 +1443,418 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Kapıdan girenler',
   'voucher.who.registered':
       'Tüm kayıtlılar',
+  'ws.addWorkshop':
+      'Atölye ekle',
+  'ws.c.add':
+      'Ekle',
+  'ws.c.addForce':
+      'Kontenjan dolu — yine de ekle',
+  'ws.c.addPh':
+      'Kişi seç…',
+  'ws.c.attCount':
+      '{{n}} / {{total}} kişi katıldı',
+  'ws.c.attended':
+      'Katıldı',
+  'ws.c.cancelAsk':
+      '"{{title}}" atölyesinde {{n}} kişi var (seçen + bekleyen). Atölyeyi iptal edip herkese haber verelim mi?',
+  'ws.c.cancelledDone':
+      'Atölye iptal edildi; {{n}} kişiye haber verildi.',
+  'ws.c.cancelYes':
+      'Atölyeyi iptal et ve haber ver',
+  'ws.c.capMore':
+      'Kontenjan artır',
+  'ws.c.counts':
+      '{{taken}} / {{cap}} dolu · {{free}} boş · {{wait}} bekleyen',
+  'ws.c.excel':
+      'Excel indir',
+  'ws.c.fullAsk':
+      'Bu atölye dolu. Yine de eklemek için düğmeye bir kez daha bas.',
+  'ws.c.hideList':
+      'Listeyi kapat',
+  'ws.c.markAll':
+      'Hepsi katıldı',
+  'ws.c.moveTo':
+      'Taşı…',
+  'ws.c.none':
+      'Henüz kimse yok.',
+  'ws.c.noPick':
+      'Kayıtlı {{total}} kişiden {{n}} kişi henüz atölye seçmedi.',
+  'ws.c.nudge':
+      'Seçmeyen {{n}} kişiye hatırlat',
+  'ws.c.nudged':
+      '{{n}} kişiye "henüz atölye seçmedin" hatırlatması gönderildi.',
+  'ws.c.nudgeSoon':
+      'Hatırlatma az önce gönderildi; yenisini {{when}} sonrası gönderebilirsin.',
+  'ws.c.offerLeft':
+      '{{n}} dk kaldı',
+  'ws.c.offers':
+      'Hakkı var ({{n}})',
+  'ws.c.people':
+      'Katılımcılar ({{n}})',
+  'ws.c.promoted':
+      'Kontenjan arttı; bekleme listesinden {{n}} kişi yerleşti.',
+  'ws.c.refresh':
+      'Yenile',
+  'ws.c.remove':
+      'Çıkar',
+  'ws.c.removeSure':
+      'Emin misin? Çıkar',
+  'ws.c.showList':
+      'Listeyi aç',
+  'ws.c.swapFrom':
+      'yer açılırsa "{{title}}" atölyesini bırakacak',
+  'ws.c.waiting':
+      'Bekleme listesi ({{n}})',
+  'ws.cert.edit':
+      'Şablonu düzenle',
+  'ws.cert.editorSuffix':
+      'Atölye sertifikası',
+  'ws.cert.none':
+      'Atölye sertifikası yok',
+  'ws.cert.revoke':
+      'Geri al',
+  'ws.cert.revoked':
+      '{{n}} sertifika geri alındı.',
+  'ws.cert.revokeSure':
+      'Emin misin? Geri al',
+  'ws.cert.send':
+      '{{n}} kişiye gönder',
+  'ws.cert.sent':
+      '{{n}} sertifika gönderildi.',
+  'ws.cert.setup':
+      'Sertifika ayarla',
+  'ws.cert.status':
+      '{{sent}} / {{eligible}} sertifika gönderildi',
+  'ws.day':
+      'gün',
+  'ws.edit':
+      'Atölyeleri düzenle',
+  'ws.editHelp':
+      'Her atölye için ad ve kontenjan zorunlu. Saat girersen aynı saatteki iki atölye birlikte seçilemez.',
+  'ws.err.already':
+      'Bu kişi zaten bu atölyede.',
+  'ws.err.already-attended':
+      'Bu atölyenin yoklamasındasın; bırakamaz ya da değiştiremezsin.',
+  'ws.err.cert-min-invalid':
+      'Atölye şartı en az 1 olmalı (boş = şart yok).',
+  'ws.err.closed':
+      'Atölye seçimi kapandı.',
+  'ws.err.event-cancelled':
+      'Etkinlik iptal edildi.',
+  'ws.err.full':
+      'Bu atölye doldu.',
+  'ws.err.fullNoWait':
+      'Atölye doldu; bekleme listesi hakkın dolu olduğu için listeye eklenemedin.',
+  'ws.err.fullTryWait':
+      'Bu atölye az önce doldu. İstersen bekleme listesine girebilirsin.',
+  'ws.err.generic':
+      'Bir sorun oldu. Biraz sonra tekrar dene.',
+  'ws.err.limit':
+      'Seçim hakkın doldu (en fazla {{max}}). Başka bir atölyeyi bırakabilir ya da değiştirebilirsin.',
+  'ws.err.max-picks-invalid':
+      'Seçim hakkı en az 1 olmalı (boş = sınırsız).',
+  'ws.err.max-waits-invalid':
+      'Bekleme listesi hakkı 1–10 arası olmalı.',
+  'ws.err.no-offer':
+      'Bu atölyede sana ayrılmış bir yer yok (süresi dolmuş olabilir).',
+  'ws.err.no-workshops':
+      'Bu etkinlikte atölye yok.',
+  'ws.err.not-allowed':
+      'Bu listeyi görme yetkin yok.',
+  'ws.err.not-in-workshop':
+      'Kişi bu atölyede değil; listeyi yenile.',
+  'ws.err.not-open':
+      'Atölye seçimi henüz başlamadı.',
+  'ws.err.not-owner':
+      'Bunu yalnız organizatör yapabilir.',
+  'ws.err.not-registered':
+      'Atölye seçmek için etkinliğe kayıtlı olmalısın.',
+  'ws.err.nudge-too-soon':
+      'Hatırlatma az önce gönderildi.',
+  'ws.err.offer-expired':
+      'Ayrılan yerin süresi doldu; hak sıradakine geçti.',
+  'ws.err.offer-minutes-invalid':
+      'Hak süresi 5–60 dakika arasında olmalı.',
+  'ws.err.overlap':
+      'Bu atölye "{{title}}" ile aynı saatte.',
+  'ws.err.payment-pending':
+      'Ödemen onaylanınca atölye seçebilirsin.',
+  'ws.err.plan-feature':
+      'Atölye seçimi paketinde yok.',
+  'ws.err.queue-full':
+      'Bekleme listesi dolu.',
+  'ws.err.queue-timeout':
+      'Sıra şu an çok yoğun; sonucun birazdan bildirim olarak gelecek.',
+  'ws.err.swap-required':
+      'Seçim hakkın dolu: yer açılırsa hangi atölyeni bırakacağını seç.',
+  'ws.err.ticket-not-found':
+      'Bilet bağlantın geçersiz.',
+  'ws.err.too-many-workshops':
+      'Bu etkinlikte en fazla {{max}} atölye açabilirsin. Daha fazlası için yöneticiyle iletişime geç.',
+  'ws.err.wait-limit':
+      'En fazla {{max}} atölyenin bekleme listesine girebilirsin.',
+  'ws.err.waitlist-closed':
+      'Etkinlik başladığı için bekleme listesi kapandı.',
+  'ws.err.waitlist-off':
+      'Bu etkinlikte bekleme listesi kapalı.',
+  'ws.err.window-invalid':
+      'Seçimin bitişi başlangıcından sonra olmalı.',
+  'ws.err.workshop-capacity-required':
+      'Her atölyenin kontenjanı olmalı (en az 1).',
+  'ws.err.workshop-not-empty':
+      '"{{title}}" atölyesinde kişi var; silmeden önce kişileri çıkar ya da taşı.',
+  'ws.err.workshop-not-found':
+      'Atölye bulunamadı; sayfayı yenile.',
+  'ws.err.workshop-time-invalid':
+      'Atölye saati hatalı: başlangıç ve bitişi birlikte gir, bitiş sonra olsun.',
+  'ws.err.workshop-title-required':
+      'Her atölyenin adı olmalı.',
+  'ws.err.workshops-off':
+      'Atölye seçimi şu an kapalı.',
+  'ws.err.workshops-required':
+      'En az bir atölye ekle.',
+  'ws.f.attAll':
+      'Listedeki herkes katılmış sayılsın',
+  'ws.f.attendance':
+      'Katılım (sertifika için)',
+  'ws.f.attScan':
+      'Yoklama alınacak (okutma / işaret)',
+  'ws.f.blockOverlap':
+      'Aynı saatteki atölyeler birlikte seçilemez',
+  'ws.f.capacity':
+      'Kontenjan',
+  'ws.f.certMin':
+      'Etkinlik sertifikası için en az kaç atölye',
+  'ws.f.certMinPh':
+      'Boş = şart yok',
+  'ws.f.closesAt':
+      'Seçim biter (boş = açık kalır)',
+  'ws.f.description':
+      'Kısa açıklama',
+  'ws.f.end':
+      'Bitiş',
+  'ws.f.handoverCutoff':
+      'Etkinliğe 1 saat kala yer devri ve otomatik yerleştirme durur; boşalan yeri istersen elle doldurursun.',
+  'ws.f.instructor':
+      'Eğitmen',
+  'ws.f.maxPicks':
+      'Kişi başı seçim hakkı',
+  'ws.f.maxWaits':
+      'Kişi başı bekleme listesi',
+  'ws.f.offerAuto':
+      'Beklemeden otomatik yerleştir',
+  'ws.f.offerCutoff':
+      'Etkinliğe 1 saat kala yer devri durur.',
+  'ws.f.offerHelp':
+      'Yer açılınca bekleme listesinin başındakine bu süre kadar hak verilir, bildirim gider; süre içinde "Yeri al" demezse hak sıradakine geçer.',
+  'ws.f.offerMin':
+      '{{n}} dakika',
+  'ws.f.offerMinutes':
+      'Yer açılınca sıradakine verilen süre',
+  'ws.f.opensAt':
+      'Seçim başlar (boş = hemen)',
+  'ws.f.place':
+      'Yer / salon',
+  'ws.f.quota':
+      'Bu etkinlikte en fazla {{n}} atölye açabilirsin; daha fazlası için bize yaz.',
+  'ws.f.start':
+      'Başlangıç',
+  'ws.f.swapHelp':
+      'Hakkı dolu biri dolu bir atölyenin bekleme listesine girerken "yer açılırsa hangisini bırakalım?" diye seçer; yer açılıp hakkını kullanınca takas olur.',
+  'ws.f.title':
+      'Atölye adı',
+  'ws.f.titlePh':
+      'Ör. Arduino ile robotik',
+  'ws.f.unlimitedPh':
+      'Boş = sınırsız',
+  'ws.f.waitlist':
+      'Bekleme listesi açık',
+  'ws.help':
+      'Etkinlikte atölye varsa buradan ekle: kayıtlı katılımcılar önce gelen alır mantığıyla seçer, dolu atölyede bekleme listesine girer; yer açılınca sıradakine süreli hak verilir.',
+  'ws.ok.claimed':
+      '"{{title}}" atölyesindeki yeri aldın.',
+  'ws.ok.declined':
+      'Hakkından vazgeçtin; yer sıradakine geçti.',
+  'ws.ok.left':
+      'Bekleme listesinden çıktın.',
+  'ws.ok.released':
+      '"{{title}}" atölyesini bıraktın.',
+  'ws.ok.selected':
+      '"{{title}}" atölyesini seçtin.',
+  'ws.ok.swapped':
+      'Atölyen değişti: artık "{{title}}" atölyesindesin.',
+  'ws.ok.waiting':
+      'Bekleme listesine girdin ({{n}}. sıra). Yer açılınca haber vereceğiz.',
+  'ws.ok.waitingAuto':
+      'Atölye doluydu; seni bekleme listesine aldık ({{n}}. sıra). Yer açılınca haber vereceğiz.',
+  'ws.p.attended':
+      'Katıldın',
+  'ws.p.claim':
+      'Yeri al',
+  'ws.p.clash':
+      '"{{title}}" ile aynı saatte.',
+  'ws.p.closed':
+      'Atölye seçimi kapandı.',
+  'ws.p.closesAt':
+      'Seçim {{when}} kapanıyor.',
+  'ws.p.decline':
+      'İstemiyorum',
+  'ws.p.full':
+      'Doldu',
+  'ws.p.hint':
+      'Önce gelen alır. Dolu atölyede bekleme listesine girersen, yer açılınca seni otomatik yerleştirip bildirim göndeririz.',
+  'ws.p.hintCutoff':
+      'Etkinliğe 1 saat kala sıradakine yer geçmez.',
+  'ws.p.hintNoWait':
+      'Önce gelen alır. Bir atölyeyi bırakırsan yerin başkasına geçer.',
+  'ws.p.hintOffer':
+      'Önce gelen alır; istekler geliş sırasıyla işlenir. Dolu atölyede bekleme listesine girersen, yer açılınca sana {{n}} dakikalık hak verip bildirim göndeririz.',
+  'ws.p.inWait':
+      'Bekleme listesindesin',
+  'ws.p.joinWait':
+      'Bekleme listesine gir',
+  'ws.p.leaveWait':
+      'Listeden çık',
+  'ws.p.left':
+      '{{cap}} kontenjan · {{left}} kaldı',
+  'ws.p.offerExpired':
+      'Süre doldu; hak sıradakine geçiyor.',
+  'ws.p.offerHelp':
+      'Süre dolunca ({{time}}) "Yeri al" demediysen hak sıradakine geçer.',
+  'ws.p.offerLeft':
+      'Kalan süre',
+  'ws.p.offerSwap':
+      'Yeri alınca "{{title}}" atölyeni bırakacağız (takas). Süre dolarsa hak sıradakine geçer.',
+  'ws.p.offerTag':
+      'Sana yer ayrıldı',
+  'ws.p.offerTitle':
+      'Bu atölyede yer senin için ayrıldı',
+  'ws.p.opensAt':
+      'Atölye seçimi {{when}} başlıyor:',
+  'ws.p.picked':
+      'Seçtin',
+  'ws.p.position':
+      'Bekleme listesinde {{n}}. sıradasın',
+  'ws.p.queued':
+      'Sıradasın…',
+  'ws.p.queuedMsg':
+      'Sıradasın — isteğin geliş sırasıyla işleniyor. Sonuç birkaç saniye içinde burada görünecek.',
+  'ws.p.release':
+      'Bırak',
+  'ws.p.select':
+      'Seç',
+  'ws.p.summary':
+      '{{max}} seçim hakkın var — {{used}} kullandın, {{left}} kaldı',
+  'ws.p.swap':
+      'Bununla değiştir',
+  'ws.p.swapLaterQ':
+      'Yer açılırsa "{{title}}" için hangi atölyeni bırakalım?',
+  'ws.p.swapNote':
+      'Yer açılırsa "{{title}}" atölyeni bırakıp buraya geçeceksin.',
+  'ws.p.swapNow':
+      'Değiştir',
+  'ws.p.swapNowQ':
+      '"{{title}}" için hangi atölyeni bırakalım?',
+  'ws.p.unlimited':
+      'Dilediğin kadar atölye seçebilirsin — {{used}} seçtin',
+  'ws.p.waitingCount':
+      '{{n}} kişi bekliyor',
+  'ws.p.waitLimit':
+      'Bekleme listesi hakkın dolu',
+  'ws.p.working':
+      'Bekle…',
+  'ws.pv.noteLink':
+      'Kaydolunca atölyeni bilet sayfandan seçebilirsin. Önce gelen alır.',
+  'ws.pv.noteRegister':
+      'Kaydolunca atölyeni Etkinliklerim\'den seçebilirsin. Önce gelen alır.',
+  'ws.pv.noteRegistered':
+      'Atölyeni Etkinliklerim > bu etkinlik > Atölyeler bölümünden seç.',
+  'ws.pv.opens':
+      'seçim {{when}} başlar',
+  'ws.pv.picks':
+      'kişi başı {{n}} atölye',
+  'ws.pv.unlimited':
+      'seçim sınırsız',
+  'ws.remove':
+      'Atölyeyi kaldır',
+  'ws.s.attAll':
+      'Listedeki herkes katılmış sayılır',
+  'ws.s.attScan':
+      'Yoklama: kapıda okutma / işaret',
+  'ws.s.certMin':
+      'Etkinlik sertifikası için en az {{n}} atölye',
+  'ws.s.closes':
+      '{{when}} biter',
+  'ws.s.offer':
+      'Yer açılınca sıradakine {{n}} dk hak',
+  'ws.s.offerAuto':
+      'Yer açılınca sıradaki otomatik yerleşir',
+  'ws.s.opens':
+      'Seçim {{when}} başlar',
+  'ws.s.overlapOff':
+      'Saat çakışmasına izin var',
+  'ws.s.overlapOn':
+      'Saat çakışması engelli',
+  'ws.s.picks':
+      'Kişi başı {{n}} atölye',
+  'ws.s.unlimited':
+      'Seçim sınırsız',
+  'ws.s.waitOff':
+      'Bekleme listesi kapalı',
+  'ws.s.waitOn':
+      'Bekleme listesi açık (kişi başı {{n}})',
+  'ws.scan':
+      'Atölye okut',
+  'ws.scan.add':
+      'Listeye ekle ve yoklama al',
+  'ws.scan.addedNote':
+      'Listede yoktu, eklendi',
+  'ws.scan.counter':
+      '{{attended}} / {{total}} kişi geldi',
+  'ws.scan.offline':
+      'İnternet yok. Okutma bu cihazdaki listeyle devam ediyor; internet gelince gönderilecek.',
+  'ws.scan.pageTitle':
+      'Atölye okut',
+  'ws.scan.r.already':
+      'Zaten yoklamada',
+  'ws.scan.r.attended':
+      'Yoklama alındı',
+  'ws.scan.r.codeAmbiguous':
+      'Kod birden çok kişiye uyuyor; QR\'ı okut',
+  'ws.scan.r.codeNotFound':
+      'Kod bulunamadı',
+  'ws.scan.r.full':
+      'Atölye dolu',
+  'ws.scan.r.invalidTicket':
+      'Geçersiz bilet',
+  'ws.scan.r.notInList':
+      'Bu atölyenin listesinde yok',
+  'ws.scan.r.notRegistered':
+      'Etkinliğe kayıtlı değil',
+  'ws.scan.r.otherEvent':
+      'Başka etkinliğin bileti',
+  'ws.scan.r.paymentPending':
+      'Ödemesi onaylanmamış',
+  'ws.scan.ready':
+      'Kamera hazır. Katılımcının bilet QR\'ını göster.',
+  'ws.scan.submit':
+      'Yoklama al',
+  'ws.settingsTitle':
+      'Seçim ayarları',
+  'ws.setup':
+      'Atölyeleri ayarla',
+  'ws.title':
+      'Atölyeler',
+  'ws.via.door':
+      'kapıda eklendi',
+  'ws.via.offer':
+      'ayrılan yeri aldı',
+  'ws.via.organizer':
+      'sen ekledin',
+  'ws.via.swap':
+      'takasla',
+  'ws.via.waitlist':
+      'bekleme listesinden',
 };
 
 /// Paket hattı çevirileri — İngilizce.
@@ -1179,6 +2119,266 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Spring term',
   'inst.term.year':
       'Academic year',
+  'mg.act.delete':
+      'Delete',
+  'mg.act.disable':
+      'Disable',
+  'mg.act.enable':
+      'Reopen',
+  'mg.act.extend':
+      'Extend',
+  'mg.act.qr':
+      'Sign-in QR',
+  'mg.act.reset':
+      'Reset password',
+  'mg.act.revoke':
+      'Sign out everywhere',
+  'mg.admin.byAdmin':
+      'last changed by Regipass',
+  'mg.admin.byOrganizer':
+      'chosen by organizer',
+  'mg.admin.confirm':
+      'Change short name "{{from}}" → "{{to}}"? All staff usernames change; the organizer is notified.',
+  'mg.admin.current':
+      'Short name: {{h}} · {{n}} staff account(s)',
+  'mg.admin.history':
+      'previous: {{list}}',
+  'mg.admin.none':
+      'No short name yet.',
+  'mg.admin.save':
+      'Save',
+  'mg.admin.saved':
+      'Saved: {{h}} ({{n}} usernames updated).',
+  'mg.admin.title':
+      'Short name (staff accounts)',
+  'mg.confirm.delete':
+      'Permanently delete {{u}}? This cannot be undone.',
+  'mg.confirm.disable':
+      'Disable {{u}}? Scanning access ends immediately; you can reopen it later.',
+  'mg.confirm.handle':
+      'Use "{{h}}" as your short name? After this only Regipass can change it.',
+  'mg.confirm.reset':
+      'Generate a new password for {{u}}? The old one stops working and open sessions end.',
+  'mg.confirm.revoke':
+      'Sign {{u}} out on every device?',
+  'mg.done.delete':
+      '{{u}} deleted.',
+  'mg.done.disable':
+      '{{u}} disabled.',
+  'mg.done.enable':
+      '{{u}} reopened.',
+  'mg.done.extend':
+      '{{u}} extended.',
+  'mg.done.handle':
+      'Short name saved: {{h}}',
+  'mg.done.reset':
+      'New password created for {{u}}.',
+  'mg.done.revoke':
+      '{{u}} signed out everywhere.',
+  'mg.err.account-disabled':
+      'This staff account was closed. Ask your organizer.',
+  'mg.err.account-expired':
+      'This staff account expired (the event ended). Your organizer can extend it.',
+  'mg.err.club-not-approved':
+      'Your organizer account is not approved yet.',
+  'mg.err.club-unavailable':
+      'The organizer account is not available right now.',
+  'mg.err.expired-extend':
+      'Extend the expired account first to reopen it.',
+  'mg.err.generic':
+      'Something went wrong. Try again.',
+  'mg.err.handle-locked':
+      'Write to Regipass to change your short name.',
+  'mg.err.handle-required':
+      'Choose your short name first.',
+  'mg.err.handle-reserved':
+      'This name is reserved; choose another.',
+  'mg.err.handle-taken':
+      'This short name belongs to another organizer.',
+  'mg.err.invalid-credentials':
+      'Wrong username or password.',
+  'mg.err.invalid-event':
+      'Selected event not found.',
+  'mg.err.invalid-expiry':
+      'Pick a valid end date (at most 400 days ahead).',
+  'mg.err.invalid-handle':
+      'Short name must be 3–20 characters: lowercase letters, digits and dashes.',
+  'mg.err.invalid-role':
+      'Invalid role.',
+  'mg.err.invalid-stop':
+      'Selected booth not found.',
+  'mg.err.invalid-sub':
+      'Name must be 1–20 characters: lowercase letters, digits and dashes (no dots).',
+  'mg.err.invalid-workshop':
+      'Selected workshop not found.',
+  'mg.err.login-locked':
+      'Too many wrong attempts: this account is locked for {{m}} min. Your organizer can sign you in with a QR right away.',
+  'mg.err.managed-staff-off':
+      'Staff accounts are not available yet.',
+  'mg.err.not-allowed':
+      'You are not allowed to do this.',
+  'mg.err.not-club':
+      'This is done with the organizer account.',
+  'mg.err.pick-stop':
+      'Pick at least one booth.',
+  'mg.err.pick-workshop':
+      'Pick at least one workshop.',
+  'mg.err.rate-limited':
+      'Too many attempts. Wait a bit and try again.',
+  'mg.err.staff-not-found':
+      'Account not found.',
+  'mg.err.sub-taken':
+      'This name is already in use.',
+  'mg.err.token-expired':
+      'The sign-in QR expired (2 min). Ask the organizer for a new one.',
+  'mg.err.token-invalid':
+      'Invalid sign-in QR.',
+  'mg.err.token-used':
+      'This sign-in QR was already used. Ask the organizer for a new one.',
+  'mg.err.username-format':
+      'Type the username as shortname@name (e.g. bilisim@kapi1).',
+  'mg.extend.help':
+      'The account stays open until the time you pick; an expired account reopens.',
+  'mg.extend.title':
+      'Extend account',
+  'mg.login.backNormal':
+      'Regular sign-in',
+  'mg.login.badge':
+      'Staff',
+  'mg.login.foot':
+      'Forgot your password? Your organizer can give you a new one. To use a participant or organizer account, use regular sign-in.',
+  'mg.login.help':
+      'Sign in with the username (e.g. bilisim@kapi1) and password your organizer gave you. Or scan the sign-in QR on the organizer\'s screen with this device\'s camera.',
+  'mg.login.link':
+      'Staff sign-in (with username)',
+  'mg.login.pageTitle':
+      'Staff sign-in | Regipass',
+  'mg.login.password':
+      'Password',
+  'mg.login.qrSigningIn':
+      'Signing in with QR…',
+  'mg.login.submit':
+      'Sign in',
+  'mg.login.title':
+      'Staff sign-in',
+  'mg.login.username':
+      'Username',
+  'mg.org.closes':
+      'Closes',
+  'mg.org.create':
+      'Create account',
+  'mg.org.createTitle':
+      '+ Create staff account',
+  'mg.org.empty':
+      'No staff accounts yet.',
+  'mg.org.expiry':
+      'Valid',
+  'mg.org.expiryAuto':
+      'Event-based accounts close automatically 6 hours after the last selected event ends. You can extend them from the list.',
+  'mg.org.expiryDate':
+      'Until:',
+  'mg.org.expiryNone':
+      'No end (until I close it)',
+  'mg.org.handleHelp':
+      'Staff usernames start with your short name: shortname@name (e.g. bilisim@kapi1). 3–20 characters; lowercase letters, digits and dashes. After that only Regipass can change it.',
+  'mg.org.handleLabel':
+      'Short name',
+  'mg.org.handlePreview':
+      'Short name: {{h}} · example username: {{u}}',
+  'mg.org.handleSave':
+      'Save short name',
+  'mg.org.handleTitle':
+      'Choose your short name first',
+  'mg.org.help':
+      'Create username + password accounts for staff without email: door, booth, workshop, voucher or prize desk. You are responsible for who uses them; staff see only the screens you allow, and event-based accounts close automatically after the event.',
+  'mg.org.lastLogin':
+      'Last sign-in',
+  'mg.org.never':
+      'never',
+  'mg.org.noExpiry':
+      'no end',
+  'mg.org.noStops':
+      'Your upcoming events have no passport booths. Add booths to the event first.',
+  'mg.org.note':
+      'Who uses it (optional)',
+  'mg.org.noWorkshops':
+      'Your upcoming events have no workshops.',
+  'mg.org.quota':
+      'Staff: {{used}} / {{max}} (added by email + staff accounts)',
+  'mg.org.revokeNote':
+      'Signing out on open devices can take up to 1 hour.',
+  'mg.org.sub':
+      'Name',
+  'mg.org.title':
+      'Staff accounts',
+  'mg.org.usernamePreview':
+      'Username: {{u}}',
+  'mg.pass.copied':
+      'Copied',
+  'mg.pass.copy':
+      'Copy',
+  'mg.pass.done':
+      'Done, I saved it',
+  'mg.pass.once':
+      'This password is shown only now. Copy or print it; if lost, use "Reset password".',
+  'mg.pass.print':
+      'Print',
+  'mg.pass.title':
+      'Staff account ready',
+  'mg.pass.titleReset':
+      'New password',
+  'mg.pass.where':
+      'Sign in: {{url}} · “Staff sign-in”',
+  'mg.qr.expired':
+      'The QR expired. Tap "New QR".',
+  'mg.qr.howto':
+      'Open the camera on the staff device and scan this QR; the session starts when the link opens. Single use.',
+  'mg.qr.renew':
+      'New QR',
+  'mg.qr.show':
+      'Show QR',
+  'mg.qr.staffHelp':
+      'To open a club staff account on a tablet / phone, choose the account and scan the QR with that device. The QR is valid for 2 minutes and works once.',
+  'mg.qr.staffTitle':
+      'Sign-in QR for staff accounts',
+  'mg.qr.timer':
+      'valid for {{t}}',
+  'mg.qr.title':
+      'Sign-in QR',
+  'mg.roleHelp.assistant':
+      'Door staff + manual attendance, door / session QR and sign-in QRs for staff accounts.',
+  'mg.roleHelp.gate':
+      'Scans tickets at the door (offline too); can also scan vouchers, passport and halls.',
+  'mg.roleHelp.prize':
+      'Gives passport prizes at the prize desk only.',
+  'mg.roleHelp.stand':
+      'Stamps passports only at the selected booth(s) and sees that booth\'s visit count.',
+  'mg.roleHelp.trainer':
+      'Takes attendance only for the selected workshop(s).',
+  'mg.roleHelp.voucher':
+      'Scans vouchers (food, drinks…) only.',
+  'mg.staff.closesAt':
+      'This account closes automatically on {{at}} ({{left}} left).',
+  'mg.staff.disabledBody':
+      '{{club}} closed this staff account.',
+  'mg.staff.disabledTitle':
+      'Your account was closed',
+  'mg.staff.expiredBody':
+      'This staff account closed because the event ended. If you need to continue, ask {{club}}.',
+  'mg.staff.expiredTitle':
+      'Your account expired',
+  'mg.staff.rewardDesk':
+      '🎁 Prize desk',
+  'mg.staff.signOut':
+      'Sign out',
+  'mg.staff.standScreen':
+      '📺 Booth QR screen',
+  'mg.status.active':
+      'Active',
+  'mg.status.disabled':
+      'Disabled',
+  'mg.status.expired':
+      'Expired',
   'offline.conflicts':
       '{{n}} double uses flagged',
   'offline.noPack':
@@ -1293,6 +2493,10 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Add booth',
   'passport.card.hint':
       'Scan the QR at each booth with your phone camera, or show your ticket to booth staff.',
+  'passport.card.hint.participant':
+      'Scan the QR at each booth with your phone camera; the stamp lands automatically.',
+  'passport.card.hint.staff':
+      'Show your ticket to the booth staff to get a stamp.',
   'passport.card.rewardGiven':
       '{{reward}} received. Thank you!',
   'passport.card.rewardLeft':
@@ -1311,6 +2515,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'The event was cancelled.',
   'passport.err.invalid-goal':
       'Goal must be between 1 and the number of booths.',
+  'passport.err.invalid-stamp-mode':
+      'Choose a stamp method.',
   'passport.err.invalid-stock':
       'Reward quantity must be 1 or more.',
   'passport.err.no-passport':
@@ -1321,6 +2527,22 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Only the organizer can edit the passport.',
   'passport.err.online-event':
       'Passports aren\'t used in online events.',
+  'passport.err.passport-modes-off':
+      'This setting isn\'t available right now.',
+  'passport.err.stamp-mode-participant':
+      'At this event, scan the QR at the booth to get your stamp.',
+  'passport.err.stamp-mode-staff':
+      'At this event, booth staff give the stamp.',
+  'passport.err.static-qr-disabled':
+      'Printed QR stamps are off for this event.',
+  'passport.err.static-qr-invalid':
+      'This QR isn\'t valid. Ask the booth staff.',
+  'passport.err.static-qr-needs-checkin':
+      'Check in at the door first. Scan your ticket at the door, then scan this QR again.',
+  'passport.err.static-qr-outside-hours':
+      'The printed QR only gives stamps during event hours.',
+  'passport.err.static-qr-rotated':
+      'This QR was replaced and no longer gives stamps. Scan the new QR at the booth.',
   'passport.err.stop-code-expired':
       'The QR expired. Scan the current QR on the booth screen.',
   'passport.err.stop-name-required':
@@ -1345,6 +2567,26 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Attendees collect stamps as they visit booths; those who reach the goal get a reward at the reward desk. You see visits per booth (useful for sponsors).',
   'passport.lastReward':
       'Given: {{time}} · {{by}}',
+  'passport.mode.both':
+      'Both',
+  'passport.mode.bothDesc':
+      'Attendees can scan the QR or staff can scan the ticket (recommended).',
+  'passport.mode.participant':
+      'Attendee scans',
+  'passport.mode.participantDesc':
+      'Attendees scan the booth QR (screen or printed card) with their phone. Staff don\'t give stamps.',
+  'passport.mode.staff':
+      'Staff scan',
+  'passport.mode.staffDesc':
+      'Booth staff scan the attendee\'s ticket. No QR is shown at the booth.',
+  'passport.mode.summary.both':
+      'Stamp: attendee scans the QR or staff scan the ticket',
+  'passport.mode.summary.participant':
+      'Stamp: attendee scans the booth QR',
+  'passport.mode.summary.staff':
+      'Stamp: staff scan the ticket',
+  'passport.mode.title':
+      'Stamp method',
   'passport.noPassport':
       'This event has no booth passport.',
   'passport.noReward':
@@ -1359,12 +2601,16 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'No internet. Your stamp is saved on your phone and will be sent when you\'re back online (within 30 min). Keep this page open.',
   'passport.page.signIn':
       'Sign in to get your stamp. Redirecting...',
+  'passport.page.staticOffline':
+      'The printed QR needs internet. Scan it again once you\'re online.',
   'passport.page.title':
       'My passport | Regipass',
   'passport.progress':
       '{{n}} / {{goal}} stamps',
   'passport.ready':
       'Choose your booth, then hold the attendee\'s ticket QR to the camera.',
+  'passport.readyReward':
+      'Hold the attendee\'s ticket QR to the camera to give the reward.',
   'passport.removeStop':
       'Remove booth',
   'passport.result.already':
@@ -1405,14 +2651,92 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'rewards given',
   'passport.scan':
       'Scan passports',
+  'passport.scan.participantMode':
+      'At this event attendees get stamps by scanning the booth QR. Only the reward desk is available here.',
   'passport.scanPage.title':
       'Scan passports | Regipass',
+  'passport.screen.goal':
+      '{{n}} stamps for the reward · {{reward}}',
+  'passport.screen.goalOnly':
+      '{{n}} stamps for the reward',
+  'passport.screen.staffStep1':
+      'Open your ticket (My events)',
+  'passport.screen.staffStep2':
+      'Show it to the booth staff',
+  'passport.screen.staffStep3':
+      'The stamp lands in your passport',
+  'passport.screen.staffText':
+      'No QR scanning at this booth.',
+  'passport.screen.staffTitle':
+      'Staff give the stamp',
   'passport.screen.step':
       'Scan the QR with your phone camera to get your stamp',
   'passport.screen.title':
       'Booth screen | Regipass',
   'passport.setup':
       'Set up passport',
+  'passport.static.badge':
+      'Fixed QR',
+  'passport.static.disabled':
+      'Fixed QR is off for this event. Turn it on in the event window under Booth passport > Edit.',
+  'passport.static.enable':
+      'Use a printed, unchanging QR for booths without a screen',
+  'passport.static.help':
+      'If a photo of the printed QR is shared, people could get stamps remotely; keep the safeguards below on. If a QR leaks, create a new one for that booth and the old one stops working.',
+  'passport.static.hoursOnly':
+      'Valid only during event hours (30 min before start – 30 min after end)',
+  'passport.static.hoursSub':
+      'Valid: {{from}} – {{to}}',
+  'passport.static.kind':
+      'Booth passport',
+  'passport.static.on':
+      'Fixed QR on',
+  'passport.static.open':
+      'Fixed QR',
+  'passport.static.ownerOnly':
+      'Only the organizer and passport staff can download the fixed QR.',
+  'passport.static.page.title':
+      'Fixed QR | Regipass',
+  'passport.static.pdf':
+      'Download PDF',
+  'passport.static.png':
+      'Download PNG',
+  'passport.static.preparing':
+      'Preparing…',
+  'passport.static.print':
+      'Print',
+  'passport.static.printHint':
+      'Choose "Actual size" (100%) when printing. To save as PDF, pick "Save as PDF" as the printer.',
+  'passport.static.requireCheckIn':
+      'Only attendees who checked in at the door',
+  'passport.static.rotate':
+      'Create new fixed QR',
+  'passport.static.rotateConfirm':
+      'The printed QR for this booth will stop working; you\'ll need to print the new card and replace the old one. Continue?',
+  'passport.static.rotated':
+      'New QR created (version {{v}}). The old printed card no longer gives stamps.',
+  'passport.static.rule.checkin':
+      'You must have checked in at the door',
+  'passport.static.rule.hours':
+      'Valid only during event hours',
+  'passport.static.size':
+      'Size',
+  'passport.static.staffLink':
+      'Fixed QR cards',
+  'passport.static.staffOff':
+      'Fixed QR isn\'t used while "Staff scan" is selected.',
+  'passport.static.step1':
+      'Open your phone camera',
+  'passport.static.step2':
+      'Point it at this QR',
+  'passport.static.step3':
+      'The stamp lands in your passport',
+  'passport.static.title':
+      'Fixed QR (printed card)',
+  'passport.static.version':
+      'Version {{v}} · {{date}}',
+  'passport.static.visits':
+      '{{n}} via fixed QR',
   'passport.summary':
       '{{total}} booths · {{goal}} stamps for the reward · Reward: {{reward}}',
   'passport.title':
@@ -1439,6 +2763,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Upload photos; registered attendees can view and download them. Photos are resized while uploading. If an attendee asks to be removed, the photo is flagged here.',
   'photos.limit':
       'Up to 1,000 photos per event.',
+  'photos.loadMore':
+      'Show more',
   'photos.noneYet':
       'Photos for this event haven\'t been uploaded yet.',
   'photos.notRegistered':
@@ -1467,10 +2793,58 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Bulk download isn\'t available right now. You can download photos one by one.',
   'photos.zipping':
       'Preparing: {{done}} / {{total}}',
+  'plan.addon.advancedReports':
+      'Advanced reporting',
+  'plan.addon.bulkNotify':
+      'Bulk notifications',
+  'plan.addon.chat':
+      'Group chat',
+  'plan.addon.corporateCertificate':
+      'Corporate certificate',
+  'plan.addon.customLook':
+      'Custom look',
+  'plan.addon.employees':
+      'Employee pack',
+  'plan.addon.extraCapacity':
+      'Extra capacity',
+  'plan.addon.extraPhotos':
+      'Extra photos',
+  'plan.addon.extraStaff':
+      'Team management',
+  'plan.addon.faceRecognition':
+      'Face recognition',
+  'plan.addon.halls':
+      'Congress (multiple halls)',
+  'plan.addon.passport':
+      'Booth tracking',
+  'plan.addon.photos':
+      'Photo gallery',
+  'plan.addon.sms':
+      'SMS',
+  'plan.addon.vouchers':
+      'Vouchers',
+  'plan.addon.workshops':
+      'Extra workshops',
+  'plan.addons.ended':
+      'ended',
+  'plan.addons.event':
+      'single event',
+  'plan.addons.from':
+      'starts {{date}}',
+  'plan.addons.open':
+      'no end date',
+  'plan.addons.title':
+      'Add-ons',
+  'plan.addons.until':
+      'until {{date}}',
   'plan.card.base':
       'Registration, QR tickets, waitlist, door ticket scanning (offline too)',
   'plan.card.capacity':
       'Up to {{n}} people per event',
+  'plan.card.custom':
+      'custom',
+  'plan.card.customHelp':
+      'Values defined just for you are marked “custom”.',
   'plan.card.ends':
       'Ends: {{date}}',
   'plan.card.eventsUnlimited':
@@ -1492,13 +2866,13 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
   'plan.card.noEnd':
       'No end date',
   'plan.card.notIncluded':
-      'Unlocked with Club Pro',
+      'Unlocked with a higher plan',
   'plan.card.title':
       'My plan',
   'plan.card.upgrade':
-      'To upgrade to Club Pro or extend your plan, write to us:',
+      'To upgrade or extend your plan, write to us:',
   'plan.cert.freeHelp':
-      'Upload your certificate (PDF or image); everyone who checked in gets the same file. For personalised certificates with a verification QR, upgrade to Club Pro.',
+      'Upload your certificate (PDF or image); everyone who checked in gets the same file. Personalised certificates with a verification QR come with a higher plan.',
   'plan.company.badge':
       'Company / Institution',
   'plan.company.hasCredits':
@@ -1542,19 +2916,31 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
   'plan.error.expired':
       'Your plan has ended. Extend it to create new events.',
   'plan.error.feature':
-      'Not included in your plan: {{feature}}. Upgrade to Club Pro to unlock it.',
+      'Not included in your plan: {{feature}}. Upgrade your plan to unlock it.',
   'plan.error.yearLimit':
       'You have used this academic year\'s 3 free events. Upgrade to Club Pro for more.',
+  'plan.feature.announcementChannel':
+      'Announcement channel',
   'plan.feature.autoReminders':
       'Automatic reminders',
   'plan.feature.certificates':
       'Certificate editor (personalised, with verification QR)',
   'plan.feature.certificateUpload':
       'Upload your own certificate and share it with attendees',
+  'plan.feature.chat':
+      'Group chat',
+  'plan.feature.customForm':
+      'Custom registration form',
+  'plan.feature.customLook':
+      'Registration page look',
   'plan.feature.discover':
       'Listed in Discover',
   'plan.feature.discoverBoost':
       'Top of Discover',
+  'plan.feature.employeeList':
+      'Employee list',
+  'plan.feature.faceRecognition':
+      'Face recognition (find my photos)',
   'plan.feature.feedbackDetails':
       'Rating breakdown and comments',
   'plan.feature.gateQr':
@@ -1577,12 +2963,14 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Team / door staff',
   'plan.feature.vouchers':
       'Voucher system (meal, coffee, gift)',
+  'plan.feature.workshops':
+      'Workshop selection',
   'plan.feedback.limited':
-      'Rating breakdown and comments are part of Club Pro.',
+      'Rating breakdown and comments come with a higher plan.',
   'plan.lock.badge':
-      'Club Pro',
+      'Higher plan',
   'plan.lock.text':
-      '{{feature}} is part of Club Pro. To upgrade: product@regipass.com',
+      '{{feature}} is not in your plan. To upgrade: product@regipass.com',
   'plan.name.campus':
       'Campus',
   'plan.name.event_kongre':
@@ -1599,8 +2987,62 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Club Pro',
   'plan.name.starter':
       'Free',
+  'plan.quotaFull.announcements':
+      'You\'ve reached your announcement limit ({{max}}). You can still save drafts; contact us for more.',
+  'plan.quotaFull.halls':
+      'You\'ve reached your hall limit ({{max}}). Contact us for more.',
+  'plan.quotaFull.passportStops':
+      'You\'ve reached your booth limit ({{max}}). Contact us for more.',
+  'plan.quotaFull.photos':
+      'You\'ve reached your photo limit ({{max}}). Contact us for more.',
+  'plan.quotaFull.staff':
+      'You\'ve reached your staff limit ({{max}}). Contact us for more.',
+  'plan.quotaFull.voucherTypes':
+      'You\'ve reached your voucher type limit ({{max}}). Contact us for more.',
+  'plan.quotaFull.workshops':
+      'You\'ve reached your workshop limit ({{max}}). Contact us for more.',
   'plan.report.summary':
       'Registered {{registered}} · Checked in {{present}} · Attendance {{rate}}%',
+  'plan.usage.announcements':
+      'Announcements',
+  'plan.usage.capacity':
+      'Capacity',
+  'plan.usage.employees':
+      'Employees',
+  'plan.usage.eventHead':
+      '{{title}}',
+  'plan.usage.events':
+      'Events this year',
+  'plan.usage.facePhotos':
+      'Face recognition photos',
+  'plan.usage.fileFields':
+      'File upload fields',
+  'plan.usage.formQuestions':
+      'Form questions',
+  'plan.usage.full':
+      'Limit reached — contact us.',
+  'plan.usage.halls':
+      'Halls',
+  'plan.usage.of':
+      '{{used}} / {{limit}}',
+  'plan.usage.passportStops':
+      'Passport stops',
+  'plan.usage.photos':
+      'Photos',
+  'plan.usage.sms':
+      'SMS',
+  'plan.usage.staff':
+      'Staff',
+  'plan.usage.title':
+      'Usage',
+  'plan.usage.unlimited':
+      'unlimited',
+  'plan.usage.voucherTypes':
+      'Voucher types',
+  'plan.usage.warn':
+      'You\'ve used more than 80% of this limit.',
+  'plan.usage.workshops':
+      'Workshops',
   'staff.drawer':
       'My staff events',
   'staff.err.email':
@@ -1614,7 +3056,7 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
   'staff.err.pickEvent':
       'Choose at least one event.',
   'staff.err.plan':
-      'Team / door staff is part of Club Pro.',
+      'Team / door staff is not in your plan; it comes with a higher plan.',
   'staff.err.self':
       'You can\'t add yourself.',
   'staff.notStaff':
@@ -1629,20 +3071,46 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Events where an organizer added you as staff. Choose an event to scan tickets at the door; scanning works offline too.',
   'staff.page.title':
       'My staff events | Regipass',
+  'staff.qr.entry':
+      'Door entry',
+  'staff.qr.idle':
+      'No door or session is open right now',
+  'staff.qr.open':
+      'Door / session QR',
+  'staff.qr.session':
+      'Session {{n}} attendance',
+  'staff.qr.step':
+      'Scan the QR with your phone camera',
+  'staff.qr.title':
+      'Door / session QR | Regipass',
   'staff.role.assistant':
       'Assistant',
   'staff.role.gate':
       'Door staff',
+  'staff.role.prize':
+      'Prize desk',
+  'staff.role.stand':
+      'Booth staff',
+  'staff.role.trainer':
+      'Trainer',
+  'staff.role.voucher':
+      'Voucher staff',
   'staff.scan':
       'Scan at the door',
   'staff.team.add':
       'Add staff',
   'staff.team.added':
       '{{name}} was added as staff and notified.',
+  'staff.team.announceTag':
+      '📣 announcements',
+  'staff.team.canAnnounce':
+      'Can post announcements (event channel)',
   'staff.team.email':
       'Staff member\'s Regipass email',
   'staff.team.empty':
       'No staff yet.',
+  'staff.team.help':
+      'Add people with a Regipass account as staff without sharing your password. Door staff scan tickets; assistants can also take manual attendance and show the door / session QR. Staff can\'t edit the event, download Excel, or send messages or certificates.',
   'staff.team.noEvents':
       'No upcoming events.',
   'staff.team.remove':
@@ -1829,6 +3297,418 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Checked-in attendees',
   'voucher.who.registered':
       'All registered',
+  'ws.addWorkshop':
+      'Add workshop',
+  'ws.c.add':
+      'Add',
+  'ws.c.addForce':
+      'Full — add anyway',
+  'ws.c.addPh':
+      'Choose a person…',
+  'ws.c.attCount':
+      '{{n}} / {{total}} attended',
+  'ws.c.attended':
+      'Attended',
+  'ws.c.cancelAsk':
+      '"{{title}}" has {{n}} people (picked + waiting). Cancel the workshop and notify everyone?',
+  'ws.c.cancelledDone':
+      'Workshop cancelled; {{n}} people notified.',
+  'ws.c.cancelYes':
+      'Cancel workshop and notify',
+  'ws.c.capMore':
+      'Increase capacity',
+  'ws.c.counts':
+      '{{taken}} / {{cap}} taken · {{free}} free · {{wait}} waiting',
+  'ws.c.excel':
+      'Download Excel',
+  'ws.c.fullAsk':
+      'This workshop is full. Press the button once more to add anyway.',
+  'ws.c.hideList':
+      'Hide list',
+  'ws.c.markAll':
+      'Mark all attended',
+  'ws.c.moveTo':
+      'Move…',
+  'ws.c.none':
+      'No one yet.',
+  'ws.c.noPick':
+      '{{n}} of {{total}} registered attendees haven\'t picked a workshop yet.',
+  'ws.c.nudge':
+      'Remind {{n}} who haven\'t picked',
+  'ws.c.nudged':
+      'Sent a "pick your workshop" reminder to {{n}} people.',
+  'ws.c.nudgeSoon':
+      'A reminder was just sent; you can send another after {{when}}.',
+  'ws.c.offerLeft':
+      '{{n}} min left',
+  'ws.c.offers':
+      'Spot held ({{n}})',
+  'ws.c.people':
+      'Attendees ({{n}})',
+  'ws.c.promoted':
+      'Capacity increased; {{n}} people moved in from the waitlist.',
+  'ws.c.refresh':
+      'Refresh',
+  'ws.c.remove':
+      'Remove',
+  'ws.c.removeSure':
+      'Sure? Remove',
+  'ws.c.showList':
+      'Show list',
+  'ws.c.swapFrom':
+      'will give up "{{title}}" if a spot opens',
+  'ws.c.waiting':
+      'Waitlist ({{n}})',
+  'ws.cert.edit':
+      'Edit template',
+  'ws.cert.editorSuffix':
+      'Workshop certificate',
+  'ws.cert.none':
+      'No workshop certificate',
+  'ws.cert.revoke':
+      'Revoke',
+  'ws.cert.revoked':
+      '{{n}} certificates revoked.',
+  'ws.cert.revokeSure':
+      'Sure? Revoke',
+  'ws.cert.send':
+      'Send to {{n}}',
+  'ws.cert.sent':
+      '{{n}} certificates sent.',
+  'ws.cert.setup':
+      'Set up certificate',
+  'ws.cert.status':
+      '{{sent}} / {{eligible}} certificates sent',
+  'ws.day':
+      'd',
+  'ws.edit':
+      'Edit workshops',
+  'ws.editHelp':
+      'Each workshop needs a name and capacity. If you add times, two workshops at the same time can\'t both be picked.',
+  'ws.err.already':
+      'This person is already in that workshop.',
+  'ws.err.already-attended':
+      'You\'re checked in to this workshop; you can\'t leave or swap it.',
+  'ws.err.cert-min-invalid':
+      'The workshop requirement must be at least 1 (empty = none).',
+  'ws.err.closed':
+      'Workshop selection is closed.',
+  'ws.err.event-cancelled':
+      'The event was cancelled.',
+  'ws.err.full':
+      'This workshop is full.',
+  'ws.err.fullNoWait':
+      'The workshop is full and your waitlist limit is reached, so you couldn\'t be added.',
+  'ws.err.fullTryWait':
+      'This workshop just filled up. You can join the waitlist.',
+  'ws.err.generic':
+      'Something went wrong. Try again shortly.',
+  'ws.err.limit':
+      'All your picks are used (max {{max}}). Leave or swap another workshop.',
+  'ws.err.max-picks-invalid':
+      'Picks must be at least 1 (empty = unlimited).',
+  'ws.err.max-waits-invalid':
+      'Waitlists per person must be 1–10.',
+  'ws.err.no-offer':
+      'No spot is held for you in this workshop (it may have expired).',
+  'ws.err.no-workshops':
+      'This event has no workshops.',
+  'ws.err.not-allowed':
+      'You don\'t have access to this list.',
+  'ws.err.not-in-workshop':
+      'This person isn\'t in that workshop; refresh the list.',
+  'ws.err.not-open':
+      'Workshop selection hasn\'t started yet.',
+  'ws.err.not-owner':
+      'Only the organizer can do this.',
+  'ws.err.not-registered':
+      'You need to be registered for the event to pick workshops.',
+  'ws.err.nudge-too-soon':
+      'A reminder was just sent.',
+  'ws.err.offer-expired':
+      'The held spot expired and passed to the next person.',
+  'ws.err.offer-minutes-invalid':
+      'The hold time must be 5–60 minutes.',
+  'ws.err.overlap':
+      'This workshop is at the same time as "{{title}}".',
+  'ws.err.payment-pending':
+      'You can pick workshops once your payment is confirmed.',
+  'ws.err.plan-feature':
+      'Workshop selection isn\'t in your plan.',
+  'ws.err.queue-full':
+      'The waitlist is full.',
+  'ws.err.queue-timeout':
+      'The queue is very busy right now; your result will arrive as a notification shortly.',
+  'ws.err.swap-required':
+      'All your picks are used: choose which workshop to give up if a spot opens.',
+  'ws.err.ticket-not-found':
+      'Your ticket link is invalid.',
+  'ws.err.too-many-workshops':
+      'You can add up to {{max}} workshops for this event. Contact us for more.',
+  'ws.err.wait-limit':
+      'You can join at most {{max}} waitlists.',
+  'ws.err.waitlist-closed':
+      'The waitlist closed because the event has started.',
+  'ws.err.waitlist-off':
+      'The waitlist is off for this event.',
+  'ws.err.window-invalid':
+      'Selection must close after it opens.',
+  'ws.err.workshop-capacity-required':
+      'Every workshop needs a capacity (at least 1).',
+  'ws.err.workshop-not-empty':
+      '"{{title}}" has people in it; remove or move them before deleting.',
+  'ws.err.workshop-not-found':
+      'Workshop not found; refresh the page.',
+  'ws.err.workshop-time-invalid':
+      'Invalid time: enter both start and end, end after start.',
+  'ws.err.workshop-title-required':
+      'Every workshop needs a name.',
+  'ws.err.workshops-off':
+      'Workshop selection is off right now.',
+  'ws.err.workshops-required':
+      'Add at least one workshop.',
+  'ws.f.attAll':
+      'Everyone on the list counts as attended',
+  'ws.f.attendance':
+      'Attendance (for certificates)',
+  'ws.f.attScan':
+      'Take attendance (scan / mark)',
+  'ws.f.blockOverlap':
+      'Workshops at the same time can\'t both be picked',
+  'ws.f.capacity':
+      'Capacity',
+  'ws.f.certMin':
+      'Workshops needed for the event certificate',
+  'ws.f.certMinPh':
+      'Empty = no requirement',
+  'ws.f.closesAt':
+      'Selection closes (empty = stays open)',
+  'ws.f.description':
+      'Short description',
+  'ws.f.end':
+      'End',
+  'ws.f.handoverCutoff':
+      'From 1 hour before the event, spots no longer pass to the waitlist (auto move-in too); you can fill them by hand.',
+  'ws.f.instructor':
+      'Instructor',
+  'ws.f.maxPicks':
+      'Picks per person',
+  'ws.f.maxWaits':
+      'Waitlists per person',
+  'ws.f.offerAuto':
+      'Move them in automatically',
+  'ws.f.offerCutoff':
+      'Spot handover stops 1 hour before the event.',
+  'ws.f.offerHelp':
+      'When a spot opens, the first person on the waitlist gets this long to take it and is notified; otherwise it passes to the next person.',
+  'ws.f.offerMin':
+      '{{n}} minutes',
+  'ws.f.offerMinutes':
+      'Hold time for the next person when a spot opens',
+  'ws.f.opensAt':
+      'Selection opens (empty = now)',
+  'ws.f.place':
+      'Room',
+  'ws.f.quota':
+      'You can add up to {{n}} workshops for this event; contact us for more.',
+  'ws.f.start':
+      'Start',
+  'ws.f.swapHelp':
+      'If someone with all picks used joins a waitlist, they choose which workshop to give up if a spot opens; the swap happens when they take the spot.',
+  'ws.f.title':
+      'Workshop name',
+  'ws.f.titlePh':
+      'E.g. Robotics with Arduino',
+  'ws.f.unlimitedPh':
+      'Empty = unlimited',
+  'ws.f.waitlist':
+      'Waitlist on',
+  'ws.help':
+      'Add the event\'s workshops here: registered attendees pick first-come, first-served and join a waitlist when a workshop is full; when a spot opens it is held for the next person for a set time.',
+  'ws.ok.claimed':
+      'You took the spot in "{{title}}".',
+  'ws.ok.declined':
+      'You passed; the spot went to the next person.',
+  'ws.ok.left':
+      'You left the waitlist.',
+  'ws.ok.released':
+      'You left "{{title}}".',
+  'ws.ok.selected':
+      'You picked "{{title}}".',
+  'ws.ok.swapped':
+      'Workshop changed: you\'re now in "{{title}}".',
+  'ws.ok.waiting':
+      'You\'re on the waitlist (#{{n}}). We\'ll let you know when a spot opens.',
+  'ws.ok.waitingAuto':
+      'The workshop was full, so we put you on the waitlist (#{{n}}). We\'ll let you know when a spot opens.',
+  'ws.p.attended':
+      'Attended',
+  'ws.p.claim':
+      'Take the spot',
+  'ws.p.clash':
+      'Same time as "{{title}}".',
+  'ws.p.closed':
+      'Workshop selection is closed.',
+  'ws.p.closesAt':
+      'Selection closes {{when}}.',
+  'ws.p.decline':
+      'No thanks',
+  'ws.p.full':
+      'Full',
+  'ws.p.hint':
+      'First come, first served. Join a waitlist and we\'ll move you in automatically and notify you when a spot opens.',
+  'ws.p.hintCutoff':
+      'From 1 hour before the event, open spots no longer pass to the waitlist.',
+  'ws.p.hintNoWait':
+      'First come, first served. If you leave a workshop your spot goes to someone else.',
+  'ws.p.hintOffer':
+      'First come, first served — requests are handled in order of arrival. Join a waitlist and when a spot opens we\'ll hold it for you for {{n}} minutes and notify you.',
+  'ws.p.inWait':
+      'On the waitlist',
+  'ws.p.joinWait':
+      'Join waitlist',
+  'ws.p.leaveWait':
+      'Leave waitlist',
+  'ws.p.left':
+      '{{cap}} spots · {{left}} left',
+  'ws.p.offerExpired':
+      'Time\'s up; the spot is passing to the next person.',
+  'ws.p.offerHelp':
+      'If you don\'t tap "Take the spot" by {{time}}, it passes to the next person.',
+  'ws.p.offerLeft':
+      'Time left',
+  'ws.p.offerSwap':
+      'Taking it will release your "{{title}}" workshop (swap). If time runs out, it passes to the next person.',
+  'ws.p.offerTag':
+      'Spot held for you',
+  'ws.p.offerTitle':
+      'A spot in this workshop is held for you',
+  'ws.p.opensAt':
+      'Workshop selection opens {{when}}:',
+  'ws.p.picked':
+      'Picked',
+  'ws.p.position':
+      'You\'re #{{n}} on the waitlist',
+  'ws.p.queued':
+      'In the queue…',
+  'ws.p.queuedMsg':
+      'You\'re in the queue — requests are handled in order of arrival. Your result will appear here in a few seconds.',
+  'ws.p.release':
+      'Leave',
+  'ws.p.select':
+      'Pick',
+  'ws.p.summary':
+      'You have {{max}} picks — {{used}} used, {{left}} left',
+  'ws.p.swap':
+      'Swap for this',
+  'ws.p.swapLaterQ':
+      'If a spot opens in "{{title}}", which workshop should you give up?',
+  'ws.p.swapNote':
+      'If a spot opens you\'ll leave "{{title}}" and move here.',
+  'ws.p.swapNow':
+      'Swap',
+  'ws.p.swapNowQ':
+      'Which workshop should you give up for "{{title}}"?',
+  'ws.p.unlimited':
+      'Pick as many as you like — {{used}} picked',
+  'ws.p.waitingCount':
+      '{{n}} waiting',
+  'ws.p.waitLimit':
+      'Your waitlist limit is reached',
+  'ws.p.working':
+      'Wait…',
+  'ws.pv.noteLink':
+      'Register, then pick your workshop on your ticket page. First come, first served.',
+  'ws.pv.noteRegister':
+      'Register, then pick your workshop in My events. First come, first served.',
+  'ws.pv.noteRegistered':
+      'Pick your workshop in My events > this event > Workshops.',
+  'ws.pv.opens':
+      'selection opens {{when}}',
+  'ws.pv.picks':
+      '{{n}} workshops per person',
+  'ws.pv.unlimited':
+      'unlimited picks',
+  'ws.remove':
+      'Remove workshop',
+  'ws.s.attAll':
+      'Everyone on the list counts as attended',
+  'ws.s.attScan':
+      'Attendance: scan / mark',
+  'ws.s.certMin':
+      'Event certificate needs at least {{n}} workshops',
+  'ws.s.closes':
+      'closes {{when}}',
+  'ws.s.offer':
+      'Open spots held {{n}} min for the next person',
+  'ws.s.offerAuto':
+      'Next person moved in automatically',
+  'ws.s.opens':
+      'Opens {{when}}',
+  'ws.s.overlapOff':
+      'Time clashes allowed',
+  'ws.s.overlapOn':
+      'No time clashes',
+  'ws.s.picks':
+      '{{n}} workshops per person',
+  'ws.s.unlimited':
+      'Unlimited picks',
+  'ws.s.waitOff':
+      'Waitlist off',
+  'ws.s.waitOn':
+      'Waitlist on ({{n}} per person)',
+  'ws.scan':
+      'Scan workshop',
+  'ws.scan.add':
+      'Add to list and check in',
+  'ws.scan.addedNote':
+      'Wasn\'t on the list, added',
+  'ws.scan.counter':
+      '{{attended}} / {{total}} arrived',
+  'ws.scan.offline':
+      'No internet. Scanning continues with the list on this device and will be sent when you\'re back online.',
+  'ws.scan.pageTitle':
+      'Scan workshop',
+  'ws.scan.r.already':
+      'Already checked in',
+  'ws.scan.r.attended':
+      'Checked in',
+  'ws.scan.r.codeAmbiguous':
+      'Code matches several people; scan the QR',
+  'ws.scan.r.codeNotFound':
+      'Code not found',
+  'ws.scan.r.full':
+      'Workshop is full',
+  'ws.scan.r.invalidTicket':
+      'Invalid ticket',
+  'ws.scan.r.notInList':
+      'Not on this workshop\'s list',
+  'ws.scan.r.notRegistered':
+      'Not registered for the event',
+  'ws.scan.r.otherEvent':
+      'Ticket for another event',
+  'ws.scan.r.paymentPending':
+      'Payment not confirmed',
+  'ws.scan.ready':
+      'Camera ready. Show the attendee\'s ticket QR.',
+  'ws.scan.submit':
+      'Check in',
+  'ws.settingsTitle':
+      'Selection settings',
+  'ws.setup':
+      'Set up workshops',
+  'ws.title':
+      'Workshops',
+  'ws.via.door':
+      'added at the door',
+  'ws.via.offer':
+      'took a held spot',
+  'ws.via.organizer':
+      'added by you',
+  'ws.via.swap':
+      'by swap',
+  'ws.via.waitlist':
+      'from waitlist',
 };
 
 const Map<String, Map<String, String>> kFeatureTranslations = <String, Map<String, String>>{

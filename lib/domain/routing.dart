@@ -59,6 +59,15 @@ class Routes {
   // İP-GR (1.0.13): görevli olarak kapıda bilet okutma (?eventId=&clubId=).
   static const String studentStaffScan = '/student/staff-scan';
 
+  /// İP-M1: görevli (yönetilen hesap) girişi ve ekranları. Web: gorevli-giris.html, gorevli.html.
+  static const String managedLogin = '/gorevli-giris';
+  static const String managedHome = '/gorevli';
+  static const String managedDoorScan = '/gorevli/kapi'; // ?eventId=&clubId=
+  static const String managedTicketScan = '/gorevli/okut'; // ?eventId=&mode=&role=
+
+  /// İP-M1: görevli olarak stant / salon / atölye bileti okutma (öğrenci görevli; ?eventId=&mode=&role=).
+  static const String studentTicketScan = '/student/ticket-scan';
+
   /// İP-OP: organizatör profili (?id=<clubId>). Web: organizator.html / /o/<kısa ad>.
   static const String studentOrganizer = '/student/organizer';
 
@@ -297,3 +306,6 @@ bool isClubRoute(String location) =>
     location.startsWith(Routes.clubHome) || location == Routes.clubOnboarding;
 
 bool isAdminRoute(String location) => location.startsWith(Routes.adminHome);
+
+/// İP-M1: görevli (yönetilen hesap) ekranları — giriş ekranı hariç.
+bool isManagedRoute(String location) => location == Routes.managedHome || location.startsWith('${Routes.managedHome}/');

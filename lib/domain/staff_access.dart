@@ -23,7 +23,7 @@ enum StaffAccessState {
 }
 
 class StaffAccess {
-  const StaffAccess({this.role, this.hasTotp = false});
+  const StaffAccess({this.role, this.hasTotp = false, this.managed = false, this.managedClubId = '', this.managedHandle = '', this.managedElsewhere = false});
 
   static const StaffAccess none = StaffAccess();
 
@@ -36,11 +36,30 @@ class StaffAccess {
     final Object? firebase = claims?['firebase'];
     final bool totp =
         firebase is Map && firebase['sign_in_second_factor'] == 'totp';
-    return StaffAccess(role: role, hasTotp: totp);
+    // İP-M1: yönetilen görevli hesabı (functions/managedStaff.js → { managed, clubId, handle }).
+    // Kurum ekibi (institutionId) ve birim (unit) hesapları web panelinde çalışır.
+    final bool managed = claims?['managed'] == true;
+    final bool elsewhere = managed && (claims?['institutionId'] != null || claims?['unit'] == true);
+    return StaffAccess(
+      role: role,
+      hasTotp: totp,
+      managed: managed,
+      managedClubId: managed ? '${claims?['clubId'] ?? ''}' : '',
+      managedHandle: managed ? '${claims?['handle'] ?? ''}' : '',
+      managedElsewhere: elsewhere,
+    );
   }
 
   final String? role;
   final bool hasTotp;
+
+  /// İP-M1: organizatörün açtığı görevli hesabı (anaad@altad). Yalnız görevli ekranını görür.
+  final bool managed;
+  final String managedClubId;
+  final String managedHandle;
+
+  /// Kurum ekibi / birim hesabı (mobilde görevli ekranı yerine "web'de aç" notu).
+  final bool managedElsewhere;
 
   StaffAccessState get state {
     if (role == null) return StaffAccessState.notStaff;
@@ -55,10 +74,16 @@ class StaffAccess {
 
   @override
   bool operator ==(Object other) =>
-      other is StaffAccess && other.role == role && other.hasTotp == hasTotp;
+      other is StaffAccess &&
+      other.role == role &&
+      other.hasTotp == hasTotp &&
+      other.managed == managed &&
+      other.managedClubId == managedClubId &&
+      other.managedHandle == managedHandle &&
+      other.managedElsewhere == managedElsewhere;
 
   @override
-  int get hashCode => Object.hash(role, hasTotp);
+  int get hashCode => Object.hash(role, hasTotp, managed, managedClubId, managedHandle, managedElsewhere);
 }
 
 /// 6 haneli kod: boşluklar atılır, yalnızca rakam kabul edilir. Değilse ''.

@@ -19,6 +19,7 @@ import '../auth/auth_widgets.dart';
 import '../auth/totp_code_dialog.dart';
 import '../shared/common_widgets.dart';
 import '../shared/glowing_border.dart';
+import '../staff/managed_screens.dart';
 import 'splash_screen.dart';
 
 /// Uygulamanın giriş ekranı — index.html + login-modal.js karşılığı.
@@ -340,6 +341,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
+          // İP-M1: görevli girişi (anahtar app_config/public.managedStaff açıkken).
+          if (ref.watch(managedStaffFlagProvider).value == true)
+            TextButton.icon(
+              key: const Key('managedLoginLink'),
+              onPressed: _loading ? null : () => context.push(Routes.managedLogin),
+              style: TextButton.styleFrom(foregroundColor: context.authColors.text),
+              icon: const Icon(Icons.badge_outlined, size: 18),
+              label: Text(context.t('mg.login.link'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            ),
         ],
       ),
     );

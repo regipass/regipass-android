@@ -11,6 +11,23 @@ library;
 const Map<String, Map<String, String>>
 kExtraTranslations = <String, Map<String, String>>{
   'tr': <String, String>{
+    // İP-M1 (Mobil 1): QR okuyucu, görevli girişi
+    'm1.scan.offline': 'İnternet bağlantısı yok. Bağlanınca tekrar okut.',
+    'm1.scan.organizerNotFound': 'Bu organizatör bulunamadı.',
+    'm1.scan.managedLoginQr': 'Bu bir görevli giriş QR\'ı. Giriş ekranında "Görevli girişi" › "QR ile giriş"ten okut.',
+    'm1.scan.openInBrowser': 'Bu Regipass bağlantısı uygulamada açılmıyor; telefonunun kamerasıyla okutup tarayıcıda aç.',
+    'm1.mg.or': 'ya da',
+    'm1.mg.qrLogin': 'QR ile giriş',
+    'm1.mg.qrHelp': 'Organizatörün ekranında açtığı giriş QR\'ını okut; şifre yazmadan girersin. QR 2 dakika geçerli ve tek kullanımlık.',
+    'm1.mg.scanLoginQr': 'Giriş QR\'ını okut',
+    'm1.mg.webOnly': 'Bu hesap kurum / birim paneli içindir ve şimdilik web\'de çalışır: regipass.com',
+    'm1.mg.webTools': 'Fiş okutma ve stant ekranı şimdilik web\'de: regipass.com › Görevli girişi.',
+    'm1.mg.noTargets': 'Bu etkinlikte okutacağın bir durak, salon ya da atölye yok.',
+    'm1.mg.target.passport': 'Durak',
+    'm1.mg.target.hall': 'Salon',
+    'm1.mg.target.workshop': 'Atölye',
+    'm1.mg.codeHint': 'Bilet kodu (QR okunmuyorsa)',
+    'm1.mg.codeSubmit': 'Gönder',
     // İP-P (1.0.13): mobile özel paket hattı metinleri
     'online.join.readyMobile':
         'Yayın açık. “Yayına katıl”a bas; toplantı uygulaması ya da tarayıcı açılır.',
@@ -1745,6 +1762,23 @@ kExtraTranslations = <String, Map<String, String>>{
     'complaint.error.generic': 'İşlem yapılamadı. İnternetini kontrol edip tekrar dene.',
   },
   'en': <String, String>{
+    // İP-M1 (Mobil 1): QR okuyucu, görevli girişi
+    'm1.scan.offline': 'No internet connection. Scan again once you\'re connected.',
+    'm1.scan.organizerNotFound': 'This organizer could not be found.',
+    'm1.scan.managedLoginQr': 'This is a staff login QR. Scan it from the login screen › "Staff login" › "Log in with QR".',
+    'm1.scan.openInBrowser': 'This Regipass link doesn\'t open in the app; scan it with your phone camera and open it in the browser.',
+    'm1.mg.or': 'or',
+    'm1.mg.qrLogin': 'Log in with QR',
+    'm1.mg.qrHelp': 'Scan the login QR your organizer opens on their screen; no password needed. The QR is valid for 2 minutes and works once.',
+    'm1.mg.scanLoginQr': 'Scan the login QR',
+    'm1.mg.webOnly': 'This account is for the institution / unit panel and works on the web for now: regipass.com',
+    'm1.mg.webTools': 'Voucher scanning and the booth screen are on the web for now: regipass.com › Staff login.',
+    'm1.mg.noTargets': 'There is no stop, hall or workshop for you to scan at this event.',
+    'm1.mg.target.passport': 'Stop',
+    'm1.mg.target.hall': 'Hall',
+    'm1.mg.target.workshop': 'Workshop',
+    'm1.mg.codeHint': 'Ticket code (if the QR won\'t scan)',
+    'm1.mg.codeSubmit': 'Send',
     // İP-P (1.0.13): mobile-only package line texts
     'online.join.readyMobile':
         'The stream is open. Tap “Join stream”; the meeting app or browser opens.',

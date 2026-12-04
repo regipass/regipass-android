@@ -16,6 +16,13 @@ class StaffEvent {
     this.eventStartTime = '',
     this.online = false,
     this.locationName = '',
+    this.passport = false,
+    this.halls = false,
+    this.workshops = false,
+    this.vouchers = false,
+    this.managed = false,
+    this.stops = const <String>[],
+    this.workshopIds = const <String>[],
   });
 
   factory StaffEvent.fromMap(Map<String, dynamic> m) => StaffEvent(
@@ -28,6 +35,14 @@ class StaffEvent {
         eventStartTime: '${m['eventStartTime'] ?? ''}',
         online: m['eventFormat'] == 'online',
         locationName: '${m['locationName'] ?? ''}',
+        // İP-M1: görevli ekranındaki okutma düğmeleri için (sunucu myStaffEvents).
+        passport: m['passport'] == true,
+        halls: m['halls'] == true,
+        workshops: m['workshops'] == true,
+        vouchers: m['vouchers'] == true,
+        managed: m['managed'] == true,
+        stops: m['stops'] is List ? <String>[for (final Object? x in m['stops'] as List) '$x'] : const <String>[],
+        workshopIds: m['workshopIds'] is List ? <String>[for (final Object? x in m['workshopIds'] as List) '$x'] : const <String>[],
       );
 
   final String eventId;
@@ -39,6 +54,17 @@ class StaffEvent {
   final String eventStartTime;
   final bool online;
   final String locationName;
+  final bool passport;
+  final bool halls;
+  final bool workshops;
+  final bool vouchers;
+  final bool managed;
+
+  /// Stant görevlisinin kapsamı (boş → tüm duraklar).
+  final List<String> stops;
+
+  /// Eğitmenin kapsamı (boş → tüm atölyeler).
+  final List<String> workshopIds;
 }
 
 class StaffService {

@@ -63,6 +63,12 @@ import 'package:regipass/services/certificate_service.dart';
 import 'package:regipass/services/club_follow_service.dart';
 import 'package:regipass/state/connectivity.dart';
 import 'package:regipass/state/providers.dart';
+import 'package:regipass/domain/managed_staff.dart';
+import 'package:regipass/domain/staff_access.dart';
+import 'package:regipass/features/staff/managed_screens.dart';
+import 'package:regipass/features/student/workshops_card.dart';
+import 'package:regipass/services/staff_service.dart';
+import 'package:regipass/services/workshop_service.dart';
 
 final String _outDir =
     Platform.environment['SHOTS_DIR'] ?? '/tmp/claude-0/shots/mobile-after';
@@ -1206,6 +1212,97 @@ void main() {
       overrides: club(),
       textScale: 1.3,
       height: 3200,
+    );
+  });
+
+  // ── İP-M1 (Mobil 1) ──────────────────────────────────────────────────
+  testWidgets('m1 workshops card', (WidgetTester tester) async {
+    final int now = DateTime(2026, 12, 14, 10).millisecondsSinceEpoch;
+    int at(int h, [int m = 0]) => DateTime(2026, 12, 15, h, m).millisecondsSinceEpoch;
+    final WorkshopData data = WorkshopData(
+      config: <String, dynamic>{
+        'settings': <String, dynamic>{'maxPicks': 2, 'opensAtMs': now - 3600000, 'closesAtMs': at(9), 'offerMinutes': 15},
+        'workshops': <Map<String, dynamic>>[
+          <String, dynamic>{'id': 'w1', 'title': 'CV Atölyesi', 'instructor': 'Kariyer Merkezi', 'place': 'B-204', 'startMs': at(11), 'endMs': at(12), 'capacity': 30},
+          <String, dynamic>{'id': 'w2', 'title': 'Mülakat Provası', 'instructor': 'İK Uzmanı', 'place': 'B-206', 'startMs': at(13), 'endMs': at(14), 'capacity': 20},
+          <String, dynamic>{'id': 'w3', 'title': 'LinkedIn Profili', 'place': 'Konferans Salonu', 'startMs': at(15), 'endMs': at(16), 'capacity': 40},
+        ],
+      },
+      live: <String, Map<String, dynamic>>{
+        'w1': <String, dynamic>{'taken': 22},
+        'w2': <String, dynamic>{'taken': 20, 'waiting': 4},
+        'w3': <String, dynamic>{'taken': 9},
+      },
+      mine: <String, dynamic>{
+        'picks': <String, dynamic>{'w1': <String, dynamic>{'atMs': now}},
+      },
+    );
+    await _shoot(
+      tester,
+      name: 'm1-01-workshops-card',
+      height: 1300,
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Kariyer Günleri')),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: WorkshopsCard(eventId: 'e1', uid: 's1', paymentPending: false, debugData: data, debugNowMs: now),
+        ),
+      ),
+      overrides: student(),
+    );
+  });
+
+  const Session guest = Session(isLoading: false, user: null, appUser: null, studentProfile: null, clubProfile: null, activeRole: null);
+
+  testWidgets('m1 managed login', (WidgetTester tester) async {
+    await _shoot(tester, name: 'm1-02-managed-login', home: const ManagedLoginScreen(), overrides: _baseOverrides(guest));
+  });
+
+  testWidgets('m1 login link', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: 'm1-03-login-with-staff-link',
+      home: const LoginScreen(),
+      overrides: <Override>[..._baseOverrides(guest), managedStaffFlagProvider.overrideWith((Ref ref) async => true)],
+    );
+  });
+
+  final Session managed = Session(
+    isLoading: false,
+    user: _studentSession().user,
+    appUser: null,
+    studentProfile: null,
+    clubProfile: null,
+    activeRole: null,
+    staff: const StaffAccess(managed: true, managedClubId: 'c1', managedHandle: 'bilisim@kapi1'),
+  );
+
+  testWidgets('m1 managed home', (WidgetTester tester) async {
+    final int day = DateTime(2026, 12, 15).millisecondsSinceEpoch;
+    await _shoot(
+      tester,
+      name: 'm1-04-managed-home',
+      home: ManagedHomeScreen(debugEvents: <StaffEvent>[
+        StaffEvent(eventId: 'e1', clubId: 'c1', title: 'Kariyer Günleri 2026', clubName: 'Bilişim Topluluğu', role: 'gate', eventDateAtMs: day, eventStartTime: '10:00', locationName: 'Kongre Merkezi', passport: true, halls: true, workshops: true),
+        StaffEvent(eventId: 'e2', clubId: 'c1', title: 'Teknoloji Fuarı', clubName: 'Bilişim Topluluğu', role: 'stand', eventDateAtMs: day, eventStartTime: '11:00', locationName: 'A Blok Fuaye', passport: true),
+        StaffEvent(eventId: 'e3', clubId: 'c1', title: 'Python Atölyesi', clubName: 'Bilişim Topluluğu', role: 'trainer', eventDateAtMs: day, eventStartTime: '14:00', locationName: 'B-204', workshops: true),
+      ]),
+      overrides: _baseOverrides(managed),
+    );
+  });
+
+  testWidgets('m1 ticket scan', (WidgetTester tester) async {
+    mockCameraPermission(4);
+    await _shoot(
+      tester,
+      name: 'm1-05-ticket-scan-workshop',
+      home: const StaffTicketScanScreen(
+        eventId: 'e1',
+        mode: StaffScanMode.workshop,
+        role: 'trainer',
+        debugTargets: <({String id, String name})>[(id: 'w1', name: 'CV Atölyesi'), (id: 'w2', name: 'Mülakat Provası')],
+      ),
+      overrides: _baseOverrides(managed),
     );
   });
 }

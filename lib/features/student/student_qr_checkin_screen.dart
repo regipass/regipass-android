@@ -11,12 +11,14 @@ import '../../app/demo_mode.dart';
 import '../../app/theme.dart';
 import '../../core/geo.dart';
 import '../../domain/checkin_qr.dart';
+import '../../domain/regipass_qr.dart';
 import '../../domain/event_utils.dart';
 import '../../domain/routing.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/event.dart';
 import '../../services/attendance_service.dart';
 import '../../services/geo_fence_service.dart';
+import '../../services/participant_scan_service.dart';
 import '../../state/providers.dart';
 import '../shared/qr_code_view.dart';
 import '../shared/qr_scanner_view.dart';
@@ -104,9 +106,9 @@ class _StudentQrCheckinScreenState
     super.dispose();
   }
 
-  void _show(bool success, String detail) {
+  void _show(bool success, String detail, {bool warn = false, String? title}) {
     if (!mounted) return;
-    setState(() => _result = _ScanResult(success: success, detail: detail));
+    setState(() => _result = _ScanResult(success: success, detail: detail, warn: warn, title: title));
 
     // 2.5 sn sonra sonucu gizle ve bir sonraki okumaya hazırlan.
     Future<void>.delayed(const Duration(milliseconds: 2500), () {
@@ -123,7 +125,14 @@ class _StudentQrCheckinScreenState
   Future<void> _processRawValue(String raw) async {
     if (_busy) return;
 
-    final Map<String, dynamic>? payload = parseCheckinQrToken(raw);
+    // İP-M1: giriş / oturum QR'ı dışındaki Regipass QR'ları (stant, salon,
+    // etkinlik bağlantısı, organizatör profili) de burada tanınır.
+    final RegipassQr qr = classifyRegipassQr(raw);
+    if (qr.kind != RegipassQrKind.checkin) {
+      await _processOther(qr);
+      return;
+    }
+    final Map<String, dynamic>? payload = qr.payload;
 
     if (payload == null) {
       _show(false, context.t('scan.notSessionQr'));
@@ -177,6 +186,109 @@ class _StudentQrCheckinScreenState
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  // ── İP-M1: stant / salon / bağlantı QR'ları ─────────────────────────────
+  late final ParticipantScanService _scanService = ParticipantScanService();
+
+  Future<void> _processOther(RegipassQr qr) async {
+    switch (qr.kind) {
+      case RegipassQrKind.passportStop:
+      case RegipassQrKind.hall:
+        final String? expected = widget.expectedEventId;
+        if (expected != null && expected.isNotEmpty && expected != qr.eventId) {
+          _show(false, context.t('scan.otherEventQr'));
+          return;
+        }
+        if (qr.incomplete) {
+          _show(false, context.t(qr.kind == RegipassQrKind.hall ? 'hall.err.hall-code-expired' : 'passport.err.stop-code-expired'));
+          return;
+        }
+        final String key = '${qr.kind.name}_${qr.eventId}_${qr.stopId}${qr.hallId}_${qr.slot ?? qr.staticV}';
+        final int now = DateTime.now().millisecondsSinceEpoch;
+        if (key == _lastProcessedKey && now - _lastProcessedAtMs < _dedupeWindowMs) return;
+        _lastProcessedKey = key;
+        _lastProcessedAtMs = now;
+        setState(() => _busy = true);
+        try {
+          if (qr.kind == RegipassQrKind.passportStop) {
+            await _processStop(qr);
+          } else {
+            await _processHall(qr);
+          }
+        } finally {
+          if (mounted) setState(() => _busy = false);
+        }
+      case RegipassQrKind.eventLink:
+        if (mounted) context.push('${Routes.eventLinkPrefix}${Uri.encodeComponent(qr.code)}');
+      case RegipassQrKind.organizer:
+        setState(() => _busy = true);
+        final String clubId = await _scanService.clubIdForHandle(qr.code);
+        if (!mounted) return;
+        setState(() => _busy = false);
+        if (clubId.isEmpty) {
+          _show(false, context.t('m1.scan.organizerNotFound'));
+        } else {
+          context.push('${Routes.studentOrganizer}?id=${Uri.encodeComponent(clubId)}');
+        }
+      case RegipassQrKind.managedLogin:
+        _show(false, context.t('m1.scan.managedLoginQr'));
+      case RegipassQrKind.otherRegipass:
+        _show(false, context.t('m1.scan.openInBrowser'));
+      case RegipassQrKind.checkin:
+      case RegipassQrKind.unknown:
+        _show(false, context.t('scan.notRegipassQr'));
+    }
+  }
+
+  Future<void> _processStop(RegipassQr qr) async {
+    final ScanCallResult r = await _scanService.stamp(qr);
+    if (!mounted) return;
+    final String title = context.t('passport.page.title');
+    if (r.offline) {
+      _show(false, context.t(qr.isStaticStop ? 'passport.page.staticOffline' : 'm1.scan.offline'), title: title);
+      return;
+    }
+    if (r.reason != null) {
+      final int? opens = r.details['opensAtMs'] is num ? (r.details['opensAtMs'] as num).toInt() : null;
+      final int? closes = r.details['closesAtMs'] is num ? (r.details['closesAtMs'] as num).toInt() : null;
+      String text = context.t(stopErrorKey(r.reason));
+      if (r.reason == 'static-qr-outside-hours' && opens != null && closes != null) {
+        text = '$text\n${context.t('passport.static.hoursSub', <String, Object?>{'from': _hmOf(opens), 'to': _hmOf(closes)})}';
+      }
+      _show(false, text, warn: stopErrorTone(r.reason) == 'warn', title: title);
+      return;
+    }
+    final String result = r.result ?? '';
+    final String tone = passportResultTone(result);
+    final String sub = result == 'completed'
+        ? context.t('passport.page.completedSub', <String, Object?>{'reward': '${r.data['rewardName'] ?? ''}'.isEmpty ? context.t('passport.noReward') : r.data['rewardName']})
+        : ('${r.data['stopName'] ?? ''}'.isNotEmpty ? '${r.data['stopName']} · ${r.data['count']}/${r.data['goal']}' : '');
+    _show(tone == 'ok', <String>[context.t(passportResultKey(result)), if (sub.isNotEmpty) sub].join('\n'), warn: tone == 'warn', title: title);
+  }
+
+  Future<void> _processHall(RegipassQr qr) async {
+    final ScanCallResult r = await _scanService.hallCheckIn(qr);
+    if (!mounted) return;
+    final String title = context.t('hall.page.title');
+    if (r.offline) {
+      _show(false, context.t('m1.scan.offline'), title: title);
+      return;
+    }
+    if (r.reason != null) {
+      _show(false, context.t(hallErrorKey(r.reason)), title: title);
+      return;
+    }
+    final String result = r.result ?? '';
+    final String tone = hallResultTone(result);
+    final String sub = <String>['${r.data['hallName'] ?? ''}', '${r.data['slotTitle'] ?? ''}'].where((String x) => x.isNotEmpty).join(' · ');
+    final String note = result == 'switched' ? ' · ${context.t('hall.switchedNote')}' : '';
+    _show(tone == 'ok', <String>[context.t(hallResultKey(result)), if (sub.isNotEmpty) '$sub$note'].join('\n'), warn: tone == 'warn', title: title);
+  }
+
+  String _hmOf(int ms) {
+    final DateTime d = DateTime.fromMillisecondsSinceEpoch(ms);
+    return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
   }
 
   /// Bu etkinliğe hiç kaydı olmayan biri okuttuğunda gösterilecek metin.
@@ -570,10 +682,16 @@ class _StudentShotsScene extends StatelessWidget {
 }
 
 class _ScanResult {
-  const _ScanResult({required this.success, required this.detail});
+  const _ScanResult({required this.success, required this.detail, this.warn = false, this.title});
 
   final bool success;
   final String detail;
+
+  /// İP-M1: "zaten mühürlü", "şu an oturum yok" gibi sarı sonuç.
+  final bool warn;
+
+  /// Boşsa "Başarılı" / "Olmadı".
+  final String? title;
 }
 
 /// club-qr-checkin.js#showResult karşılığı: kameranın altında beliren
@@ -585,7 +703,9 @@ class _ScanResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = result.success
+    final Color color = result.warn
+        ? BrandColors.warning
+        : result.success
         ? BrandColors.success
         : BrandColors.danger;
 
@@ -600,7 +720,11 @@ class _ScanResultCard extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Icon(
-            result.success ? Icons.check_circle : Icons.cancel,
+            result.warn
+                ? Icons.info
+                : result.success
+                ? Icons.check_circle
+                : Icons.cancel,
             color: color,
             size: 28,
           ),
@@ -610,9 +734,10 @@ class _ScanResultCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  result.success
-                      ? context.t('scan.successTitle')
-                      : context.t('scan.failTitle'),
+                  result.title ??
+                      (result.success
+                          ? context.t('scan.successTitle')
+                          : context.t('scan.failTitle')),
                   style: TextStyle(fontWeight: FontWeight.w700, color: color),
                 ),
                 const SizedBox(height: 2),

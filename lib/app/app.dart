@@ -143,6 +143,7 @@ class _RegipassAppState extends ConsumerState<RegipassApp>
   Future<void> _purgeUnverifiedStudent(Session session) async {
     if (_purging || session.isLoading || !session.isSignedIn) return;
     if (session.isAdmin) return;
+    if (session.staff.managed) return; // İP-M1: görevli hesabının katılımcı profili yok
     // Kayıt ekranının yoklaması sırasında açılan oturum bir giriş değildir;
     // o hesap adına silme kararı verilmez (bkz. authProbeProvider).
     if (session.isProbingAccount) return;
