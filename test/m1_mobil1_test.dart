@@ -102,7 +102,10 @@ void main() {
     test('belirteç etiketleri: yönetilen hesap, kurum hesabı', () {
       final StaffAccess a = StaffAccess.fromClaims(<String, dynamic>{'managed': true, 'clubId': 'c1', 'handle': 'bilisim@kapi1'});
       expect(<Object?>[a.managed, a.managedClubId, a.managedHandle, a.managedElsewhere, a.isStaff], <Object?>[true, 'c1', 'bilisim@kapi1', false, false]);
-      expect(StaffAccess.fromClaims(<String, dynamic>{'managed': true, 'institutionId': 'i1'}).managedElsewhere, isTrue);
+      // İP-SKS-M: kurum ekibi hesabı mobilde kurum panelini açar; birim hesabı web'de kalır.
+      final StaffAccess inst = StaffAccess.fromClaims(<String, dynamic>{'managed': true, 'institutionId': 'i1'});
+      expect(<Object?>[inst.managedElsewhere, inst.managedInstitution, inst.managedInstitutionId], <Object?>[false, true, 'i1']);
+      expect(StaffAccess.fromClaims(<String, dynamic>{'managed': true, 'institutionId': 'i1', 'unit': true}).managedElsewhere, isTrue);
       expect(StaffAccess.fromClaims(<String, dynamic>{'role': 'admin'}).managed, isFalse);
     });
 

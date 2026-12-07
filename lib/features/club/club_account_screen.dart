@@ -33,6 +33,7 @@ import '../shared/searchable_field.dart';
 import 'club_documents_card.dart';
 import 'club_profile_change_banner.dart';
 import 'club_shell.dart';
+import '../institution/institution_screen.dart';
 
 /// club-account.html + js/pages/club-account.js karşılığı.
 ///
@@ -564,6 +565,7 @@ class _ClubAccountScreenState extends ConsumerState<ClubAccountScreen> {
           // iletişim ve hesap ayarları. İkisi de birer alt sayfa açar, o
           // yüzden gövdede yer kaplamıyorlar (bkz. account_settings_sheet.dart).
           const AccountToolbar(),
+          const InstitutionEntryCard(), // İP-SKS-M: yalnız kurum yetkisi olan hesapta görünür
           const SizedBox(height: 8),
           Center(
             child: Column(

@@ -23,7 +23,7 @@ enum StaffAccessState {
 }
 
 class StaffAccess {
-  const StaffAccess({this.role, this.hasTotp = false, this.managed = false, this.managedClubId = '', this.managedHandle = '', this.managedElsewhere = false});
+  const StaffAccess({this.role, this.hasTotp = false, this.managed = false, this.managedClubId = '', this.managedHandle = '', this.managedElsewhere = false, this.managedInstitutionId = ''});
 
   static const StaffAccess none = StaffAccess();
 
@@ -39,7 +39,10 @@ class StaffAccess {
     // İP-M1: yönetilen görevli hesabı (functions/managedStaff.js → { managed, clubId, handle }).
     // Kurum ekibi (institutionId) ve birim (unit) hesapları web panelinde çalışır.
     final bool managed = claims?['managed'] == true;
-    final bool elsewhere = managed && (claims?['institutionId'] != null || claims?['unit'] == true);
+    // İP-SKS-M: kurum ekibi hesabı artık mobilde kurum panelini açar; birim hesabı web'de kalır.
+    final bool unit = managed && claims?['unit'] == true;
+    final String instId = managed && !unit && claims?['institutionId'] is String ? claims!['institutionId'] as String : '';
+    final bool elsewhere = unit;
     return StaffAccess(
       role: role,
       hasTotp: totp,
@@ -47,6 +50,7 @@ class StaffAccess {
       managedClubId: managed ? '${claims?['clubId'] ?? ''}' : '',
       managedHandle: managed ? '${claims?['handle'] ?? ''}' : '',
       managedElsewhere: elsewhere,
+      managedInstitutionId: instId,
     );
   }
 
@@ -60,6 +64,10 @@ class StaffAccess {
 
   /// Kurum ekibi / birim hesabı (mobilde görevli ekranı yerine "web'de aç" notu).
   final bool managedElsewhere;
+
+  /// İP-SKS-M: kurum ekibinin yönetilen hesabı (institutionId) → mobilde kurum paneli.
+  final String managedInstitutionId;
+  bool get managedInstitution => managedInstitutionId.isNotEmpty;
 
   StaffAccessState get state {
     if (role == null) return StaffAccessState.notStaff;
@@ -80,10 +88,11 @@ class StaffAccess {
       other.managed == managed &&
       other.managedClubId == managedClubId &&
       other.managedHandle == managedHandle &&
-      other.managedElsewhere == managedElsewhere;
+      other.managedElsewhere == managedElsewhere &&
+      other.managedInstitutionId == managedInstitutionId;
 
   @override
-  int get hashCode => Object.hash(role, hasTotp, managed, managedClubId, managedHandle, managedElsewhere);
+  int get hashCode => Object.hash(role, hasTotp, managed, managedClubId, managedHandle, managedElsewhere, managedInstitutionId);
 }
 
 /// 6 haneli kod: boşluklar atılır, yalnızca rakam kabul edilir. Değilse ''.

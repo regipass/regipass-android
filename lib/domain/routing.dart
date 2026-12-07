@@ -99,6 +99,9 @@ class Routes {
   /// Web'de club-notifications.html. [clubNotifications] ise gelen kutusudur.
   static const String clubEventNotifications = '/club/event-notifications';
 
+  /// İP-SKS-M: kurum (SKS) paneli. Web: kurum.html.
+  static const String institutionHome = '/kurum';
+
   static const String adminHome = '/admin'; // admin-dashboard.html
   static const String adminStats = '/admin/stats';
 

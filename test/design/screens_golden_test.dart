@@ -42,6 +42,10 @@ import 'package:regipass/features/club/club_events_screen.dart';
 import 'package:regipass/features/club/club_event_detail_screen.dart';
 import 'package:regipass/features/club/club_providers.dart';
 import 'package:regipass/features/club/club_shell.dart';
+import 'package:regipass/features/institution/institution_screen.dart';
+import 'package:regipass/domain/institution_panel.dart';
+import 'package:regipass/services/institution_service.dart';
+import 'package:regipass/models/inbox_entry.dart';
 import 'package:regipass/features/landing/login_screen.dart';
 import 'package:regipass/features/explore/explore_providers.dart';
 import 'package:regipass/features/explore/explore_screen.dart';
@@ -632,6 +636,53 @@ class _FakeSearchRepo extends EventRepository {
     DateTime? now,
   }) async => PageSlice<AppEvent>(events().take(2).toList(), false);
 }
+
+// ── İP-SKS-M: kurum paneli sahte verisi ────────────────────────────────
+
+class _SksFake extends InstitutionService {
+  const _SksFake();
+  static final int _d = DateTime(2026, 12, 15, 18).millisecondsSinceEpoch;
+  @override
+  Future<List<InstOption>> myInstitutions() async => const <InstOption>[InstOption(id: 'i1', name: 'Boğaziçi Üniversitesi SKS'), InstOption(id: 'i2', name: 'Kandilli Kampüsü')];
+  @override
+  Future<InstOverview> overview(String id) async => InstOverview.fromMap(<String, Object?>{
+        'institution': <String, Object?>{
+          'name': 'Boğaziçi Üniversitesi SKS', 'university': 'Boğaziçi Üniversitesi', 'approvalRequired': true,
+          'endsAtMs': DateTime(2027, 9, 1).millisecondsSinceEpoch, 'active': true,
+          'license': <String, Object?>{'maxClubs': 40, 'seatsUsed': 31},
+        },
+        'clubs': <Object?>[for (int i = 0; i < 34; i++) <String, Object?>{'id': 'c$i', 'events': i < 21 ? 2 : 0}],
+        'events': <Object?>[
+          <String, Object?>{'id': 'e1', 'title': 'Yapay Zekâ ve Etik Paneli', 'clubName': 'Bilişim Kulübü', 'eventDateAtMs': _d, 'institutionApproval': 'pending', 'quota': 180},
+          <String, Object?>{'id': 'e2', 'title': 'Kış Konseri', 'clubName': 'Müzik Kulübü', 'eventDateAtMs': _d + 4 * 86400000, 'institutionApproval': 'pending', 'eventFormat': 'hybrid', 'quota': 400},
+          <String, Object?>{'id': 'e3', 'title': 'Doğa Yürüyüşü: Belgrad Ormanı', 'clubName': 'Dağcılık Kulübü', 'eventDateAtMs': _d + 6 * 86400000, 'institutionApproval': 'pending', 'review': <String, Object?>{'stage': 'advisor', 'status': 'pending', 'canDecide': false}},
+          <String, Object?>{'id': 'e4', 'title': 'Bahar Oyunu Okuma Provası', 'clubName': 'Tiyatro Kulübü', 'eventDateAtMs': _d + 2 * 86400000, 'institutionApproval': 'rejected', 'institutionRejectReason': 'Salon o gün dolu, başka tarih önerin.'},
+          for (int i = 0; i < 38; i++) <String, Object?>{'id': 'x$i', 'title': 'Etkinlik $i', 'eventDateAtMs': _d - i * 86400000, 'institutionApproval': 'approved', 'registered': 60 + i * 7, 'checkedIn': 41 + i * 5, 'certificates': 20},
+        ],
+      });
+  @override
+  Future<ClubApplications> clubApplications(String id) async => ClubApplications.fromMap(<String, Object?>{
+        'pending': <Object?>[
+          <String, Object?>{'id': 'k1', 'clubName': 'Fotoğrafçılık Kulübü', 'canReview': true, 'faculty': 'Fen-Edebiyat Fakültesi', 'clubFields': <Object?>['Sanat', 'Doğa'], 'presidentName': 'Ece Demir', 'emailMasked': 'e***@boun.edu.tr', 'purpose': 'Kampüs ve şehirde fotoğraf yürüyüşleri, karanlık oda atölyeleri ve yıl sonu sergisi düzenlemek.', 'submittedAtMs': _d - 3 * 86400000, 'documents': <Object?>[<String, Object?>{}, <String, Object?>{}]},
+          <String, Object?>{'id': 'k2', 'clubName': 'Satranç Kulübü', 'canReview': true, 'faculty': 'Mühendislik Fakültesi', 'clubFields': <Object?>['Spor'], 'presidentName': 'Mert Aydın', 'emailMasked': 'm***@boun.edu.tr', 'purpose': 'Haftalık turnuvalar ve üniversiteler arası lig.', 'submittedAtMs': _d - 86400000},
+        ],
+        'decided': <Object?>[
+          <String, Object?>{'id': 'k3', 'clubName': 'Münazara Kulübü', 'institutionApproval': 'approved'},
+          <String, Object?>{'id': 'k4', 'clubName': 'Oyun Geliştirme Kulübü', 'institutionApproval': 'rejected', 'institutionRejectReason': 'Danışman imzası eksik.'},
+        ],
+        'terms': <String, Object?>{'version': '2026-11', 'text': <String, Object?>{'tr': 'Kurum olarak bu kulübün üniversite öğrenci toplulukları yönergesine uygun kurulduğunu, danışman öğretim üyesinin atandığını ve kulübün Regipass üzerinden kurum adına etkinlik yayınlayabileceğini onaylarım.'}},
+      });
+}
+
+List<Override> _sksOverrides() => <Override>[
+      ..._baseOverrides(_studentSession()),
+      institutionServiceProvider.overrideWithValue(const _SksFake()),
+      instInboxProvider.overrideWith((Ref ref) => Stream<List<InboxEntry>>.value(<InboxEntry>[
+            InboxEntry(id: 'n1', kind: 'institution_event_pending', title: const <String, String>{'tr': 'Onay bekleyen etkinlik'}, body: const <String, String>{'tr': 'Bilişim Kulübü “Yapay Zekâ ve Etik Paneli” için onay istiyor.'}, createdAtMs: DateTime(2026, 12, 7, 10, 12).millisecondsSinceEpoch),
+            InboxEntry(id: 'n2', kind: 'institution_club_pending', title: const <String, String>{'tr': 'Yeni kulüp başvurusu'}, body: const <String, String>{'tr': 'Satranç Kulübü kurum onayı bekliyor.'}, createdAtMs: DateTime(2026, 12, 6, 16, 40).millisecondsSinceEpoch),
+            InboxEntry(id: 'n3', kind: 'inst_license_full', title: const <String, String>{'tr': 'Kulüp koltukları dolmak üzere'}, body: const <String, String>{'tr': '40 koltuğun 31\'i kullanılıyor.'}, createdAtMs: DateTime(2026, 12, 3, 9, 5).millisecondsSinceEpoch, readAtMs: 1),
+          ])),
+    ];
 
 void main() {
   setUpAll(() async {
@@ -1410,6 +1461,36 @@ void main() {
         profileFeatureFlagsProvider.overrideWith((Ref ref) async => const ProfileFeatureFlags(profileStatus: true, eduVerify: true, demographics: true)),
       ],
       height: 2200,
+    );
+  });
+
+  // ── İP-SKS-M: kurum paneli ───────────────────────────────────────────
+  for (final (int tab, String name) in <(int, String)>[(0, 'sks-01-overview'), (1, 'sks-02-events'), (2, 'sks-03-clubs'), (3, 'sks-05-inbox')]) {
+    testWidgets('sks $name', (WidgetTester tester) async {
+      await _shoot(tester, name: name, home: InstitutionHomeScreen(initialTab: tab), overrides: _sksOverrides(), height: tab == 3 ? 844 : 1100);
+    });
+  }
+
+  testWidgets('sks terms sheet', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: 'sks-04-terms',
+      home: const InstitutionHomeScreen(initialTab: 2),
+      overrides: _sksOverrides(),
+      interact: (WidgetTester t) async {
+        await t.tap(find.byKey(const Key('clubApprove-k1')));
+        await _settle(t);
+        await t.tap(find.byKey(const Key('termsCheck')));
+      },
+    );
+  });
+
+  testWidgets('sks entry card', (WidgetTester tester) async {
+    await _shoot(
+      tester,
+      name: 'sks-00-entry',
+      home: _studentShell(Routes.studentAccount, const StudentAccountScreen()),
+      overrides: <Override>[..._sksOverrides(), myInstitutionsProvider.overrideWith((Ref ref) async => const <InstOption>[InstOption(id: 'i1', name: 'Boğaziçi Üniversitesi SKS')])],
     );
   });
 }

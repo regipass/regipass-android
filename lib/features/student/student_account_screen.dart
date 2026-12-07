@@ -32,6 +32,7 @@ import '../shared/phone_field.dart';
 import '../shared/profile_photo.dart';
 import '../shared/searchable_field.dart';
 import 'student_shell.dart';
+import '../institution/institution_screen.dart';
 
 /// student-account.html + js/pages/student-account.js karşılığı — profil özeti.
 ///
@@ -483,6 +484,7 @@ class _StudentAccountScreenState extends ConsumerState<StudentAccountScreen> {
           // iletişim ve hesap ayarları. İkisi de birer alt sayfa açar, o
           // yüzden gövdede yer kaplamıyorlar (bkz. account_settings_sheet.dart).
           const AccountToolbar(),
+          const InstitutionEntryCard(), // İP-SKS-M: yalnız kurum yetkisi olan hesapta görünür
           const SizedBox(height: 8),
           Center(
             child: Column(

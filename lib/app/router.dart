@@ -22,6 +22,7 @@ import '../features/auth/register_screen.dart';
 import '../features/auth/role_select_screen.dart';
 import '../features/club/club_account_screen.dart';
 import '../features/event_link/event_link_screen.dart';
+import '../features/institution/institution_screen.dart';
 import '../features/club/club_blocked_students_screen.dart';
 import '../features/club/club_create_event_screen.dart';
 import '../features/club/club_dashboard_screen.dart';
@@ -120,6 +121,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: Routes.managedTicketScan,
         builder: (_, GoRouterState state) => _ticketScan(state),
+      ),
+      // İP-SKS-M: kurum (SKS) paneli.
+      GoRoute(
+        path: Routes.institutionHome,
+        builder: (_, GoRouterState state) => InstitutionHomeScreen(initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0),
       ),
       GoRoute(
         path: Routes.eventLink,
@@ -432,6 +438,10 @@ String? _resolveRedirect(Session session, Uri uri) {
   // ── İP-M1: görevli (yönetilen hesap) ────────────────────────────
   // Katılımcı / organizatör profili yoktur; yalnız görevli ekranlarını görür.
   if (session.staff.managed) {
+    // İP-SKS-M: kurum ekibi hesabı yalnız kurum panelini görür.
+    if (session.staff.managedInstitution) {
+      return location == Routes.institutionHome ? null : Routes.institutionHome;
+    }
     return isManagedRoute(location) ? null : Routes.managedHome;
   }
   if (isManagedRoute(location)) return Routes.landing;
@@ -533,6 +543,9 @@ String? _resolveRedirect(Session session, Uri uri) {
   // Bunlar dışlanırsa "Bilgileri Düzenle" / "Numaramı Değiştir" düğmeleri
   // kullanıcıyı anında panele geri fırlatır.
   if (location == Routes.phoneChange) return null;
+
+  // İP-SKS-M: kurum paneli her rolden açılabilir (yetki sunucuda denetlenir).
+  if (location == Routes.institutionHome) return null;
 
   // İP-EL: link ekranı etkinliği çözüp kullanıcıyı kendi paneline götürür.
   if (isEventLink) {
