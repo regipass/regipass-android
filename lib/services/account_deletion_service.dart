@@ -7,6 +7,7 @@
 library;
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'firebase_refs.dart';
 
@@ -21,31 +22,58 @@ class AccountDeletionException implements Exception {
   String toString() => 'AccountDeletionException($reason)';
 }
 
+/// `requestMyDeletion` cevabı. `review-requested`: etkinliği olan organizatörün
+/// talebi yönetici incelemesine alındı; hiçbir şey silinmedi, oturum açık kalır.
+class AccountDeletionResult {
+  const AccountDeletionResult({required this.status, this.purgeAfterMs});
+
+  factory AccountDeletionResult.fromData(Map<String, dynamic> data) {
+    final Object? ms = data['purgeAfterMs'];
+    return AccountDeletionResult(
+      status: data['status'] is String ? data['status'] as String : '',
+      purgeAfterMs: ms is num ? ms.toInt() : null,
+    );
+  }
+
+  final String status;
+  final int? purgeAfterMs;
+
+  bool get reviewRequested => status == 'review-requested';
+}
+
 class AccountDeletionService {
   const AccountDeletionService();
 
-  /// Silme talebini bırakır. Dönüş: kalıcı silme zamanı (ms).
-  Future<int?> requestMyDeletion() async {
+  /// Silme talebini bırakır.
+  Future<AccountDeletionResult> requestMyDeletion() async {
     // Sunucu son 15 dakikada kimlik doğrulaması ister; yeniden doğrulamadan
     // sonra jetonu tazele ki `auth_time` güncel gitsin.
     await fbAuth.currentUser?.getIdToken(true);
-    final Map<String, dynamic> data = await _call('requestMyDeletion');
-    final Object? ms = data['purgeAfterMs'];
-    return ms is num ? ms.toInt() : null;
+    // clientVersion: sunucu, etkinliği olan organizatöre hata yerine
+    // "inceleme talebi" döner (eski sürümler club-has-events almaya devam eder).
+    final PackageInfo info = await PackageInfo.fromPlatform();
+    final Map<String, dynamic> data = await _call(
+      'requestMyDeletion',
+      <String, Object>{'clientVersion': info.version},
+    );
+    return AccountDeletionResult.fromData(data);
   }
 
   Future<void> cancelMyDeletion() async {
     await _call('cancelMyDeletion');
   }
 
-  Future<Map<String, dynamic>> _call(String name) async {
+  Future<Map<String, dynamic>> _call(
+    String name, [
+    Map<String, Object> payload = const <String, Object>{},
+  ]) async {
     try {
       final HttpsCallableResult<dynamic> result = await fbFunctions
           .httpsCallable(
             name,
             options: HttpsCallableOptions(timeout: const Duration(seconds: 60)),
           )
-          .call(<String, Object>{});
+          .call(payload);
       final Object? data = result.data;
       return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
     } on FirebaseFunctionsException catch (error) {

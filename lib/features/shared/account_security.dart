@@ -488,7 +488,17 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
       // İP-G2: hesap hemen silinmez; sunucu 30 gün sonrası için işaretler,
       // kayıtları hemen bırakır. Bu sürede giriş yapan kullanıcıya
       // PendingDeletionScreen "Hesabımı geri al" sorar.
-      await deletion.requestMyDeletion();
+      final AccountDeletionResult result = await deletion.requestMyDeletion();
+      if (result.reviewRequested) {
+        // Etkinliği olan organizatör: hiçbir şey silinmedi, oturum açık kalır.
+        if (!mounted) return;
+        setState(() => _deleting = false);
+        _setFeedback(
+          context.t('deleteAccount.feedback.reviewRequested'),
+          FeedbackTone.success,
+        );
+        return;
+      }
     } on AccountDeletionException catch (error) {
       if (!mounted) return;
       setState(() => _deleting = false);
