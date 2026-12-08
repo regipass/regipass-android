@@ -1295,7 +1295,8 @@ class _ManualCodeDialogState extends State<_ManualCodeDialog> {
             ),
             decoration: InputDecoration(
               counterText: '',
-              hintText: context.t('gate.manual.placeholder'),
+              // İP-KOL: anahtar açıkken telefon numarası da yazılabilir.
+              hintText: context.t(gateFlags.phoneLookup ? 'gate.manual.placeholderPhone' : 'gate.manual.placeholder'),
               errorText: _error,
               errorMaxLines: 3,
             ),

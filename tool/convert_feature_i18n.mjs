@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 const SRC = process.argv[2] || "../Regipass-Web/js/modules/i18n/language.js";
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), "../lib/l10n/feature_translations.dart");
-const PREFIXES = ["plan.", "online.", "staff.", "approval.", "voucher.", "passport.", "hall.", "photos.", "inst.", "offline.", "ws.", "mg.", "ann.", "edu.", "prf.", "sp1."]; // İP-M1: + atölye (ws.), görevli (mg.); İP-M2: + duyuru (ann.), okul e-postası (edu.), profil durumu (prf.), doğum yılı (sp1.)
+const PREFIXES = ["plan.", "online.", "staff.", "approval.", "voucher.", "passport.", "hall.", "photos.", "inst.", "offline.", "ws.", "mg.", "ann.", "edu.", "prf.", "sp1.", "ff."]; // İP-M1: + atölye (ws.), görevli (mg.); İP-M2: + duyuru (ann.), okul e-postası (edu.), profil durumu (prf.), doğum yılı (sp1.); İP-M3: + kayıt formu (ff.)
 const TMP = path.join(process.env.TMPDIR || "/tmp", `regipass_feature_i18n_${process.pid}.mjs`);
 fs.writeFileSync(TMP, fs.readFileSync(SRC, "utf8") + "\nexport { TRANSLATIONS };\n", "utf8");
 const m = await import(pathToFileURL(TMP).href);

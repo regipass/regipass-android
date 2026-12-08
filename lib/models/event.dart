@@ -65,6 +65,7 @@ class AppEvent {
     this.cancelled = false,
     this.cancelReason = '',
     this.seatsFull = false,
+    this.formEnabled = false,
     this.contactMode = '',
     this.contactPhone = '',
     this.contactEmail = '',
@@ -190,6 +191,7 @@ class AppEvent {
       cancelled: data['cancelled'] == true,
       cancelReason: asString(data['cancelReason']),
       seatsFull: data['seatsFull'] == true,
+      formEnabled: data['formEnabled'] == true,
       // İP-K: etkinlikte gösterilecek iletişim bilgisi seçimi.
       contactMode: asString(data['contactMode']),
       contactPhone: asString(data['contactPhone']),
@@ -402,6 +404,9 @@ class AppEvent {
 
   /// İP-K: kontenjan doldu — öğrenci bekleme listesine girebilir.
   final bool seatsFull;
+
+  /// İP-FORM: kayıttan önce organizatörün formu doldurulur.
+  final bool formEnabled;
 
   /// İP-K: 'club' (varsayılan, kulübün kayıtlı bilgisi) | 'custom' (etkinliğe
   /// özel [contactPhone]/[contactEmail]) | 'hidden' (yalnızca ücretsizde).

@@ -85,3 +85,21 @@ class AttemptLimiter {
 
   void success() => _fails = 0;
 }
+
+/// İP-KOL: elle girilen metin telefon numarasına benziyor mu (en az 10 hane).
+bool looksLikePhone(String input) {
+  final String s = input.trim();
+  return RegExp(r'^[+\d\s()-]+$').hasMatch(s) && s.replaceAll(RegExp(r'\D'), '').length >= 10;
+}
+
+/// İP-KOL: numaranın özetiyle bilet arama (web ticket-code.js#matchPhone).
+({TicketCodeMatch status, GateRegistration? registration}) matchPhone(
+  List<GateRegistration> registrations,
+  String input,
+) {
+  final String key = phoneKeyOf(input);
+  if (key.isEmpty) return (status: TicketCodeMatch.none, registration: null);
+  final List<GateRegistration> hits = registrations.where((GateRegistration r) => r.phoneKey == key).toList(growable: false);
+  if (hits.length == 1) return (status: TicketCodeMatch.found, registration: hits.first);
+  return (status: hits.length > 1 ? TicketCodeMatch.ambiguous : TicketCodeMatch.none, registration: null);
+}

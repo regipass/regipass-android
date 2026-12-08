@@ -136,6 +136,7 @@ class GateRegistration {
     required this.ticketCode,
     required this.checkedInAtMs,
     this.paymentStatus = '',
+    this.phoneKey = '',
   });
 
   factory GateRegistration.fromMap(String id, Map<String, dynamic> data) {
@@ -162,6 +163,8 @@ class GateRegistration {
       ticketCode: asString(data['ticketCode']),
       checkedInAtMs: checked > 0 ? checked : 0,
       paymentStatus: asString(data['paymentStatus']),
+      // İP-KOL: telefon cihaza YAZILMAZ; yalnız son 10 hanenin özeti.
+      phoneKey: asString(data['phoneKey']).isNotEmpty ? asString(data['phoneKey']) : phoneKeyOf(asString(data['studentPhone'])),
     );
   }
 
@@ -182,6 +185,9 @@ class GateRegistration {
   /// işaretlenince cihazda da güncellenir.
   String paymentStatus;
 
+  /// İP-KOL: telefonla bilet arama için numaranın özeti (FNV-1a, 8 hane).
+  final String phoneKey;
+
   bool get isCheckedIn => checkedInAtMs > 0;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -196,7 +202,21 @@ class GateRegistration {
     'ticketCode': ticketCode,
     'checkedInAtMs': checkedInAtMs,
     'paymentStatus': paymentStatus,
+    if (phoneKey.isNotEmpty) 'phoneKey': phoneKey,
   };
+}
+
+/// İP-KOL: numaranın son 10 hanesinin FNV-1a özeti (web ticket-code.js#phoneKey ile aynı).
+String phoneKeyOf(String raw) {
+  final String all = raw.replaceAll(RegExp(r'\D'), '');
+  if (all.length < 10) return '';
+  final String digits = all.substring(all.length - 10);
+  int h = 0x811c9dc5;
+  for (final int c in digits.codeUnits) {
+    h ^= c;
+    h = (h * 0x01000193) & 0xffffffff;
+  }
+  return h.toRadixString(16).padLeft(8, '0');
 }
 
 /// Web'deki isPastEvent ile aynı: etkinliğin GÜNÜ (yoksa son başvuru günü)
@@ -265,6 +285,7 @@ GateRegistration? findGateRegistration(
   if (registration == null) return r(GateResult.notRegistered);
   if (registration.isCheckedIn) return r(GateResult.already);
   final ({bool ok, bool legacy}) ticket = verifyTicketCode(
+    acceptLegacy: gateFlags.acceptLegacyTickets,
     given: payload['c'] is String ? payload['c'] as String : null,
     expected: registration.ticketCode,
   );
@@ -275,3 +296,19 @@ GateRegistration? findGateRegistration(
   }
   return (result: GateResult.checkedIn, legacy: ticket.legacy);
 }
+
+/// İP-Y2 / İP-KOL: kapı ayarları (app_config/features; okunamazsa varsayılan).
+///   attendanceStrict → kodsuz eski bilet kabul edilmez
+///   linkEasy         → elle girişte telefon numarasıyla arama
+class GateFlags {
+  bool acceptLegacyTickets = kAcceptLegacyTickets;
+  bool phoneLookup = false;
+
+  void apply(Map<String, dynamic>? features) {
+    final Map<String, dynamic> f = features ?? const <String, dynamic>{};
+    acceptLegacyTickets = f['attendanceStrict'] != true;
+    phoneLookup = f['linkEasy'] == true;
+  }
+}
+
+final GateFlags gateFlags = GateFlags();

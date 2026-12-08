@@ -88,6 +88,8 @@ class ManagedStaffService {
         return _call('hallCheckInByTicket', <String, Object?>{'eventId': eventId, 'hallId': targetId, ...input});
       case StaffScanMode.workshop:
         return _call('workshopCheckIn', <String, Object?>{'eventId': eventId, 'workshopId': targetId, ...input});
+      case StaffScanMode.voucher: // İP-M3: fiş (karar sunucuda: çift kullanım, saat, stok, grup)
+        return _call('redeemVoucher', <String, Object?>{'eventId': eventId, 'typeId': targetId, 'device': 'Uygulama', ...input});
     }
   }
 }

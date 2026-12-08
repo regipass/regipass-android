@@ -367,8 +367,12 @@ class StaffEventCard extends StatelessWidget {
       if (e.workshops && l.workshops) {
         add(context.t('ws.scan'), Icons.groups_outlined, () => context.push(_scanRoute(StaffScanMode.workshop)), primary: e.role == 'trainer', key: Key('staffWorkshop-${e.eventId}'));
       }
+      // İP-M3: fiş okutma artık uygulamada.
+      if (e.vouchers && l.vouchers) {
+        add(context.t('voucher.scan'), Icons.local_activity_outlined, () => context.push(_scanRoute(StaffScanMode.voucher)), primary: e.role == 'voucher', key: Key('staffVoucher-${e.eventId}'));
+      }
     }
-    final bool webOnly = !e.online && ((e.vouchers && l.vouchers && e.role == 'voucher') || (l.standScreen && e.role == 'stand'));
+    final bool webOnly = !e.online && l.standScreen && e.role == 'stand';
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -455,10 +459,10 @@ class _StaffTicketScanScreenState extends ConsumerState<StaffTicketScanScreen> {
   Future<void> _loadTargets() async {
     final List<({String id, String name})> out = <({String id, String name})>[];
     try {
-      final String col = switch (widget.mode) { StaffScanMode.passport => 'event_passport', StaffScanMode.hall => 'event_halls', StaffScanMode.workshop => 'event_workshops' };
+      final String col = switch (widget.mode) { StaffScanMode.passport => 'event_passport', StaffScanMode.hall => 'event_halls', StaffScanMode.workshop => 'event_workshops', StaffScanMode.voucher => 'event_vouchers' };
       final Snap s = await fbDb.collection(col).doc(widget.eventId).get();
       final Map<String, dynamic> d = s.data() ?? <String, dynamic>{};
-      final String listKey = switch (widget.mode) { StaffScanMode.passport => 'stops', StaffScanMode.hall => 'halls', StaffScanMode.workshop => 'workshops' };
+      final String listKey = switch (widget.mode) { StaffScanMode.passport => 'stops', StaffScanMode.hall => 'halls', StaffScanMode.workshop => 'workshops', StaffScanMode.voucher => 'types' };
       final Object? list = d[listKey];
       final List<String> scope = await _scope();
       if (list is List) {
@@ -466,7 +470,8 @@ class _StaffTicketScanScreenState extends ConsumerState<StaffTicketScanScreen> {
           if (x is! Map) continue;
           final String id = '${x['id'] ?? ''}';
           if (id.isEmpty || (scope.isNotEmpty && !scope.contains(id))) continue;
-          out.add((id: id, name: '${x['name'] ?? x['title'] ?? id}'));
+          final String label = '${x['name'] ?? x['title'] ?? id}';
+          out.add((id: id, name: widget.mode == StaffScanMode.voucher ? '${voucherIcon('${x['icon'] ?? ''}')} $label' : label));
         }
       }
       final StaffLinks l = roleLinks(widget.role);
@@ -487,7 +492,7 @@ class _StaffTicketScanScreenState extends ConsumerState<StaffTicketScanScreen> {
 
   /// Stant görevlisi / eğitmen kapsamı (myStaffEvents'ten).
   Future<List<String>> _scope() async {
-    if (widget.mode == StaffScanMode.hall) return const <String>[];
+    if (widget.mode == StaffScanMode.hall || widget.mode == StaffScanMode.voucher) return const <String>[];
     try {
       final List<StaffEvent> list = await const StaffService().myStaffEvents();
       final StaffEvent? me = list.where((StaffEvent e) => e.eventId == widget.eventId).firstOrNull;
@@ -502,17 +507,20 @@ class _StaffTicketScanScreenState extends ConsumerState<StaffTicketScanScreen> {
         StaffScanMode.passport => widget.role == 'prize' ? context.t('mg.staff.rewardDesk') : context.t('passport.scan'),
         StaffScanMode.hall => context.t('hall.scan'),
         StaffScanMode.workshop => context.t('ws.scan'),
+        StaffScanMode.voucher => context.t('voucher.scan'),
       };
 
   String _resultKey(String? r) => switch (widget.mode) {
         StaffScanMode.passport => passportResultKey(r),
         StaffScanMode.hall => hallResultKey(r),
         StaffScanMode.workshop => workshopScanResultKey(r),
+        StaffScanMode.voucher => voucherResultKey(r),
       };
   String _tone(String? r) => switch (widget.mode) {
         StaffScanMode.passport => passportResultTone(r),
         StaffScanMode.hall => hallResultTone(r),
         StaffScanMode.workshop => workshopScanTone(r),
+        StaffScanMode.voucher => voucherResultTone(r),
       };
 
   void _showResult(String? result, {String name = '', String detail = ''}) {
@@ -536,7 +544,7 @@ class _StaffTicketScanScreenState extends ConsumerState<StaffTicketScanScreen> {
         return;
       }
       if (r.reason != null) {
-        final String prefix = switch (widget.mode) { StaffScanMode.passport => 'passport.err.', StaffScanMode.hall => 'hall.err.', StaffScanMode.workshop => 'ws.err.' };
+        final String prefix = switch (widget.mode) { StaffScanMode.passport => 'passport.err.', StaffScanMode.hall => 'hall.err.', StaffScanMode.workshop => 'ws.err.', StaffScanMode.voucher => 'voucher.err.' };
         final String k = '$prefix${r.reason}';
         final String msg = context.t(k);
         setState(() => _result = (tone: 'bad', text: msg == k ? context.t('voucher.err.generic') : msg, name: ''));
@@ -551,6 +559,23 @@ class _StaffTicketScanScreenState extends ConsumerState<StaffTicketScanScreen> {
         if (res == 'reward-given' && '${r.data['rewardName'] ?? ''}'.isNotEmpty) detail = '${r.data['rewardName']}';
       } else if (widget.mode == StaffScanMode.hall) {
         detail = '${r.data['slotTitle'] ?? ''}';
+      } else if (widget.mode == StaffScanMode.voucher) {
+        // İP-M3: kalan hak / son kullanım (web voucher-scan.js#showResult).
+        final int per = (r.data['perPerson'] as num?)?.toInt() ?? 1;
+        final bool perDay = r.data['perDay'] == true;
+        if (r.result == 'ok') {
+          detail = per > 1
+              ? context.t(perDay ? 'voucher.remainingToday' : 'voucher.remaining', <String, Object?>{'n': '${r.data['remaining'] ?? 0}'})
+              : (perDay ? context.t('voucher.todayDone') : '');
+        } else if (r.result == 'used-up' && r.data['last'] is Map) {
+          final Map<dynamic, dynamic> last = r.data['last'] as Map<dynamic, dynamic>;
+          final DateTime at = DateTime.fromMillisecondsSinceEpoch((last['atMs'] as num?)?.toInt() ?? 0);
+          detail = context.t('voucher.lastUse', <String, Object?>{
+            'time': '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}',
+            'by': '${last['byName'] ?? '-'}',
+            'device': '${last['device'] ?? ''}'.isEmpty ? '' : ' · ${last['device']}',
+          });
+        }
       } else if (r.data['added'] == true) {
         detail = context.t('ws.scan.addedNote');
       }

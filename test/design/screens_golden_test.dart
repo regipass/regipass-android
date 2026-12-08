@@ -42,6 +42,8 @@ import 'package:regipass/features/club/club_events_screen.dart';
 import 'package:regipass/features/club/club_event_detail_screen.dart';
 import 'package:regipass/features/club/club_providers.dart';
 import 'package:regipass/features/club/club_shell.dart';
+import 'package:regipass/domain/event_form.dart';
+import 'package:regipass/features/student/event_form_screen.dart';
 import 'package:regipass/features/institution/institution_screen.dart';
 import 'package:regipass/domain/institution_panel.dart';
 import 'package:regipass/services/institution_service.dart';
@@ -1491,6 +1493,61 @@ void main() {
       name: 'sks-00-entry',
       home: _studentShell(Routes.studentAccount, const StudentAccountScreen()),
       overrides: <Override>[..._sksOverrides(), myInstitutionsProvider.overrideWith((Ref ref) async => const <InstOption>[InstOption(id: 'i1', name: 'Boğaziçi Üniversitesi SKS')])],
+    );
+  });
+
+  // ── İP-M3 (Mobil 3) ──────────────────────────────────────────────────
+  testWidgets('m3 form', (WidgetTester tester) async {
+    final EventForm form = EventForm.fromMap(<String, dynamic>{
+      'intro': 'Atölyede bilgisayar ve oturum planlaması için birkaç soru.',
+      'notice': 'Cevaplar yalnız organizatörle paylaşılır, etkinlikten 30 gün sonra silinir.',
+      'questions': <Object?>[
+        <String, Object?>{'id': 'q1', 'type': 'single', 'label': 'Hangi oturuma katılacaksın?', 'required': true, 'options': <Object?>[
+          <String, Object?>{'id': 'o1', 'label': 'Sabah (10.00)', 'quota': 30},
+          <String, Object?>{'id': 'o2', 'label': 'Öğleden sonra (14.00)', 'quota': 30},
+        ]},
+        <String, Object?>{'id': 'q2', 'type': 'dropdown', 'label': 'Python seviyen', 'options': <Object?>[
+          <String, Object?>{'id': 'a', 'label': 'Yeni başlıyorum'}, <String, Object?>{'id': 'b', 'label': 'Orta'}, <String, Object?>{'id': 'c', 'label': 'İleri'},
+        ]},
+        <String, Object?>{'id': 'q3', 'type': 'scale', 'label': 'Atölyeden beklentin ne kadar yüksek?', 'min': 1, 'max': 5, 'minLabel': 'Düşük', 'maxLabel': 'Çok yüksek'},
+        <String, Object?>{'id': 'q4', 'type': 'paragraph', 'label': 'Eklemek istediğin bir şey var mı?', 'help': 'İsteğe bağlı.'},
+        <String, Object?>{'id': 'q5', 'type': 'consent', 'label': 'Kendi bilgisayarımı getireceğim.', 'required': true},
+      ],
+    });
+    await _shoot(
+      tester,
+      name: 'm3-01-form',
+      height: 1300,
+      home: EventFormScreen(eventTitle: 'Python ile Veri Analizi Atölyesi', form: form, full: const <String>{'q1__o1'}),
+      overrides: _baseOverrides(_studentSession()),
+    );
+  });
+
+  testWidgets('m3 voucher scan', (WidgetTester tester) async {
+    mockCameraPermission(4);
+    await _shoot(
+      tester,
+      name: 'm3-02-voucher-scan',
+      home: const StaffTicketScanScreen(
+        eventId: 'e1',
+        mode: StaffScanMode.voucher,
+        role: 'voucher',
+        debugTargets: <({String id, String name})>[(id: 'v1', name: '🍽️ Öğle yemeği'), (id: 'v2', name: '☕ Kahve')],
+      ),
+      overrides: _baseOverrides(managed),
+    );
+  });
+
+  testWidgets('m3 staff voucher card', (WidgetTester tester) async {
+    final int day = DateTime(2026, 12, 15).millisecondsSinceEpoch;
+    await _shoot(
+      tester,
+      name: 'm3-03-staff-voucher',
+      home: ManagedHomeScreen(debugEvents: <StaffEvent>[
+        StaffEvent(eventId: 'e1', clubId: 'c1', title: 'Kariyer Günleri 2026', clubName: 'Bilişim Topluluğu', role: 'voucher', eventDateAtMs: day, eventStartTime: '10:00', locationName: 'Kongre Merkezi', vouchers: true),
+        StaffEvent(eventId: 'e1', clubId: 'c1', title: 'Kariyer Günleri 2026', clubName: 'Bilişim Topluluğu', role: 'gate', eventDateAtMs: day, eventStartTime: '10:00', locationName: 'Kongre Merkezi', passport: true, vouchers: true),
+      ]),
+      overrides: _baseOverrides(managed),
     );
   });
 }

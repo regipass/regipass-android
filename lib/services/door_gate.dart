@@ -434,6 +434,7 @@ class DoorGate {
             'studentUniversity': r.studentUniversity,
             'studentClassYear': r.studentClassYear,
             'ticketCode': r.ticketCode,
+            'studentPhone': r.studentPhone, // İP-KOL: yalnız özeti tutulur
             'checkedInAtMs': r.checkedInAtMs ?? 0,
             'paymentStatus': r.paymentStatus,
           }),
@@ -443,6 +444,20 @@ class DoorGate {
     _requestPhotos(event.id, pack.registrations);
   }
 
+  static bool _flagsLoaded = false;
+
+  /// İP-Y2 / İP-KOL: kapı ayarları oturumda bir kez okunur (okunamazsa varsayılan).
+  Future<void> _loadGateFlags() async {
+    if (_flagsLoaded) return;
+    _flagsLoaded = true;
+    try {
+      final Snap s = await fbDb.collection('app_config').doc('features').get().timeout(networkTimeout);
+      gateFlags.apply(s.data());
+    } catch (_) {
+      _flagsLoaded = false;
+    }
+  }
+
   /// Bilet listesini hazırlar: internet varsa indirir, yoksa cihazdakini
   /// kullanır.
   Future<GatePack?> preparePack(String eventId, {bool force = false}) async {
@@ -450,6 +465,7 @@ class DoorGate {
     if (!force && _packs.containsKey(eventId)) return _packs[eventId];
 
     if (isOnline()) {
+      unawaited(_loadGateFlags());
       try {
         final (GateEvent?, List<GateRegistration>) got = await (
           backend.fetchEvent(eventId),
@@ -614,12 +630,15 @@ class DoorGate {
     GatePack? pack = await preparePack(eventId);
     final GateEvent? event = pack?.event;
     if (pack == null || event == null) return plain(GateResult.unknownEvent);
-    ({TicketCodeMatch status, GateRegistration? registration}) match =
-        matchTicketCode(pack.registrations, input);
+    // İP-KOL: anahtar açıkken numara yazılırsa telefonla aranır.
+    final bool byPhone = gateFlags.phoneLookup && looksLikePhone(input);
+    ({TicketCodeMatch status, GateRegistration? registration}) find(List<GateRegistration> regs) =>
+        byPhone ? matchPhone(regs, input) : matchTicketCode(regs, input);
+    ({TicketCodeMatch status, GateRegistration? registration}) match = find(pack.registrations);
     if (match.status == TicketCodeMatch.none) {
       // Liste eski olabilir (kod az önce üretildi): internet varsa tazele.
       pack = await preparePack(eventId, force: true) ?? pack;
-      match = matchTicketCode(pack.registrations, input);
+      match = find(pack.registrations);
     }
     final GateRegistration? reg = match.registration;
     if (match.status != TicketCodeMatch.found || reg == null) {

@@ -26,7 +26,21 @@ class RegistrationResult {
     this.paymentPending = false,
     this.reason = '',
     this.attempts = 1,
+    this.applied = false,
+    this.cancelWarning = false,
+    this.cooldownHours = 24,
+    this.untilMs = 0,
   });
+
+  /// İP-FORM: başvuru modu — başvuru alındı (kayıt organizatör onaylayınca).
+  final bool applied;
+
+  /// İP-KS: 3. kayıt — bir daha silerse [cooldownHours] saat kayıt olamaz.
+  final bool cancelWarning;
+  final int cooldownHours;
+
+  /// İP-KS: `cancel-cooldown` reddinde kaydın yeniden açılacağı an.
+  final int untilMs;
 
   final RegistrationOutcome outcome;
   final Duration elapsed;
@@ -121,7 +135,11 @@ class WaitlistResult {
     required this.status,
     this.position = 0,
     this.size = 0,
+    this.holdExpiresAtMs = 0,
   });
+
+  /// İP-BL: yer bu kişiye ayrıldıysa bitiş anı (yoksa 0).
+  final int holdExpiresAtMs;
 
   /// `waiting` | `seats-available` | `already-registered` | `not-waiting` | `left`
   final String status;
@@ -190,6 +208,7 @@ class RegistrationService {
     required AppEvent event,
     required PaidEventConsentAcceptance? paidEventConsent,
     void Function(int round)? onWaiting,
+    Map<String, Object?>? formAnswers, // İP-FORM
   }) async {
     // Ekrandaki zorunlu pop-up atlatılsa bile ücretli kayıt onaysız gitmez
     // (sunucu da `paid-consent-required` ile reddeder).
@@ -210,16 +229,23 @@ class RegistrationService {
               'eventId': event.id,
               'paidConsent': paidEventConsent != null,
               'consentText': paidEventConsent?.text ?? '',
+              if (formAnswers != null) 'formAnswers': formAnswers,
             });
         final String status = '${out['status'] ?? ''}';
+        final bool applied = status == 'applied' || status == 'already-applied';
         final RegistrationResult result = RegistrationResult(
           outcome: switch (status) {
             'registered' => RegistrationOutcome.registered,
             'already-registered' => RegistrationOutcome.alreadyRegistered,
             'full' => RegistrationOutcome.quotaFull,
+            'applied' || 'already-applied' => RegistrationOutcome.registered,
             _ => RegistrationOutcome.unavailable,
           },
+          applied: applied,
+          reason: status == 'already-applied' ? 'already-applied' : '',
           paymentPending: '${out['paymentStatus'] ?? ''}' == 'pending',
+          cancelWarning: out['cancelWarning'] == true,
+          cooldownHours: (out['cooldownHours'] as num?)?.toInt() ?? 24,
           elapsed: watch.elapsed,
           attempts: attempt,
         );
@@ -239,6 +265,7 @@ class RegistrationService {
         final RegistrationResult result = RegistrationResult(
           outcome: outcomeForReason(failure.reason),
           reason: failure.reason,
+          untilMs: (failure.details['untilMs'] as num?)?.toInt() ?? 0,
           elapsed: watch.elapsed,
           attempts: attempt,
         );
@@ -250,11 +277,13 @@ class RegistrationService {
 
   /// Öğrenci kaydını iptal eder; kontenjan yeri aynı işlemde geri verilir ve
   /// bekleme listesindekilere haber gider. Hata olursa [RegistrationFailure].
-  Future<void> unregister({required String eventId}) async {
-    await _call('cancelRegistration', <String, Object?>{'eventId': eventId});
+  /// İP-KS: 3. silmede 24 saat kayıt yok → dönen değer o anın zamanı (yoksa 0).
+  Future<int> unregister({required String eventId}) async {
+    final Map<String, dynamic> out = await _call('cancelRegistration', <String, Object?>{'eventId': eventId});
     AppLog.info('registration.cancelled', <String, Object?>{
       'eventId': eventId,
     });
+    return (out['cooldownUntilMs'] as num?)?.toInt() ?? 0;
   }
 
   /// Hesap silme: bütün kayıtlar yer geri verilerek silinir, bekleme listesi
@@ -286,6 +315,7 @@ class RegistrationService {
     status: '${out['status'] ?? ''}',
     position: (out['position'] as num?)?.toInt() ?? 0,
     size: (out['size'] as num?)?.toInt() ?? 0,
+    holdExpiresAtMs: (out['holdExpiresAtMs'] as num?)?.toInt() ?? 0,
   );
 
   // ── Kulüp ────────────────────────────────────────────────────────────────

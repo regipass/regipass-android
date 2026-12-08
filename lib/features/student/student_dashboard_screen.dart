@@ -1,3 +1,5 @@
+import '../../domain/event_form.dart';
+import 'event_form_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -988,6 +990,23 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
           : null;
       if ((latest.isPaid && paidEventConsent == null) || !mounted) return;
 
+      // İP-FORM: organizatörün kayıt formu (anahtar customForms açıkken).
+      Map<String, Object?>? formAnswers;
+      if (latest.formEnabled && await const EventFormService().formsOn()) {
+        final EventForm? form = await const EventFormService().load(latest.id);
+        if (!mounted) return;
+        if (form != null) {
+          if (form.needsWeb) {
+            _toast(context.t('ff.err.form-required'));
+            return;
+          }
+          final Set<String> full = await const EventFormService().fullOptions(latest.id);
+          if (!mounted) return;
+          formAnswers = await openEventFormScreen(context, eventTitle: latest.title, form: form, full: full);
+          if (formAnswers == null || !mounted) return;
+        }
+      }
+
       // İP-K: kayıt sunucuda (registerForEvent). Kontenjan, son başvuru,
       // engel ve hedef kitle orada denetlenir; sunucu yoğunsa servis kısa
       // bekleyişlerle yeniden dener.
@@ -996,6 +1015,7 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
           .register(
             event: latest,
             paidEventConsent: paidEventConsent,
+            formAnswers: formAnswers,
             onWaiting: (int round) {
               if (!mounted || _queued) return;
               setState(() => _queued = true);
@@ -1009,6 +1029,32 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
       // Kayıt olmayan sonuçlarda da listeyi tazeliyoruz: kontenjan dolduysa
       // etkinliğin kartı bunu göstermeli.
       ref.invalidate(studentDiscoverPageProvider);
+
+      // İP-FORM: başvuru modu — kayıt organizatör onaylayınca yapılır.
+      if (result.applied) {
+        _toast(context.t(result.reason == 'already-applied' ? 'ff.alreadyApplied' : 'ff.applied'));
+        return;
+      }
+      // İP-FORM / İP-KS: form hatası ya da kaydol-sil beklemesi.
+      if (isFormError(result.reason)) {
+        _toast(context.t(formErrorKey(result.reason)));
+        return;
+      }
+      if (result.reason == 'cancel-cooldown') {
+        _toast(context.t('registration.errors.cancel-cooldown', <String, Object?>{'time': _shortTime(result.untilMs)}));
+        return;
+      }
+      // İP-KS: 3. kayıt — bir daha silerse 24 saat kayıt olamaz.
+      if (result.cancelWarning && result.outcome == RegistrationOutcome.registered) {
+        await showDialog<void>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            content: Text(ctx.t('registration.alerts.cancelWarning', <String, Object?>{'hours': result.cooldownHours})),
+            actions: <Widget>[TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(ctx.t('m3.ok')))],
+          ),
+        );
+        if (!mounted) return;
+      }
 
       // Kontenjan doldu: bekleme listesi önerilir.
       if (result.outcome == RegistrationOutcome.quotaFull) {
@@ -1098,13 +1144,14 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
     try {
       // İP-K: iptal sunucuda; kontenjan yeri aynı işlemde geri verilir ve
       // bekleme listesindekilere haber gider.
-      await ref
+      final int cooldown = await ref
           .read(registrationServiceProvider)
           .unregister(eventId: widget.event.id);
 
       if (!mounted) return;
       ref.invalidate(studentDiscoverPageProvider);
-      _toast(context.t('dashboard.alerts.unregisterSuccess'));
+      // İP-KS: 3. silme → 24 saat bu etkinliğe kayıt yok.
+      _toast(context.t(cooldown > 0 ? 'studentAppointments.feedback.cancelCooldown' : 'dashboard.alerts.unregisterSuccess'));
     } on RegistrationFailure catch (failure) {
       if (!mounted) return;
       _toast(
@@ -1122,6 +1169,15 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
 
   /// İP-K: bekleme listesindeki sıra (pencere açılınca sunucudan).
   int? _position;
+
+  /// İP-BL: bana ayrılmış yerin bitişi (ms; yoksa 0).
+  int _holdUntil = 0;
+
+  String _shortTime(int ms) {
+    if (ms <= 0) return '';
+    final DateTime d = DateTime.fromMillisecondsSinceEpoch(ms);
+    return '${d.day}.${d.month.toString().padLeft(2, '0')} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  }
   bool _positionRequested = false;
 
   void _refreshPosition(bool waitlisted) {
@@ -1131,7 +1187,12 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
         .read(registrationServiceProvider)
         .waitlistPosition(widget.event.id)
         .then((WaitlistResult r) {
-          if (mounted && r.waiting) setState(() => _position = r.position);
+          if (mounted && r.waiting) {
+            setState(() {
+              _position = r.position;
+              _holdUntil = r.holdExpiresAtMs; // İP-BL
+            });
+          }
         })
         .catchError((Object _) {});
   }
@@ -1367,6 +1428,7 @@ class _EventDetailSheetState extends ConsumerState<_EventDetailSheet> {
       registered: isRegistered,
       paymentPending: registration?.paymentPendingFor(event) ?? false,
       waitlisted: waitlisted,
+      holdUntilMs: _holdUntil,
     );
     final int priority = getStudentEventPriority(event, session.studentProfile);
 
@@ -1689,7 +1751,7 @@ class _SheetActionBar extends StatelessWidget {
         ? context.t('registration.actions.waitlistPosition', <String, Object?>{
             'position': position,
           })
-        : context.t(view.primaryKey);
+        : context.t(view.primaryKey, view.primaryParams);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 30, 18, 16),

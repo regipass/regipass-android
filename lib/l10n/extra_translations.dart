@@ -11,6 +11,15 @@ library;
 const Map<String, Map<String, String>>
 kExtraTranslations = <String, Map<String, String>>{
   'tr': <String, String>{
+    // İP-M3 (Mobil 3): kayıt formu, ayrılmış yer, kaydol-sil
+    'registration.actions.registerHeld': 'Yerin Ayrıldı — Kaydol ({{minutes}} dk)',
+    'registration.alerts.cancelWarning': 'Kaydın tamam. Bu etkinlikteki kaydını bir kez daha silersen {{hours}} saat boyunca yeniden kaydolamazsın.',
+    'registration.errors.cancel-cooldown': 'Bu etkinliğe kaydını 3 kez silip yeniden kaydoldun. {{time}} sonrasında yeniden kaydolabilirsin.',
+    'studentAppointments.feedback.cancelCooldown': 'Kaydın iptal edildi. Bu etkinliğe 24 saat boyunca yeniden kaydolamazsın.',
+    'm3.ok': 'Tamam',
+    'm1.mg.target.voucher': 'Fiş türü',
+    'gate.manual.placeholderPhone': 'Bilet kodu ya da telefon',
+    'm3.ff.fileWeb': 'Dosya eklemek istersen kaydını regipass.com\'dan yap. Bu soru isteğe bağlı.',
     // İP-SKS-M (Mobil): kurum (SKS) paneli
     'sks.tab.overview': 'Genel bakış',
     'sks.tab.events': 'Etkinlikler',
@@ -1828,6 +1837,15 @@ kExtraTranslations = <String, Map<String, String>>{
     'complaint.error.generic': 'İşlem yapılamadı. İnternetini kontrol edip tekrar dene.',
   },
   'en': <String, String>{
+    // İP-M3 (Mobil 3): kayıt formu, ayrılmış yer, kaydol-sil
+    'registration.actions.registerHeld': 'Spot Held for You — Register ({{minutes}} min)',
+    'registration.alerts.cancelWarning': 'You\'re registered. If you cancel this registration once more, you won\'t be able to register again for {{hours}} hours.',
+    'registration.errors.cancel-cooldown': 'You\'ve cancelled and re-registered for this event 3 times. You can register again after {{time}}.',
+    'studentAppointments.feedback.cancelCooldown': 'Your registration has been cancelled. You can\'t register for this event again for 24 hours.',
+    'm3.ok': 'OK',
+    'm1.mg.target.voucher': 'Voucher type',
+    'gate.manual.placeholderPhone': 'Ticket code or phone',
+    'm3.ff.fileWeb': 'To attach a file, register on regipass.com instead. This question is optional.',
     // İP-SKS-M (Mobil): kurum (SKS) paneli
     'sks.tab.overview': 'Overview',
     'sks.tab.events': 'Events',

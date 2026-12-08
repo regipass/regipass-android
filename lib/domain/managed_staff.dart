@@ -62,7 +62,7 @@ StaffLinks roleLinks(String role) {
 }
 
 /// Görevlinin bilet okuttuğu üç kip.
-enum StaffScanMode { passport, hall, workshop }
+enum StaffScanMode { passport, hall, workshop, voucher } // İP-M3: + fiş
 
 /// Atölye yoklaması sonucu (web workshop-rules.js#scanResultKey / scanTone).
 const Map<String, String> _wsScan = <String, String>{
@@ -88,3 +88,18 @@ String workshopScanTone(String? result) {
   if (pe.isNotEmpty && pe != eventId) return (ticket: null, error: 'other-event');
   return (ticket: <String, Object?>{'studentId': '${payload['studentId']}', 'eventId': pe.isEmpty ? eventId : pe, 'c': '${payload['c'] ?? ''}'}, error: null);
 }
+
+// ── İP-M3: fiş okutma (web voucher-rules.js#RESULT_TONE / voucherResultKey) ──
+const Map<String, String> _voucherTone = <String, String>{
+  'ok': 'ok', 'used-up': 'bad', 'not-eligible': 'warn', 'not-started': 'warn', 'ended': 'bad',
+  'out-of-stock': 'bad', 'not-registered': 'bad', 'invalid-ticket': 'bad', 'payment-pending': 'warn',
+  'other-event': 'bad', 'code-not-found': 'bad', 'code-ambiguous': 'warn', 'not-in-group': 'warn', 'staff-not-allowed': 'bad',
+};
+String voucherResultTone(String? r) => _voucherTone[r] ?? 'bad';
+String voucherResultKey(String? r) => _voucherTone.containsKey(r) ? 'voucher.result.$r' : 'voucher.result.error';
+
+const Map<String, String> kVoucherIcons = <String, String>{
+  'meal': '🍽️', 'coffee': '☕', 'photo': '📸', 'gift': '🎁', 'drink': '🥤', 'other': '🎟️',
+  'snack': '🥪', 'parking': '🅿️', 'shirt': '👕', 'ticket': '🎫',
+};
+String voucherIcon(String icon) => kVoucherIcons[icon] ?? kVoucherIcons['other']!;

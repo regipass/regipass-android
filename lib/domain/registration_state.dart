@@ -24,7 +24,11 @@ class StudentRegistrationView {
     required this.secondary,
     this.registered = false,
     this.waitlisted = false,
+    this.primaryParams = const <String, Object?>{},
   });
+
+  /// [primaryKey] çevirisinin değişkenleri (İP-BL: kalan dakika).
+  final Map<String, Object?> primaryParams;
 
   /// Çeviri anahtarı.
   final String statusKey;
@@ -45,6 +49,7 @@ StudentRegistrationView studentRegistrationView({
   required bool waitlisted,
   bool full = false,
   DateTime? now,
+  int holdUntilMs = 0, // İP-BL
 }) {
   final bool isFull = full || event.seatsFull;
 
@@ -86,6 +91,20 @@ StudentRegistrationView studentRegistrationView({
           ? StudentSecondaryAction.leaveWaitlist
           : StudentSecondaryAction.none,
       waitlisted: waitlisted,
+    );
+  }
+
+  // İP-BL: yer bu kişiye 15 dk ayrıldı → kalan sürede kaydolabilir.
+  final int nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+  if (waitlisted && holdUntilMs > nowMs) {
+    return StudentRegistrationView(
+      statusKey: 'registration.status.waitlisted',
+      statusTone: StudentStatusTone.success,
+      primaryKey: 'registration.actions.registerHeld',
+      primaryParams: <String, Object?>{'minutes': ((holdUntilMs - nowMs) / 60000).ceil().clamp(1, 60)},
+      primaryAction: StudentPrimaryAction.register,
+      secondary: StudentSecondaryAction.leaveWaitlist,
+      waitlisted: true,
     );
   }
 

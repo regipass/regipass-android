@@ -373,6 +373,66 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Doğrula',
   'edu.verifying':
       'Doğrulanıyor…',
+  'ff.alreadyApplied':
+      'Bu etkinliğe başvurun zaten var; değerlendirme bekleniyor.',
+  'ff.applied':
+      'Başvurun alındı. Organizatör değerlendirince sana haber vereceğiz.',
+  'ff.applyNote':
+      'Bu etkinliğe başvuruyla katılınıyor: organizatör onaylarsa kaydın yapılır ve haber veririz.',
+  'ff.choose':
+      'Seç…',
+  'ff.draftRestored':
+      'Yarım kalan cevapların geri yüklendi.',
+  'ff.err.answer-required':
+      'Bu soru zorunlu.',
+  'ff.err.application-rejected':
+      'Bu etkinliğe başvurun daha önce kabul edilmedi.',
+  'ff.err.files-need-account':
+      'Dosya göndermek için Regipass hesabıyla kaydol.',
+  'ff.err.form-required':
+      'Bu etkinliğin kayıt formu var. Kaydını regipass.com\'dan tamamla.',
+  'ff.err.generic':
+      'Form gönderilemedi. Tekrar dene.',
+  'ff.err.invalid-answer':
+      'Bu cevap geçerli değil.',
+  'ff.err.invalid-email':
+      'Geçerli bir e-posta yaz.',
+  'ff.err.invalid-file':
+      'Dosya PDF, JPG ya da PNG olmalı ve 10 MB\'ı geçmemeli.',
+  'ff.err.invalid-phone':
+      'Geçerli bir telefon numarası yaz.',
+  'ff.err.invalid-url':
+      'Bağlantı https:// ile başlamalı.',
+  'ff.err.number-range':
+      'Sayı izin verilen aralıkta değil.',
+  'ff.err.option-full':
+      'Seçtiğin seçenekte yer kalmadı; başka bir seçenek seç.',
+  'ff.err.too-many-picks':
+      'Çok fazla seçenek seçtin.',
+  'ff.fileHelp':
+      'PDF, JPG ya da PNG; en çok 10 MB, {{n}} dosya.',
+  'ff.fileOff':
+      'Dosya yükleme şu an kapalı.',
+  'ff.maxPick':
+      'En çok {{n}} seçenek seçebilirsin.',
+  'ff.notice':
+      'Cevapların nasıl kullanılacak? (Aydınlatma)',
+  'ff.optionFull':
+      'dolu',
+  'ff.profileNote':
+      'Adın, telefonun, üniversite ve bölümün profilinden alınır; burada yalnız organizatörün ek soruları var.',
+  'ff.required':
+      'zorunlu',
+  'ff.submit':
+      'Devam et ve kaydol',
+  'ff.submitApply':
+      'Başvur',
+  'ff.title':
+      'Kayıt formu',
+  'ff.titleApply':
+      'Başvuru formu',
+  'ff.yes':
+      'Evet',
   'hall.addHall':
       'Salon ekle',
   'hall.addSlot':
@@ -561,6 +621,38 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Etkinlikler',
   'inst.excel':
       'Dönem raporu (Excel)',
+  'inst.license.addon.advancedReports':
+      'Gelişmiş raporlama',
+  'inst.license.addon.bulkNotify':
+      'Toplu bildirim',
+  'inst.license.addon.corporateCertificate':
+      'Kurumsal sertifika',
+  'inst.license.addon.extraCapacity':
+      'Ek kontenjan',
+  'inst.license.addon.extraPhotos':
+      'Ek fotoğraf',
+  'inst.license.addon.extraStaff':
+      'Ekip yönetimi',
+  'inst.license.addon.faceRecognition':
+      'Yüz tanıma',
+  'inst.license.addon.halls':
+      'Kongre',
+  'inst.license.addon.passport':
+      'Stant takip',
+  'inst.license.addon.photos':
+      'Fotoğraf galerisi',
+  'inst.license.addon.surveys':
+      'Anket',
+  'inst.license.addon.vouchers':
+      'Fiş sistemi',
+  'inst.license.addon.workshops':
+      'Ek atölye',
+  'inst.license.addons':
+      'ek paketler: {{list}}',
+  'inst.license.extraCapacity':
+      '+{{n}} kişi kontenjan',
+  'inst.license.seats':
+      'lisans {{used}} / {{max}} kulüp',
   'inst.licenseUntil':
       'lisans {{date}} tarihine kadar',
   'inst.noClubs':
@@ -997,6 +1089,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Etkinlik iptal edildi.',
   'passport.err.invalid-goal':
       'Hedef 1 ile stant sayısı arasında olmalı.',
+  'passport.err.invalid-points':
+      'Stant puanı 1 ile 100 arasında tam sayı olmalı.',
   'passport.err.invalid-stamp-mode':
       'Mühür yöntemini seç.',
   'passport.err.invalid-stock':
@@ -1303,6 +1397,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Fotoğraf galerisi',
   'plan.addon.sms':
       'SMS',
+  'plan.addon.surveys':
+      'Anket ve geri bildirim',
   'plan.addon.vouchers':
       'Fiş sistemi',
   'plan.addon.workshops':
@@ -1437,10 +1533,14 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Stant pasaportu (mühür)',
   'plan.feature.photos':
       'Etkinlik fotoğrafları',
+  'plan.feature.reportAdvanced':
+      'Gelişmiş rapor (Excel, saatlik, puan dağılımı)',
   'plan.feature.reportFile':
       'Rapor dosyası (PDF / Excel)',
   'plan.feature.sessions':
       'Çok oturumlu program',
+  'plan.feature.surveys':
+      'Anket ve geri bildirim',
   'plan.feature.team':
       'Ekip / kapı görevlisi',
   'plan.feature.vouchers':
@@ -1479,6 +1579,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Fotoğraf hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
   'plan.quotaFull.staff':
       'Görevli hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
+  'plan.quotaFull.voucherPerPerson':
+      'Fişte kişi başı hak en fazla {{max}} olabilir. Daha fazlası için yöneticiyle iletişime geç.',
   'plan.quotaFull.voucherTypes':
       'Fiş türü hakkın doldu (en fazla {{max}}). Daha fazlası için yöneticiyle iletişime geç.',
   'plan.quotaFull.workshops':
@@ -1511,6 +1613,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Pasaport durağı',
   'plan.usage.photos':
       'Fotoğraf',
+  'plan.usage.reportMonths':
+      'Rapor saklama (ay)',
   'plan.usage.sms':
       'SMS',
   'plan.usage.staff':
@@ -1519,6 +1623,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Kullanım',
   'plan.usage.unlimited':
       'sınırsız',
+  'plan.usage.voucherPerPerson':
+      'Fiş kişi başı hak',
   'plan.usage.voucherTypes':
       'Fiş türü',
   'plan.usage.warn':
@@ -1773,6 +1879,20 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Saatlere göre kullanım',
   'voucher.cameraError':
       'Kamera açılamadı. Tarayıcının kamera iznini kontrol et; bilet kodunu elle de yazabilirsin.',
+  'voucher.color.blue':
+      'Mavi',
+  'voucher.color.gray':
+      'Gri',
+  'voucher.color.green':
+      'Yeşil',
+  'voucher.color.none':
+      'Renksiz',
+  'voucher.color.orange':
+      'Turuncu',
+  'voucher.color.purple':
+      'Mor',
+  'voucher.color.red':
+      'Kırmızı',
   'voucher.conflicts':
       '{{n}} çift kullanım (internetsiz iki cihaz)',
   'voucher.device.ph':
@@ -1787,28 +1907,38 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Bu etkinlikte henüz fiş yok.',
   'voucher.err.event-cancelled':
       'Etkinlik iptal edildi.',
+  'voucher.err.feature-off':
+      'Bu özellik şu an kapalı.',
   'voucher.err.generic':
       'Bir sorun oluştu. Tekrar dene.',
+  'voucher.err.group-required':
+      '"Kimler alır" için en az bir seçim yap.',
   'voucher.err.invalid-per-person':
-      'Kişi başı hak 1 ile 20 arasında olmalı.',
+      'Kişi başı hak 1 ile {{max}} arasında olmalı.',
   'voucher.err.invalid-stock':
       'Stok 1 veya daha büyük olmalı.',
   'voucher.err.invalid-time-range':
       'Bitiş saati başlangıçtan sonra olmalı.',
   'voucher.err.invalid-types':
       'Fiş bilgileri okunamadı. Tekrar dene.',
+  'voucher.err.list-too-long':
+      'En fazla {{max}} kişi seçilebilir.',
   'voucher.err.not-allowed':
       'Bu etkinlikte fiş okutma yetkin yok.',
   'voucher.err.not-owner':
       'Fişleri yalnız organizatör düzenler.',
   'voucher.err.online-event':
       'Online etkinlikte fiş kullanılmaz.',
+  'voucher.err.too-many-staff':
+      'En fazla {{max}} görevli seçilebilir.',
   'voucher.err.too-many-types':
       'En fazla 8 fiş türü eklenebilir.',
   'voucher.err.voucher-name-required':
       'Her fişe bir ad yaz.',
   'voucher.err.voucher-type-not-found':
       'Bu fiş türü kaldırılmış. Sayfayı yenile.',
+  'voucher.f.color':
+      'Renk',
   'voucher.f.end':
       'Bitiş (isteğe bağlı)',
   'voucher.f.icon':
@@ -1817,6 +1947,12 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Fiş adı',
   'voucher.f.namePh':
       'Örn. Öğle yemeği',
+  'voucher.f.note':
+      'Açıklama (isteğe bağlı)',
+  'voucher.f.notePh':
+      'Örn. Fuaye B\'de geçerli',
+  'voucher.f.perDay':
+      'Her gün yeniden',
   'voucher.f.perPerson':
       'Kişi başı',
   'voucher.f.start':
@@ -1843,8 +1979,16 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Yemek',
   'voucher.icon.other':
       'Diğer',
+  'voucher.icon.parking':
+      'Otopark',
   'voucher.icon.photo':
       'Fotoğraf',
+  'voucher.icon.shirt':
+      'Tişört',
+  'voucher.icon.snack':
+      'Ara öğün',
+  'voucher.icon.ticket':
+      'Bilet',
   'voucher.lastUse':
       'İlk kullanım: {{time}} · {{by}}{{device}}',
   'voucher.manual.label':
@@ -1873,16 +2017,56 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'İnternet yok. Okutma bu cihazdaki listeyle devam ediyor; internet gelince gönderilecek.',
   'voucher.page.title':
       'Fiş okut | Regipass',
+  'voucher.perDayText':
+      'Kişi başı günde {{n}}',
   'voucher.perPersonText':
       'Kişi başı {{n}}',
   'voucher.pickType':
       'Önce fiş türünü seç.',
+  'voucher.plus.listCount':
+      '{{n}} kişi seçili',
+  'voucher.plus.noRegs':
+      'Henüz kayıtlı kişi yok.',
+  'voucher.plus.noSessions':
+      'Bu etkinlik tek oturumlu.',
+  'voucher.plus.noWorkshops':
+      'Bu etkinlikte atölye yok.',
+  'voucher.plus.onlyBy':
+      'Yalnız: {{names}}',
+  'voucher.plus.searchPh':
+      'İsim ya da bölüm ara',
+  'voucher.plus.sessionN':
+      '{{n}}. oturum',
+  'voucher.plus.staffOnly':
+      'Yalnız şu görevliler verebilir (stant / sponsor fişi)',
+  'voucher.plus.staffOnlyHelp':
+      'Boş bırakırsan fiş okutabilen tüm görevliler verir. Organizatör her zaman verebilir.',
+  'voucher.plus.staffOnlyNone':
+      'Stant fişi için önce Ekip\'ten fiş okutabilen bir görevli ekle.',
+  'voucher.plus.whoList':
+      'Elle seçilen {{n}} kişi',
+  'voucher.plus.whoSession':
+      'Oturuma katılanlar: {{list}}',
+  'voucher.plus.whoWorkshop':
+      'Atölyeyi seçenler: {{list}}',
   'voucher.ready':
       'Fiş türünü seç, katılımcının bilet QR\'ını kameraya tut.',
   'voucher.remaining':
       '{{n}} hakkı kaldı',
+  'voucher.remainingToday':
+      'Bugün {{n}} hakkı kaldı',
   'voucher.remove':
       'Fişi kaldır',
+  'voucher.rep.byDevice':
+      'Cihaz başına',
+  'voucher.rep.byStaff':
+      'Görevli başına',
+  'voucher.rep.title':
+      'Fiş raporu',
+  'voucher.rep.total':
+      '{{n}} kullanım · {{people}} kişi',
+  'voucher.rep.unnamed':
+      'Adsız cihaz',
   'voucher.result.code-ambiguous':
       'Kodu tam yaz (büyük/küçük harf)',
   'voucher.result.code-not-found':
@@ -1895,6 +2079,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Geçersiz bilet',
   'voucher.result.not-eligible':
       'Önce kapıdan giriş yapmalı',
+  'voucher.result.not-in-group':
+      'Bu fişin grubunda değil',
   'voucher.result.not-registered':
       'Bu etkinliğe kaydı yok',
   'voucher.result.not-started':
@@ -1907,6 +2093,8 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       'Fiş stoku bitti',
   'voucher.result.payment-pending':
       'Ödemesi onaylanmamış',
+  'voucher.result.staff-not-allowed':
+      'Bu fişi sen veremezsin',
   'voucher.result.used-up':
       'Fiş zaten kullanılmış',
   'voucher.save':
@@ -1921,10 +2109,44 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       '{{n}} hak',
   'voucher.state.left':
       '{{n}} kaldı',
+  'voucher.state.today':
+      '(bugün)',
   'voucher.state.used':
       'Kullanıldı',
+  'voucher.status.academic':
+      'Akademisyen',
+  'voucher.status.employee':
+      'Çalışan',
+  'voucher.status.graduate':
+      'Mezun',
+  'voucher.status.other':
+      'Diğer',
+  'voucher.status.student':
+      'Öğrenci',
   'voucher.title':
       'Fişler (yemek, kahve, hediye)',
+  'voucher.todayDone':
+      'Yarın yeniden alabilir',
+  'voucher.tpl.coffee':
+      'Kahve',
+  'voucher.tpl.drink':
+      'İçecek',
+  'voucher.tpl.gift':
+      'Hediye',
+  'voucher.tpl.label':
+      'Hazır şablon',
+  'voucher.tpl.lunch':
+      'Öğle yemeği',
+  'voucher.tpl.parking':
+      'Otopark',
+  'voucher.tpl.photo':
+      'Fotoğraf çekimi',
+  'voucher.tpl.pick':
+      'Şablon seç',
+  'voucher.tpl.shirt':
+      'Tişört',
+  'voucher.tpl.snack':
+      'Ara öğün',
   'voucher.until':
       '{{time}} öncesi',
   'voucher.usedCount':
@@ -1933,8 +2155,16 @@ const Map<String, String> kFeatureTranslationsTr = <String, String>{
       '{{n}} / {{stock}} kullanıldı',
   'voucher.who.checkedIn':
       'Kapıdan girenler',
+  'voucher.who.list':
+      'Elle seçtiğim kişiler',
   'voucher.who.registered':
       'Tüm kayıtlılar',
+  'voucher.who.session':
+      'Oturuma katılanlar',
+  'voucher.who.status':
+      'Durumuna göre',
+  'voucher.who.workshop':
+      'Atölyeyi seçenler',
   'ws.addWorkshop':
       'Atölye ekle',
   'ws.c.add':
@@ -2719,6 +2949,66 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Verify',
   'edu.verifying':
       'Verifying…',
+  'ff.alreadyApplied':
+      'You have already applied to this event; it is awaiting review.',
+  'ff.applied':
+      'Your application was received. We\'ll let you know when the organizer decides.',
+  'ff.applyNote':
+      'This event takes applications: if the organizer approves, you are registered and we let you know.',
+  'ff.choose':
+      'Choose…',
+  'ff.draftRestored':
+      'Your unfinished answers were restored.',
+  'ff.err.answer-required':
+      'This question is required.',
+  'ff.err.application-rejected':
+      'Your application to this event was not accepted earlier.',
+  'ff.err.files-need-account':
+      'Register with a Regipass account to send files.',
+  'ff.err.form-required':
+      'This event has a registration form. Complete your registration on regipass.com.',
+  'ff.err.generic':
+      'The form could not be sent. Try again.',
+  'ff.err.invalid-answer':
+      'This answer is not valid.',
+  'ff.err.invalid-email':
+      'Enter a valid email.',
+  'ff.err.invalid-file':
+      'Files must be PDF, JPG or PNG and up to 10 MB.',
+  'ff.err.invalid-phone':
+      'Enter a valid phone number.',
+  'ff.err.invalid-url':
+      'The link must start with https://.',
+  'ff.err.number-range':
+      'The number is outside the allowed range.',
+  'ff.err.option-full':
+      'The option you picked is full; choose another one.',
+  'ff.err.too-many-picks':
+      'You picked too many options.',
+  'ff.fileHelp':
+      'PDF, JPG or PNG; up to 10 MB, {{n}} file(s).',
+  'ff.fileOff':
+      'File upload is currently off.',
+  'ff.maxPick':
+      'You can pick up to {{n}} options.',
+  'ff.notice':
+      'How will your answers be used? (Privacy notice)',
+  'ff.optionFull':
+      'full',
+  'ff.profileNote':
+      'Your name, phone, university and department come from your profile; here are only the organizer\'s extra questions.',
+  'ff.required':
+      'required',
+  'ff.submit':
+      'Continue and register',
+  'ff.submitApply':
+      'Apply',
+  'ff.title':
+      'Registration form',
+  'ff.titleApply':
+      'Application form',
+  'ff.yes':
+      'Yes',
   'hall.addHall':
       'Add hall',
   'hall.addSlot':
@@ -2907,6 +3197,38 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Events',
   'inst.excel':
       'Term report (Excel)',
+  'inst.license.addon.advancedReports':
+      'Advanced reports',
+  'inst.license.addon.bulkNotify':
+      'Bulk notifications',
+  'inst.license.addon.corporateCertificate':
+      'Corporate certificate',
+  'inst.license.addon.extraCapacity':
+      'Extra capacity',
+  'inst.license.addon.extraPhotos':
+      'Extra photos',
+  'inst.license.addon.extraStaff':
+      'Team management',
+  'inst.license.addon.faceRecognition':
+      'Face recognition',
+  'inst.license.addon.halls':
+      'Congress',
+  'inst.license.addon.passport':
+      'Booth tracking',
+  'inst.license.addon.photos':
+      'Photo gallery',
+  'inst.license.addon.surveys':
+      'Surveys',
+  'inst.license.addon.vouchers':
+      'Vouchers',
+  'inst.license.addon.workshops':
+      'Extra workshops',
+  'inst.license.addons':
+      'add-ons: {{list}}',
+  'inst.license.extraCapacity':
+      '+{{n}} capacity',
+  'inst.license.seats':
+      'licence {{used}} / {{max}} clubs',
   'inst.licenseUntil':
       'license until {{date}}',
   'inst.noClubs':
@@ -3343,6 +3665,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'The event was cancelled.',
   'passport.err.invalid-goal':
       'Goal must be between 1 and the number of booths.',
+  'passport.err.invalid-points':
+      'Booth points must be a whole number from 1 to 100.',
   'passport.err.invalid-stamp-mode':
       'Choose a stamp method.',
   'passport.err.invalid-stock':
@@ -3649,6 +3973,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Photo gallery',
   'plan.addon.sms':
       'SMS',
+  'plan.addon.surveys':
+      'Surveys and feedback',
   'plan.addon.vouchers':
       'Vouchers',
   'plan.addon.workshops':
@@ -3783,10 +4109,14 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Booth passport (stamps)',
   'plan.feature.photos':
       'Event photos',
+  'plan.feature.reportAdvanced':
+      'Advanced report (Excel, hourly, rating breakdown)',
   'plan.feature.reportFile':
       'Report file (PDF / Excel)',
   'plan.feature.sessions':
       'Multi-session programme',
+  'plan.feature.surveys':
+      'Surveys and feedback',
   'plan.feature.team':
       'Team / door staff',
   'plan.feature.vouchers':
@@ -3825,6 +4155,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'You\'ve reached your photo limit ({{max}}). Contact us for more.',
   'plan.quotaFull.staff':
       'You\'ve reached your staff limit ({{max}}). Contact us for more.',
+  'plan.quotaFull.voucherPerPerson':
+      'A voucher can have at most {{max}} uses per person. Contact us for more.',
   'plan.quotaFull.voucherTypes':
       'You\'ve reached your voucher type limit ({{max}}). Contact us for more.',
   'plan.quotaFull.workshops':
@@ -3857,6 +4189,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Passport stops',
   'plan.usage.photos':
       'Photos',
+  'plan.usage.reportMonths':
+      'Report retention (months)',
   'plan.usage.sms':
       'SMS',
   'plan.usage.staff':
@@ -3865,6 +4199,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Usage',
   'plan.usage.unlimited':
       'unlimited',
+  'plan.usage.voucherPerPerson':
+      'Voucher uses per person',
   'plan.usage.voucherTypes':
       'Voucher types',
   'plan.usage.warn':
@@ -4119,6 +4455,20 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Use by hour',
   'voucher.cameraError':
       'Couldn\'t open the camera. Check the browser\'s camera permission; you can also type the ticket code.',
+  'voucher.color.blue':
+      'Blue',
+  'voucher.color.gray':
+      'Grey',
+  'voucher.color.green':
+      'Green',
+  'voucher.color.none':
+      'No colour',
+  'voucher.color.orange':
+      'Orange',
+  'voucher.color.purple':
+      'Purple',
+  'voucher.color.red':
+      'Red',
   'voucher.conflicts':
       '{{n}} double uses (two offline devices)',
   'voucher.device.ph':
@@ -4133,28 +4483,38 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'No vouchers for this event yet.',
   'voucher.err.event-cancelled':
       'The event was cancelled.',
+  'voucher.err.feature-off':
+      'This feature is off right now.',
   'voucher.err.generic':
       'Something went wrong. Try again.',
+  'voucher.err.group-required':
+      'Pick at least one option for "Who can get it".',
   'voucher.err.invalid-per-person':
-      'Uses per person must be 1–20.',
+      'Uses per person must be 1–{{max}}.',
   'voucher.err.invalid-stock':
       'Stock must be 1 or more.',
   'voucher.err.invalid-time-range':
       'End time must be after start time.',
   'voucher.err.invalid-types':
       'Couldn\'t read the vouchers. Try again.',
+  'voucher.err.list-too-long':
+      'You can pick up to {{max}} people.',
   'voucher.err.not-allowed':
       'You can\'t scan vouchers for this event.',
   'voucher.err.not-owner':
       'Only the organizer can edit vouchers.',
   'voucher.err.online-event':
       'Vouchers aren\'t used in online events.',
+  'voucher.err.too-many-staff':
+      'You can pick up to {{max}} staff.',
   'voucher.err.too-many-types':
       'You can add up to 8 voucher types.',
   'voucher.err.voucher-name-required':
       'Give every voucher a name.',
   'voucher.err.voucher-type-not-found':
       'This voucher was removed. Refresh the page.',
+  'voucher.f.color':
+      'Colour',
   'voucher.f.end':
       'End (optional)',
   'voucher.f.icon':
@@ -4163,6 +4523,12 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Voucher name',
   'voucher.f.namePh':
       'e.g. Lunch',
+  'voucher.f.note':
+      'Note (optional)',
+  'voucher.f.notePh':
+      'E.g. Valid at Foyer B',
+  'voucher.f.perDay':
+      'Renews every day',
   'voucher.f.perPerson':
       'Per person',
   'voucher.f.start':
@@ -4189,8 +4555,16 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Meal',
   'voucher.icon.other':
       'Other',
+  'voucher.icon.parking':
+      'Parking',
   'voucher.icon.photo':
       'Photo',
+  'voucher.icon.shirt':
+      'T-shirt',
+  'voucher.icon.snack':
+      'Snack',
+  'voucher.icon.ticket':
+      'Ticket',
   'voucher.lastUse':
       'First used: {{time}} · {{by}}{{device}}',
   'voucher.manual.label':
@@ -4219,16 +4593,56 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'No internet. Scanning continues with the list on this device and will send when you\'re back online.',
   'voucher.page.title':
       'Scan vouchers | Regipass',
+  'voucher.perDayText':
+      '{{n}} per person per day',
   'voucher.perPersonText':
       '{{n}} per person',
   'voucher.pickType':
       'Choose a voucher type first.',
+  'voucher.plus.listCount':
+      '{{n}} selected',
+  'voucher.plus.noRegs':
+      'No registrations yet.',
+  'voucher.plus.noSessions':
+      'This event has a single session.',
+  'voucher.plus.noWorkshops':
+      'This event has no workshops.',
+  'voucher.plus.onlyBy':
+      'Only: {{names}}',
+  'voucher.plus.searchPh':
+      'Search name or department',
+  'voucher.plus.sessionN':
+      'Session {{n}}',
+  'voucher.plus.staffOnly':
+      'Only these staff can give it (booth / sponsor voucher)',
+  'voucher.plus.staffOnlyHelp':
+      'Leave empty and every staff member who can scan vouchers can give it. The organizer always can.',
+  'voucher.plus.staffOnlyNone':
+      'For a booth voucher, first add a staff member who can scan vouchers under Team.',
+  'voucher.plus.whoList':
+      '{{n}} hand-picked people',
+  'voucher.plus.whoSession':
+      'Attended session: {{list}}',
+  'voucher.plus.whoWorkshop':
+      'Picked workshop: {{list}}',
   'voucher.ready':
       'Choose the voucher, then hold the attendee\'s ticket QR to the camera.',
   'voucher.remaining':
       '{{n}} left',
+  'voucher.remainingToday':
+      '{{n}} left today',
   'voucher.remove':
       'Remove voucher',
+  'voucher.rep.byDevice':
+      'By device',
+  'voucher.rep.byStaff':
+      'By staff',
+  'voucher.rep.title':
+      'Voucher report',
+  'voucher.rep.total':
+      '{{n}} uses · {{people}} people',
+  'voucher.rep.unnamed':
+      'Unnamed device',
   'voucher.result.code-ambiguous':
       'Type the full code (case matters)',
   'voucher.result.code-not-found':
@@ -4241,6 +4655,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Invalid ticket',
   'voucher.result.not-eligible':
       'Must check in at the door first',
+  'voucher.result.not-in-group':
+      'Not in this voucher\'s group',
   'voucher.result.not-registered':
       'Not registered for this event',
   'voucher.result.not-started':
@@ -4253,6 +4669,8 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       'Out of stock',
   'voucher.result.payment-pending':
       'Payment not confirmed',
+  'voucher.result.staff-not-allowed':
+      'You can\'t give this voucher',
   'voucher.result.used-up':
       'Voucher already used',
   'voucher.save':
@@ -4267,10 +4685,44 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       '{{n}} uses',
   'voucher.state.left':
       '{{n}} left',
+  'voucher.state.today':
+      '(today)',
   'voucher.state.used':
       'Used',
+  'voucher.status.academic':
+      'Academic',
+  'voucher.status.employee':
+      'Employee',
+  'voucher.status.graduate':
+      'Graduate',
+  'voucher.status.other':
+      'Other',
+  'voucher.status.student':
+      'Student',
   'voucher.title':
       'Vouchers (meal, coffee, gift)',
+  'voucher.todayDone':
+      'Can get it again tomorrow',
+  'voucher.tpl.coffee':
+      'Coffee',
+  'voucher.tpl.drink':
+      'Drink',
+  'voucher.tpl.gift':
+      'Gift',
+  'voucher.tpl.label':
+      'Template',
+  'voucher.tpl.lunch':
+      'Lunch',
+  'voucher.tpl.parking':
+      'Parking',
+  'voucher.tpl.photo':
+      'Photo shoot',
+  'voucher.tpl.pick':
+      'Pick a template',
+  'voucher.tpl.shirt':
+      'T-shirt',
+  'voucher.tpl.snack':
+      'Snack',
   'voucher.until':
       'before {{time}}',
   'voucher.usedCount':
@@ -4279,8 +4731,16 @@ const Map<String, String> kFeatureTranslationsEn = <String, String>{
       '{{n}} / {{stock}} used',
   'voucher.who.checkedIn':
       'Checked-in attendees',
+  'voucher.who.list':
+      'People I pick',
   'voucher.who.registered':
       'All registered',
+  'voucher.who.session':
+      'People who attended a session',
+  'voucher.who.status':
+      'By status',
+  'voucher.who.workshop':
+      'People who picked a workshop',
   'ws.addWorkshop':
       'Add workshop',
   'ws.c.add':
