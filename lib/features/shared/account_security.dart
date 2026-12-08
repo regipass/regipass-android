@@ -562,6 +562,13 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
             ],
           ),
         ),
+        if (ref.watch(sessionProvider).clubProfile != null) ...<Widget>[
+          const SizedBox(height: 10),
+          Text(
+            context.t('deleteAccount.clubNote'),
+            style: const TextStyle(fontSize: 13, height: 1.4),
+          ),
+        ],
         const SizedBox(height: 14),
         FeedbackBanner(message: _feedback, tone: _tone),
 

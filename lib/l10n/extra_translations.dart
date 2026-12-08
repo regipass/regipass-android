@@ -1495,7 +1495,12 @@ kExtraTranslations = <String, Map<String, String>>{
         'giriş yaparsan geri alabilirsin.',
     'deleteAccount.feedback.reviewRequested':
         'Silme talebin alındı. Etkinliklerin olduğu için Regipass ekibi talebini '
-        '7 gün içinde inceleyecek. Bu sürede hesabın ve etkinliklerin yerinde kalır.',
+        '7 gün içinde inceleyecek. O zamana kadar hesabın, etkinliklerin ve '
+        'katılımcı kayıtları yerinde kalır.',
+    'deleteAccount.clubNote':
+        'Etkinliğin varsa bu bir silme talebi olur: Regipass ekibi talebini '
+        '7 gün içinde inceler. O zamana kadar etkinliklerin ve katılımcı '
+        'kayıtları yerinde kalır.',
     'deleteAccount.error.clubHasEvents':
         'Hesabını silmeden önce oluşturduğun etkinlikleri kaldır.',
     'deleteAccount.error.banned':
@@ -3277,8 +3282,12 @@ kExtraTranslations = <String, Map<String, String>>{
         'sign in during that time to restore it.',
     'deleteAccount.feedback.reviewRequested':
         'Your request was received. Because you have events, the Regipass team '
-        'will review it within 7 days. Your account and events stay as they are '
-        'meanwhile.',
+        'will review it within 7 days. Until then, your account, events and '
+        'participant records stay in place.',
+    'deleteAccount.clubNote':
+        'If you have events, this becomes a deletion request: the Regipass '
+        'team reviews it within 7 days. Until then, your events and '
+        'participant records stay in place.',
     'deleteAccount.error.clubHasEvents':
         'Remove the events you created before deleting your account.',
     'deleteAccount.error.banned':
