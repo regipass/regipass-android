@@ -117,6 +117,10 @@ void main() {
       final String v = translate('clubAccount.manageOnWeb', language: lang);
       expect(v, isNot('clubAccount.manageOnWeb'));
       expect(v.toLowerCase(), isNot(contains('kulüp')));
+      // Apple 3.1.1: web kartı metninde paket / plan geçmez.
+      final String body = translate('clubAccount.manageOnWeb.body', language: lang).toLowerCase();
+      expect(body, isNot(contains('paket')));
+      expect(body, isNot(contains('plan')));
     }
   });
 }
