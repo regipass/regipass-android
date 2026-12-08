@@ -1502,7 +1502,8 @@ kExtraTranslations = <String, Map<String, String>>{
         '7 gün içinde inceler. O zamana kadar etkinliklerin ve katılımcı '
         'kayıtları yerinde kalır.',
     'deleteAccount.error.clubHasEvents':
-        'Hesabını silmeden önce oluşturduğun etkinlikleri kaldır.',
+        'Etkinliklerin olduğu için hesabın hemen silinemez. Uygulamayı güncelleyip '
+        'tekrar dene ya da product@regipass.com adresine yaz.',
     'deleteAccount.error.banned':
         'Engellenmiş hesaplar silinemez. Yardım için product@regipass.com '
         'adresine yaz.',
@@ -3289,7 +3290,8 @@ kExtraTranslations = <String, Map<String, String>>{
         'team reviews it within 7 days. Until then, your events and '
         'participant records stay in place.',
     'deleteAccount.error.clubHasEvents':
-        'Remove the events you created before deleting your account.',
+        'Because you have events, your account cannot be deleted right away. '
+        'Update the app and try again, or email product@regipass.com.',
     'deleteAccount.error.banned':
         'Blocked accounts cannot be deleted. For help, email '
         'product@regipass.com.',
