@@ -551,7 +551,7 @@ void main() {
   // Düzenleme kipindeki "İptal" düğmesi bir zamanlar `Row` içinde esnek
   // olmayan çocuktu; tema düğmelere sonsuz genişlik verdiği için düzen
   // çöküyor ve hesap ekranı gerçek cihazda donuyordu.
-  testWidgets('kulüp hesabında düzenleme kipi düzeni bozmaz', (
+  testWidgets('kulüp hesabı küçültülmüş düzeni bozmaz', (
     WidgetTester tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -611,15 +611,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Logo kutusu formun üstünde, kalemiyle birlikte durur: kulüp fotoğrafı
-    // nereden ekleyeceğini aramak zorunda kalmasın.
-    expect(find.byType(EditableClubLogo), findsOneWidget);
-
-    await tester.tap(find.text('Bilgileri Düzenle'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Kaydet'), findsOneWidget);
-    expect(find.text('İptal'), findsOneWidget);
+    // Profil düzenleme web'e taşındı: mobilde düzenleme kipi ve kalemli logo yok.
+    expect(find.byType(EditableClubLogo), findsNothing);
+    expect(find.text('Bilgileri Düzenle'), findsNothing);
+    expect(find.text('Kaydet'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -916,11 +911,6 @@ void main() {
     expect(find.text('Boğaziçi Üniversitesi'), findsOneWidget);
     expect(find.byIcon(Icons.account_balance_outlined), findsWidgets);
 
-    // Düzenlemeye geçince alanlar simgeleriyle açılır.
-    await tester.tap(find.text('Bilgileri Düzenle'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TextField), findsWidgets);
     expect(find.byIcon(Icons.groups_outlined), findsWidgets);
     expect(tester.takeException(), isNull);
   });

@@ -90,11 +90,6 @@ class PlanSummaryCard extends ConsumerWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text(line, style: TextStyle(fontSize: 13.5, height: 1.4, color: context.inkMuted)),
             ),
-          if (s.isStarter || s.isCompany) ...<Widget>[
-            const SizedBox(height: 8),
-            Text('${context.t('plan.card.upgrade')} product@regipass.com',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          ],
         ],
       ),
     );

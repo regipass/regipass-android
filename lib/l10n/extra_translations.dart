@@ -686,6 +686,10 @@ kExtraTranslations = <String, Map<String, String>>{
     // "Hesabim"/"Duzenle" yazımları burada düzeltiliyor.
     'clubAccount.title': 'Organizatör Hesabım',
     'clubAccount.edit': 'Bilgileri Düzenle',
+    'clubAccount.manageOnWeb': 'Bunları web\'de yönet',
+    'clubAccount.manageOnWeb.body':
+        'Profil, ekip, görevli ve paket işlemleri web sitesinde yapılır.',
+    'clubAccount.manageOnWeb.open': 'Web\'de aç',
     'clubAccount.section.manager': 'Yetkili Bilgileri',
     'clubAccount.section.club': 'Organizatör Bilgileri',
     'studentAppointments.title': 'Etkinliklerim',
@@ -2495,6 +2499,10 @@ kExtraTranslations = <String, Map<String, String>>{
     'admin.notify.sendDenied':
         'You do not have permission to send announcements.',
 
+    'clubAccount.manageOnWeb': 'Manage these on the web',
+    'clubAccount.manageOnWeb.body':
+        'Profile, team, staff and plan settings are managed on the website.',
+    'clubAccount.manageOnWeb.open': 'Open on the web',
     'clubAccount.section.manager': 'Representative Details',
     'clubAccount.section.club': 'Organizer Details',
 
