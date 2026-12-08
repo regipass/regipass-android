@@ -19,6 +19,16 @@ kExtraTranslations = <String, Map<String, String>>{
     'm3.ok': 'Tamam',
     'm1.mg.target.voucher': 'Fiş türü',
     'gate.manual.placeholderPhone': 'Bilet kodu ya da telefon',
+    // İP-SOH-2 (mobil): sohbet grubu — yalnız okunur
+    'chat.open': 'Sohbet grubu',
+    'chat.openHint': 'Organizatörün katılımcılara yazdıkları',
+    'chat.empty': 'Organizatör henüz bir şey yazmadı. Yeni mesaj gelince bildirim alırsın.',
+    'chat.notRegistered': 'Bu sohbeti yalnız etkinliğe kayıtlı kişiler görebilir.',
+    'chat.deleted': 'Bu mesaj silindi.',
+    'chat.deletedByAdmin': 'Bu mesaj Regipass yönetimi tarafından kaldırıldı.',
+    'chat.edited': 'düzenlendi',
+    'chat.openVideo': 'Videoyu aç',
+    'chat.readOnlyNote': 'Bu grupta yalnız organizatör yazar.',
     'm3.ff.fileWeb': 'Dosya eklemek istersen kaydını regipass.com\'dan yap. Bu soru isteğe bağlı.',
     // İP-SKS-M (Mobil): kurum (SKS) paneli
     'sks.tab.overview': 'Genel bakış',
@@ -1845,6 +1855,16 @@ kExtraTranslations = <String, Map<String, String>>{
     'm3.ok': 'OK',
     'm1.mg.target.voucher': 'Voucher type',
     'gate.manual.placeholderPhone': 'Ticket code or phone',
+    // İP-SOH-2 (mobile): event chat — read-only
+    'chat.open': 'Event chat',
+    'chat.openHint': 'What the organizer writes to attendees',
+    'chat.empty': "The organizer hasn't posted yet. You'll be notified of new messages.",
+    'chat.notRegistered': 'Only people registered for the event can see this chat.',
+    'chat.deleted': 'This message was deleted.',
+    'chat.deletedByAdmin': 'This message was removed by Regipass.',
+    'chat.edited': 'edited',
+    'chat.openVideo': 'Open video',
+    'chat.readOnlyNote': 'Only the organizer writes in this group.',
     'm3.ff.fileWeb': 'To attach a file, register on regipass.com instead. This question is optional.',
     // İP-SKS-M (Mobil): kurum (SKS) paneli
     'sks.tab.overview': 'Overview',

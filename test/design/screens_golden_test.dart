@@ -77,6 +77,8 @@ import 'package:regipass/services/staff_service.dart';
 import 'package:regipass/services/workshop_service.dart';
 import 'package:regipass/domain/announcements.dart';
 import 'package:regipass/features/student/announcements_card.dart';
+import 'package:regipass/domain/event_chat.dart';
+import 'package:regipass/features/student/event_chat_screen.dart';
 import 'package:regipass/services/profile_features_service.dart';
 
 final String _outDir =
@@ -1535,6 +1537,21 @@ void main() {
         debugTargets: <({String id, String name})>[(id: 'v1', name: '🍽️ Öğle yemeği'), (id: 'v2', name: '☕ Kahve')],
       ),
       overrides: _baseOverrides(managed),
+    );
+  });
+
+  testWidgets('soh2 chat read-only', (WidgetTester tester) async {
+    final int n = DateTime(2026, 12, 14, 16, 5).millisecondsSinceEpoch;
+    await _shoot(
+      tester,
+      name: 'soh2-01-sohbet',
+      home: EventChatScreen(eventId: 'e1', eventTitle: 'Kariyer Günleri 2026', clubName: 'Bilişim Topluluğu', debugMessages: <ChatMessage>[
+        ChatMessage(id: 'm1', text: "Herkese merhaba! Yarın 10.00'da kongre merkezinde görüşmek üzere. Program: https://regipass.com/e/kariyer-2026", createdAtMs: n - 26 * 3600000, byName: 'Bilişim Topluluğu'),
+        ChatMessage(id: 'm2', text: 'Panel B salonuna taşındı. Açılış videosu:', createdAtMs: n - 3600000, editedAtMs: n - 3000000, byName: 'Bilişim Topluluğu', media: const <ChatMedia>[ChatMedia(url: 'https://x/v.mp4', kind: 'video')]),
+        ChatMessage(id: 'm3', text: '', createdAtMs: n - 2400000, deleted: true),
+        ChatMessage(id: 'm4', text: "Öğle arası 12.30'da. Yemek fişini kapıdaki görevliye okutmayı unutmayın 🍽️", createdAtMs: n - 300000, byName: 'Bilişim Topluluğu'),
+      ]),
+      overrides: _baseOverrides(_studentSession()),
     );
   });
 

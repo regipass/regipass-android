@@ -25,6 +25,7 @@ import 'workshops_card.dart';
 import 'event_feedback_card.dart';
 import 'online_join_card.dart';
 import 'student_providers.dart';
+import 'event_chat_screen.dart';
 
 /// student-appointments.js / student-qr-generate.js içindeki detay
 /// penceresinin karşılığı: etkinlik bilgisi + oturum ilerlemesi + QR üretimi.
@@ -448,6 +449,14 @@ class _AppointmentDetailSheetState
                         uid: item.registration.studentId,
                         eventEndMs: item.event!.eventEndAtMs ?? item.event!.eventStartAtMs ?? item.event!.eventDateAtMs ?? 0,
                         onUnreadChanged: (_) => ref.invalidate(announcementBadgesProvider),
+                      ),
+                    // İP-SOH-2: sohbet grubu (yalnız okunur; anahtar kapalıysa görünmez).
+                    if (item.event != null && !item.isCancelled)
+                      EventChatEntry(
+                        key: Key('chat-${item.event!.id}'),
+                        eventId: item.event!.id,
+                        eventTitle: item.event!.title,
+                        clubName: item.event!.clubName,
                       ),
                     // İP-M1: atölye seçimi (anahtar kapalıysa / atölye yoksa görünmez).
                     if (item.event != null && !item.isClosed)
