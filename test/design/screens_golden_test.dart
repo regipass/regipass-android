@@ -162,8 +162,20 @@ class _FakeUser implements User {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-int _at(int month, int day, [int hour = 18]) =>
-    DateTime(2026, month, day, hour).millisecondsSinceEpoch;
+// Sahte tarihler gerçek saate göre kayar: "sanal bugün" 1 Ekim 2026 kabul
+// edilir, her tarih bugünden aynı uzaklıkta kalır. Böylece etkinliklerin
+// geçmiş/yaklaşan konumu saat ilerlese de değişmez.
+final Duration _clockShift = () {
+  final DateTime n = DateTime.now();
+  return DateTime(n.year, n.month, n.day).difference(DateTime(2026, 10, 1));
+}();
+
+int _at(int month, int day, [int hour = 18]) => DateTime(
+  2026,
+  month,
+  day,
+  hour,
+).add(_clockShift).millisecondsSinceEpoch;
 
 final Map<String, dynamic> _studentData = <String, dynamic>{
   'email': 'zeynep.kaya@std.bogazici.edu.tr',
@@ -920,9 +932,9 @@ void main() {
         await tester.scrollUntilVisible(
           title,
           300,
-          scrollable: find.byType(Scrollable).first,
+          scrollable: find.byType(Scrollable).last, // ilki yatay çip şeridi
         );
-        final Finder card = title.first;
+        final Finder card = title;
         await tester.ensureVisible(card);
         await tester.pump();
         await tester.tap(card, warnIfMissed: false);
@@ -1051,20 +1063,23 @@ void main() {
         const StudentAppointmentsScreen(),
       ),
       overrides: student(),
+      height: 1500,
       interact: (WidgetTester tester) async {
-        // Sahte etkinlik tarihleri sabit (2026-10); gerçek saat ilerleyince
-        // etkinlik "Geçmiş" bölümüne düşer ve varsayılan "Yaklaşan" listede
-        // görünmez. Kart, hangi bölümde olursa olsun bulunur.
         final Finder card = find.widgetWithText(
           AppointmentCard,
           'Yapay Zekâ ile Web Geliştirme Atölyesi',
         );
-        if (card.evaluate().isEmpty) {
-          await tester.tap(find.textContaining('Geçmiş').first);
-          await tester.pump(const Duration(milliseconds: 300));
-        }
         expect(card, findsOneWidget);
         await tester.tap(card);
+        await tester.pump(const Duration(milliseconds: 500));
+        // Aktif bilette QR, "Biletimi Göster" ile açılır.
+        final Finder show = find.widgetWithText(
+          OutlinedButton,
+          'Biletimi Göster',
+        );
+        expect(show, findsOneWidget);
+        // Düğme sayfanın kaydırılan bölümünde, ekranın dışında kalabilir.
+        tester.widget<OutlinedButton>(show).onPressed!();
       },
     );
   });
