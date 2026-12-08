@@ -1052,9 +1052,19 @@ void main() {
       ),
       overrides: student(),
       interact: (WidgetTester tester) async {
-        await tester.tap(
-          find.text('Yapay Zekâ ile Web Geliştirme Atölyesi').first,
+        // Sahte etkinlik tarihleri sabit (2026-10); gerçek saat ilerleyince
+        // etkinlik "Geçmiş" bölümüne düşer ve varsayılan "Yaklaşan" listede
+        // görünmez. Kart, hangi bölümde olursa olsun bulunur.
+        final Finder card = find.widgetWithText(
+          AppointmentCard,
+          'Yapay Zekâ ile Web Geliştirme Atölyesi',
         );
+        if (card.evaluate().isEmpty) {
+          await tester.tap(find.textContaining('Geçmiş').first);
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(card, findsOneWidget);
+        await tester.tap(card);
       },
     );
   });
