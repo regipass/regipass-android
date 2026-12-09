@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:regipass/domain/certificate_rules.dart';
 import 'package:regipass/features/club/certificate_panel_card.dart';
 import 'package:regipass/l10n/app_strings.dart';
+import 'package:regipass/l10n/extra_translations.dart';
 import 'package:regipass/models/event.dart';
 import 'package:regipass/services/certificate_service.dart';
 
@@ -84,6 +85,11 @@ void main() {
       expect(resolveCertificateThreshold(null, ev(<String, dynamic>{'certificateThresholdPercent': 70})), 70);
       expect(resolveCertificateThreshold(0, ev(<String, dynamic>{})), isNull);
     });
+  });
+
+  test('anket şartı hata metni iki dilde', () {
+    expect(kExtraTranslations['tr']!['cert.reason.survey-required'], isNotEmpty);
+    expect(kExtraTranslations['en']!['cert.reason.survey-required'], isNotEmpty);
   });
 
   test('LinkedIn bağlantısı: Regipass şirket sayfası', () {
